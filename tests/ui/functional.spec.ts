@@ -275,7 +275,7 @@ test.describe("Plan for me prompt ideas", () => {
   });
 
   test("an article shows its prompt with the example open and links to the template", async ({ page }) => {
-    await page.goto("/articles/plan-a-birthday-party/");
+    await page.goto("/articles/party-planning-checklist/");
     await settle(page);
     const card = page.locator('[data-prompt-card="party-15-guests"]');
     await expect(card.getByText("Try it with Plan for me")).toBeVisible();
@@ -293,5 +293,18 @@ test.describe("Plan for me prompt ideas", () => {
     await add.click();
     const events = await page.evaluate(() => (window as unknown as { dataLayer: Record<string, string>[] }).dataLayer.filter((e) => e.event === "template_import_click"));
     expect(events).toEqual([{ event: "template_import_click", template_id: "birthday-party" }]);
+  });
+
+  test("an article's own template card adds to Hey Genda and names the article", async ({ page }) => {
+    await page.goto("/articles/party-planning-checklist/");
+    await settle(page);
+    const card = page.locator('article [data-template-card="birthday-party"]');
+    await expect(card).toBeVisible();
+    await card.getByRole("checkbox").first().check();
+    await expect(card.getByRole("checkbox").first()).toBeChecked();
+    await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault(), true));
+    await card.getByRole("link", { name: "Add to Hey Genda" }).click();
+    const events = await page.evaluate(() => (window as unknown as { dataLayer: Record<string, string>[] }).dataLayer.filter((e) => e.event === "template_import_click"));
+    expect(events).toEqual([{ event: "template_import_click", template_id: "birthday-party", article_id: "a08" }]);
   });
 });

@@ -111,6 +111,10 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 ## Recipes
 
 - **Publish an article:** set `status: published` and a `publishedAt` on or before the build date in its front matter; the build adds it to the index, RSS, search index and sitemap.
+- **Place a prompt or template in an article:** `promptId` plus a line holding only `@prompt`; the first of
+  `templateIds` plus a line holding only `@template` (AL1-SPEC-0021 §4).
+- **Rename an article:** change `slug`, list the old one under `previousSlugs`, and add the matching 301 rule in
+  `nginx/templates/default.conf.template` (a test fails until the two agree).
 - **Add a template:** add it to `config/templates.json` (a `demoScenario` only for allowlisted ids); no finance or business topics.
 - **Add a docs page:** Markdown in `content/docs/` with front matter (`title`, `description`, `order`).
 - **Change a feature's availability:** `config/features.json`; the build refuses desktop modules on mobile or Web.

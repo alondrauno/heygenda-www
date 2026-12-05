@@ -45,7 +45,7 @@ a useful one. Mention who, when and any constraints.
 ## When not to use it
 
 For lists you make often, a template is faster and always the same: see [task templates](/templates/). For your daily
-plan, your own judgment is better: see [how to plan your day](/articles/plan-your-day-with-a-to-do-list/).
+plan, your own judgment is better: see [how to plan your day](/articles/ai-daily-planner/).
 
 ## Try the example
 

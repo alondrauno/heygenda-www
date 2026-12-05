@@ -63,6 +63,8 @@ you know when they are done.
 5. **Add a monthly review.** A task that repeats every month, "Review my goals", is the most useful task in the list:
    look at what you completed, what slipped, and change next month's actions.
 
+@template
+
 ## Review and adjust
 
 At the end of each quarter, compare your progress with the milestone. Three questions are enough:

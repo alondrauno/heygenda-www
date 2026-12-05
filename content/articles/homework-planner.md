@@ -74,4 +74,6 @@ At the end of the week, keep your private plan, adjust it for what you learned, 
 shared list. Before exams, the [Exam preparation](/templates/exam-preparation/) template gives learners a ready-made
 revision structure they can add to their own Hey Genda and adapt.
 
+@template
+
 A small, clear plan every week does more than a long document at the start of term, and it takes you a few minutes.

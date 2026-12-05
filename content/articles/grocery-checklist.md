@@ -7,7 +7,7 @@ category: lists
 tags: [shopping, groceries]
 status: review
 publishedAt: 2026-11-29
-updatedAt: 2026-11-29
+updatedAt: 2026-12-05
 author: Hey Genda
 relatedArticleIds: [a02, a09]
 templateIds: [weekly-groceries, weekly-meal-plan]
@@ -45,8 +45,9 @@ details are there when you need them.
 
 ## Sharing with your household
 
-Many households want one shared shopping list. Shared lists are being built for Hey Genda and are not available yet.
-Until then, one person can keep the list and the others can send additions.
+Many households want one shared shopping list. In Hey Genda, choose **New shared list** in the **Together** mode:
+everyone adds to and ticks off the same list, one tick for everybody. Everyone who joins needs a free account, and only
+that list is shared.
 
 ## Get started
 

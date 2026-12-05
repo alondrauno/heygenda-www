@@ -53,4 +53,4 @@ In a shared home, give each room an owner. Rotating every month keeps it fair.
 ## Template
 
 The [Weekend cleaning](/templates/weekend-cleaning/) template has the rooms and steps ready. For the weekly basics
-between big cleans, see [a household chores list that runs itself](/articles/household-chores-list/).
+between big cleans, see [organizing family life with shared to-do lists](/articles/shared-family-todo-list/).

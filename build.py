@@ -1282,7 +1282,7 @@ def render_pricing(config: dict, assets: dict, year: int) -> str:
                  body=body, page="pricing", trail=[("Home", "/"), ("Plans & Pricing", "/pricing/")])
 
 
-def template_card(config: dict, t: dict, detail: bool = False) -> str:
+def template_card(config: dict, t: dict, detail: bool = False, article_id: str = "") -> str:
     cat = sitegen.TEMPLATE_CATEGORIES[t["category"]]
     tasks = []
     for task in t["tasks"]:
@@ -1296,7 +1296,8 @@ def template_card(config: dict, t: dict, detail: bool = False) -> str:
     # src/ui/TemplateImport.tsx); no AI and nothing shared.
     app = config.get("webAppUrl", "")
     add_url = f"{app.rstrip('/')}/todo/template/{t['id']}" if app else ""
-    add = (f'<a class="button button--primary button--sm" {link_attrs(add_url)} data-template-import="{esc(t["id"])}">'
+    article_attr = f' data-template-article="{esc(article_id)}"' if article_id else ""
+    add = (f'<a class="button button--primary button--sm" {link_attrs(add_url)} data-template-import="{esc(t["id"])}"{article_attr}>'
            f'Add to Hey Genda</a>') if add_url else ""
     use = (f'<a class="button button--secondary button--sm" {link_attrs(url)} data-cta="template-use" data-template="{esc(t["id"])}">'
            f'Try it in the demo</a>') if url else ""
@@ -1310,7 +1311,7 @@ def template_card(config: dict, t: dict, detail: bool = False) -> str:
   <p class="tpl-category">{esc(cat)}</p>
   <{title_tag} class="tpl-title">{title}</{title_tag}>
   <p class="tpl-desc">{esc(t["description"])}</p>
-  <details class="tpl-preview"{" open" if detail else ""}><summary>Preview {len(t["tasks"])} tasks</summary>
+  <details class="tpl-preview"{" open" if detail or article_id else ""}><summary>Preview {len(t["tasks"])} tasks</summary>
     <ul class="uc-tasks tpl-tasks">{"".join(tasks)}</ul>
   </details>
   <div class="tpl-actions">{add}{use}{copy}{reset}</div>
@@ -1498,6 +1499,10 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
         if a["prompt"]:
             card = prompt_card(config, prompts[a["prompt"]], articles, in_article=a["slug"])
             prose = prose.replace(f"<p>{sitegen.PROMPT_MARKER}</p>", f'</div>{card}<div class="prose">', 1)
+        if a["templates"]:
+            # §4 items 6 and 9: the ready-made checklist next to the personalised prompt, addable as it is.
+            tpl = template_card(config, templates[a["templates"][0]], article_id=a["id"])
+            prose = prose.replace(f"<p>{sitegen.TEMPLATE_MARKER}</p>", f'</div><div class="article-template">{tpl}</div><div class="prose">', 1)
         body = f"""<article class="prose-article container container--narrow" data-article-view="{esc(a["slug"])}">
       <header class="article-head">
         <p class="article-meta"><a href="/articles/category/{esc(a["category"])}/">{esc(cat)}</a> · <time datetime="{a["published"].isoformat()}">{human_date(a["published"])}</time>{updated} · {max(1, round(a["words"] / 220))} min read</p>

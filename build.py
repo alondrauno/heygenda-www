@@ -1370,10 +1370,13 @@ def prompt_card(config: dict, p: dict, articles: list[dict], in_article: str = "
         links.append(f'<a href="/templates/{esc(p["templateId"])}/">Template: {esc(templates[p["templateId"]]["title"])}</a>')
     links_html = f'<ul class="prompt-links">{"".join(f"<li>{x}</li>" for x in links)}</ul>' if links else ""
     article_id = by_id[p["articleId"]]["id"] if article else ""
+    # The Web app opens Plan for me with this allow-listed id's text filled in (heygenda-web src/domain/promptIdeas.ts);
+    # it never generates on opening, and sign-in returns to the same idea.
     app = config.get("webAppUrl", "")
-    cta = (f'<a class="button button--primary button--sm" {link_attrs(app)} data-prompt-cta>Open Hey Genda</a>') if app else ""
-    hint = ('<p class="prompt-hint">Copy the prompt, open Hey Genda and paste it into <strong>Plan for me</strong>. '
-            'Nothing is generated until you ask, and nothing is saved until you choose.</p>') if app and in_article else ""
+    url = f"{app.rstrip('/')}/todo/plan/{p['id']}" if app else ""
+    cta = (f'<a class="button button--primary button--sm" {link_attrs(url)} data-prompt-cta>Open in Plan for me</a>') if url else ""
+    hint = ('<p class="prompt-hint">Opens <strong>Plan for me</strong> in Hey Genda with this prompt filled in. Change the '
+            'details, then ask: nothing is generated until you do, and nothing is saved until you choose.</p>') if url and in_article else ""
     sample = "".join(f"<li>{esc(s)}</li>" for s in p["sample"])
     head = (f'<p class="prompt-label">{icon("sparkles", "icon icon--sm", 16)} Try it with Plan for me</p>' if in_article
             else f'<p class="tpl-category">{esc(cat)}</p><h2 class="tpl-title">{esc(p["title"])}</h2>')
@@ -1398,7 +1401,7 @@ def render_prompt_library(config: dict, assets: dict, year: int, articles: list[
     chips = "".join(f'<button class="chip" type="button" data-filter="{esc(c)}" aria-pressed="false">'
                     f'{esc(sitegen.PROMPT_CATEGORIES[c])}</button>' for c in cats)
     cards = "".join(f"<li>{prompt_card(config, p, articles)}</li>" for p in config["prompts"])
-    body = f"""{page_head("Magic List ideas", "Prompts for Plan for me", "Tell Hey Genda what you want to achieve and get a list you can edit. Copy a prompt, change the details, open Hey Genda and paste it into Plan for me. Nothing is generated until you ask.")}
+    body = f"""{page_head("Magic List ideas", "Prompts for Plan for me", "Tell Hey Genda what you want to achieve and get a list you can edit. Open a prompt in Plan for me, or copy it, change the details and ask. Nothing is generated until you do.")}
     <section class="section section--flush" aria-label="Prompt ideas">
       <div class="container">
         <div class="filter-bar" hidden data-prompt-filters>

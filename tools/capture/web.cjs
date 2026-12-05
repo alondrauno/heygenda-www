@@ -41,7 +41,7 @@ const iso = (days) => new Date(TODAY.getTime() + days * 86400000).toISOString().
     await expect(rowOf(task.title)).toBeVisible();
     const needsDetails = task.due !== undefined || task.steps || task.repeat || (inMyDay && task.list);
     if (needsDetails) {
-      await rowOf(task.title).getByRole("button", { name: new RegExp("^" + esc(task.title)) }).first().click();
+      await rowOf(task.title).getByRole("button", { name: new RegExp("^" + esc(task.title)) }).first().click(); // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- esc() escapes the fixed screenshot data
       if (task.due !== undefined) await details.getByRole("textbox", { name: "Due date" }).fill(iso(task.due));
       for (const step of task.steps || []) {
         await details.getByLabel("Add a step").fill(step);
@@ -58,7 +58,7 @@ const iso = (days) => new Date(TODAY.getTime() + days * 86400000).toISOString().
   }
 
   async function openList(name) {
-    await page.getByRole("link", { name: new RegExp("^" + esc(name) + "( \\d+)?$") }).first().click();
+    await page.getByRole("link", { name: new RegExp("^" + esc(name) + "( \\d+)?$") }).first().click(); // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp -- esc() escapes the fixed screenshot data
     await expect(page.getByRole("heading", { name })).toBeVisible();
   }
 

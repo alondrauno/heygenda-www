@@ -28,6 +28,7 @@
       "text": "Help me learn Spanish, read 24 books and exercise regularly over the next 12 months. Break each goal into quarterly milestones and weekly actions.",
       "sampleTitle": "Goals for 2027",
       "sample": ["Write down where I am starting from", "Choose a Spanish course or app", "Practice Spanish three times a week", "Pick this month's two books", "Review reading progress at the end of the month", "Plan three exercise sessions a week", "Monthly review of all three goals", "Quarterly reset: adjust the next milestones"],
+      "articleId": "a17",
       "templateId": "learn-a-language"
     },
     {
@@ -57,6 +58,7 @@
       "text": "Create an eight-week checklist for moving to a new apartment, including packing, utilities, address changes, cleaning and moving day.",
       "sampleTitle": "Moving to a new apartment",
       "sample": ["Confirm the moving date", "Book movers or a van", "Sort belongings: keep, give away, recycle", "Collect boxes", "Arrange electricity, water and internet", "Update your address where needed", "Pack room by room", "Clean the old apartment", "Pack an essentials bag", "Check the new apartment on arrival", "Unpack the essentials first"],
+      "articleId": "a16",
       "templateId": "moving-checklist"
     },
     {
@@ -75,7 +77,8 @@
       "title": "A beginner workout plan to share",
       "text": "Create a four-week beginner workout checklist with three sessions per week, rest days and a weekly progress review. Keep exercises editable so I can tailor them to my client.",
       "sampleTitle": "Four-week beginner plan",
-      "sample": ["Prepare the equipment", "Warm up for ten minutes", "Strength exercises chosen by the trainer", "Cool down and stretch", "Log the completed session", "Rest day", "Weekly progress review", "Adjust next week's plan"]
+      "sample": ["Prepare the equipment", "Warm up for ten minutes", "Strength exercises chosen by the trainer", "Cool down and stretch", "Log the completed session", "Rest day", "Weekly progress review", "Adjust next week's plan"],
+      "articleId": "a18"
     },
     {
       "id": "algebra-homework-week",
@@ -83,7 +86,8 @@
       "title": "A week of homework",
       "text": "Create a Monday-to-Friday homework checklist for a beginner algebra class, with practice, revision and a Friday review.",
       "sampleTitle": "Algebra homework",
-      "sample": ["Monday: review variables", "Tuesday: practice simple equations", "Wednesday: check answers", "Thursday: revise the mistakes", "Friday: complete the short review", "Write down questions for the next lesson"]
+      "sample": ["Monday: review variables", "Tuesday: practice simple equations", "Wednesday: check answers", "Thursday: revise the mistakes", "Friday: complete the short review", "Write down questions for the next lesson"],
+      "articleId": "a19"
     }
   ]
 }

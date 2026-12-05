@@ -567,6 +567,36 @@ class PromptIdeas(unittest.TestCase):
         self.assertEqual(sitegen.load_articles("dev", TODAY, set(), folder, prompt_ids={"party-15-guests"})[0]["prompt"], "party-15-guests")
 
 
+class ArticlesWaveOne(unittest.TestCase):
+    """AL1-SPEC-0021 §3 (T01, T02): the new use-case articles, built on DEV once their date has come, never on prod."""
+
+    WAVE = {"a16": ("moving-house-checklist", "moving-eight-weeks", "home"), "a17": ("yearly-goals-action-plan", "yearly-goals-2027", "goals"),
+            "a18": ("personal-trainer-workout-planner", "beginner-workout-four-weeks", "fitness"),
+            "a19": ("shared-homework-planner", "algebra-homework-week", "study")}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.out = Path(tempfile.mkdtemp(prefix="heygenda-www-wave-")) / "dist"
+        build.build(cls.out, env={}, year=2026, environment="dev", today=datetime.date(2026, 12, 6))
+
+    def test_each_article_has_its_prompt_category_and_links(self):
+        for aid, (slug, prompt, category) in self.WAVE.items():
+            html = page_html(self.out, f"/articles/{slug}/")
+            self.assertEqual(html.count(f'data-prompt-card="{prompt}"'), 1, slug)
+            self.assertIn(f'href="/articles/category/{category}/"', html, slug)
+            self.assertIn("In review", html, slug)
+            self.assertNotIn("Read the guide", html[html.index("data-prompt-card"):html.index("</article>", html.index("data-prompt-card"))], slug)
+        ideas = page_html(self.out, "/magic-list/ideas/")
+        for aid, (slug, *_ ) in self.WAVE.items():
+            self.assertIn(f'href="/articles/{slug}/"', ideas)
+
+    def test_articles_state_plan_rules_truthfully(self):
+        for slug, *_ in self.WAVE.values():
+            text = page_html(self.out, f"/articles/{slug}/")
+            self.assertNotRegex(text, r"(?i)guarantee|automatically schedul|grades? (?:you|your)|medical advice")
+            self.assertIn("needs a signed-in account with a plan that includes it", text, slug)
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Markdown safety
 # ---------------------------------------------------------------------------------------------------------------

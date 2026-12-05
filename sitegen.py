@@ -24,6 +24,8 @@ ARTICLE_CATEGORIES = {
     "home": "Home and family",
     "study": "Study",
     "events": "Events and celebrations",
+    "goals": "Goals and habits",
+    "fitness": "Fitness",
     "using-heygenda": "Using Hey Genda",
 }
 ARTICLE_STATUSES = ("draft", "review", "published")

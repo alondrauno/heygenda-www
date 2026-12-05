@@ -532,6 +532,17 @@ strong { font-weight: 600; }
 .tpl-preview summary { cursor: pointer; font-weight: 600; color: var(--link); min-height: 44px; display: flex; align-items: center; }
 .tpl-tasks { margin-top: var(--s3); }
 .tpl-subtasks { margin: 4px 0 0 34px; color: var(--text-muted); font-size: 0.875rem; list-style: disc; padding-left: 1em; }
+/* Plan for me prompt ideas (AL1-SPEC-0021 §6): the exact prompt, copy, the way into the app, an example result. */
+.prompt-label { display: flex; align-items: center; gap: var(--s2); font-weight: 600; color: var(--text); }
+.prompt-text { margin: 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--brand); border-radius: var(--radius-sm); background: var(--surface-subtle); color: var(--text); }
+.prompt-text p { margin: 0; overflow-wrap: anywhere; }
+.prompt-status { margin: 0; color: var(--success); font-size: 0.875rem; }
+.prompt-hint, .prompt-example-note { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
+.prompt-sample-title { margin: var(--s3) 0 var(--s1); font-weight: 600; }
+.prompt-sample { margin: 0; padding-left: 1.25em; list-style: disc; }
+.prompt-links { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; }
+.prose-article .prompt-card { height: auto; margin: var(--s6) 0; }
+.empty-state { padding: var(--s5); border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted); }
 .tpl-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: auto; padding-top: var(--s3); }
 .tpl-detail { padding-bottom: var(--section); }
 .tpl-detail .tpl-card { border: 0; padding: var(--s5) 0; background: none; }

@@ -510,6 +510,59 @@ class Articles(unittest.TestCase):
             sitegen.load_articles("dev", TODAY, set(), folder)
 
 
+class PromptIdeas(unittest.TestCase):
+    """AL1-SPEC-0021 §5-§7: the prompt library and the prompt in articles (T01, T02, T05)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dev_out, cls.cfg, *_ = built(environment="dev")
+        cls.prod_out, *_ = built(environment="prod", legal=COMPLETE_LEGAL)
+
+    def test_library_lists_every_prompt_with_its_exact_text_on_dev_only(self):
+        html = page_html(self.dev_out, "/magic-list/ideas/")
+        self.assertEqual(html.count("data-prompt-card="), len(self.cfg["prompts"]))
+        for p in self.cfg["prompts"]:
+            self.assertIn(build.esc(p["text"]), html)
+        self.assertIn("Example prepared in advance. Your results may differ.", html)
+        self.assertFalse((self.prod_out / "magic-list").exists())
+        self.assertNotIn("magic-list", (self.prod_out / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertNotIn("magic-list", page_html(self.prod_out, "/templates/"))
+
+    def test_article_places_its_prompt_where_the_marker_is(self):
+        html = page_html(self.dev_out, "/articles/plan-a-birthday-party/")
+        self.assertEqual(html.count('data-prompt-card="party-15-guests"'), 1)
+        self.assertNotIn(sitegen.PROMPT_MARKER, html)
+        self.assertLess(html.index("data-prompt-card"), html.index('id="three-to-four-weeks-before"'))
+
+    def test_prompt_rules(self):
+        data = json.loads((build.ROOT / "config" / "prompts.json").read_text(encoding="utf-8"))
+        templates = {t["id"] for t in sitegen.load_templates()}
+        path = Path(tempfile.mkdtemp()) / "p.json"
+        for change in ({"templateId": "nope"}, {"articleId": "nope"}, {"text": "short"}, {"category": "work"},
+                       {"sample": ["one", "two"]}, {"text": "Plan the launch of my startup with investors and a budget."}):
+            bad = copy.deepcopy(data)
+            bad["prompts"][0].update(change)
+            path.write_text(json.dumps(bad), encoding="utf-8")
+            with self.assertRaises(sitegen.ContentError, msg=change):
+                sitegen.load_prompts(templates, sitegen.article_ids(), path)
+        bad = copy.deepcopy(data)
+        bad["prompts"].append(bad["prompts"][0])
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with self.assertRaises(sitegen.ContentError):
+            sitegen.load_prompts(templates, sitegen.article_ids(), path)
+
+    def test_article_prompt_marker_rules(self):
+        folder = Path(tempfile.mkdtemp())
+        head = ("---\nid: x\nslug: s\ntitle: T\ndescription: D\ncategory: lists\nstatus: published\n"
+                "publishedAt: 2026-11-01\nupdatedAt: 2026-11-01\nauthor: Hey Genda\n{extra}---\n\nIntro.\n\n{marker}## Part\n\n" + "word " * 260)
+        for extra, marker in (("promptId: party-15-guests\n", ""), ("", "@prompt\n\n"), ("promptId: nope\n", "@prompt\n\n")):
+            (folder / "a.md").write_text(head.format(extra=extra, marker=marker), encoding="utf-8")
+            with self.assertRaises(sitegen.ContentError, msg=(extra, marker)):
+                sitegen.load_articles("dev", TODAY, set(), folder, prompt_ids={"party-15-guests"})
+        (folder / "a.md").write_text(head.format(extra="promptId: party-15-guests\n", marker="@prompt\n\n"), encoding="utf-8")
+        self.assertEqual(sitegen.load_articles("dev", TODAY, set(), folder, prompt_ids={"party-15-guests"})[0]["prompt"], "party-15-guests")
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Markdown safety
 # ---------------------------------------------------------------------------------------------------------------

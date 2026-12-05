@@ -226,3 +226,61 @@ test("T23 the home page promotes only published articles", async ({ page }) => {
   }
   if (n === 0) await expect(page.locator("#articles").getByRole("link", { name: /articles/i })).toBeVisible();
 });
+
+// AL1-SPEC-0021 T08, T13, T25: prompt ideas copy the exact text, filter accessibly, and never call an API or a model.
+test.describe("Plan for me prompt ideas", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const copied: string[] = [];
+      (window as unknown as { copied: string[] }).copied = copied;
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (t: string) => { copied.push(t); return Promise.resolve(); } } });
+      (window as unknown as { dataLayer: unknown[] }).dataLayer = [];
+    });
+  });
+
+  test("T08 T13 copy puts the exact prompt on the clipboard, reports it, and sends nothing", async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", (r) => { if (!r.url().startsWith("http://127.0.0.1") && !r.url().startsWith("http://localhost") && !r.url().startsWith("data:")) requests.push(r.url()); });
+    const api: string[] = [];
+    page.on("request", (r) => { if (/\/v1\/|planning|plan-for-me/.test(new URL(r.url()).pathname)) api.push(r.url()); });
+    await page.goto("/magic-list/ideas/");
+    await settle(page);
+    const card = page.locator('[data-prompt-card="party-15-guests"]');
+    const text = (await card.locator("[data-prompt-text]").textContent())!;
+    expect(text).toContain("birthday party for 15 friends");
+    await card.getByRole("button", { name: "Copy prompt" }).click();
+    await expect(card.getByRole("status")).toHaveText("Prompt copied. Paste it into Plan for me.");
+    expect(await page.evaluate(() => (window as unknown as { copied: string[] }).copied)).toEqual([text]);
+    const events = await page.evaluate(() => (window as unknown as { dataLayer: Record<string, string>[] }).dataLayer.filter((e) => e.event === "prompt_copy"));
+    expect(events).toEqual([{ event: "prompt_copy", prompt_id: "party-15-guests", article_id: "a08" }]);
+    expect(api).toEqual([]);
+    expect(requests).toEqual([]);
+  });
+
+  test("T25 search and category filters, with an accessible empty state", async ({ page }) => {
+    await page.goto("/magic-list/ideas/");
+    await settle(page);
+    const cards = page.locator("[data-prompt-card]");
+    const total = await cards.count();
+    expect(total).toBeGreaterThanOrEqual(9);
+    await page.getByRole("button", { name: "Education" }).click();
+    await expect(page.getByRole("button", { name: "Education" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-prompt-card]:visible")).toHaveCount(2);
+    await page.getByRole("button", { name: "All" }).click();
+    await page.getByRole("searchbox", { name: "Search prompts" }).fill("moving");
+    await expect(page.locator("[data-prompt-card]:visible")).toHaveCount(1);
+    await page.getByRole("searchbox", { name: "Search prompts" }).fill("zzzz-nothing");
+    await expect(page.locator("[data-prompt-card]:visible")).toHaveCount(0);
+    await expect(page.getByText("No prompts match.")).toBeVisible();
+  });
+
+  test("an article shows its prompt with the example open and links to the template", async ({ page }) => {
+    await page.goto("/articles/plan-a-birthday-party/");
+    await settle(page);
+    const card = page.locator('[data-prompt-card="party-15-guests"]');
+    await expect(card.getByText("Try it with Plan for me")).toBeVisible();
+    await expect(card.getByText("Example prepared in advance. Your results may differ.")).toBeVisible();
+    await expect(card.getByRole("link", { name: /Template: / })).toHaveAttribute("href", "/templates/birthday-party/");
+    await expect(card.getByRole("link", { name: /Read the guide/ })).toHaveCount(0);
+  });
+});

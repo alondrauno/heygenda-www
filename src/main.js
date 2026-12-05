@@ -125,6 +125,7 @@
     setUpDownloads();
     setUpTemplates();
     setUpArticles();
+    setUpPrompts();
     setUpClickEvents();
   });
 
@@ -379,6 +380,52 @@
       if (details) details.addEventListener("toggle", function () {
         if (details.open) track("template_preview", { template_id: id });
       });
+    });
+  }
+
+  // Plan for me prompt ideas (AL1-SPEC-0021 §6): copy the exact text, search and filter the library. Nothing is sent
+  // anywhere: the events carry the prompt and article ids only, never the text.
+  function setUpPrompts() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll("[data-prompt-card]"));
+    if (!cards.length) return;
+    var ids = function (card) {
+      return { prompt_id: card.getAttribute("data-prompt-card"), article_id: card.getAttribute("data-prompt-article") || "" };
+    };
+    cards.forEach(function (card) {
+      var copy = card.querySelector("[data-copy-prompt]");
+      var status = card.querySelector("[data-prompt-status]");
+      if (copy && navigator.clipboard) {
+        copy.hidden = false;
+        copy.addEventListener("click", function () {
+          navigator.clipboard.writeText(card.querySelector("[data-prompt-text]").textContent).then(function () {
+            status.textContent = "Prompt copied. Paste it into Plan for me.";
+            track("prompt_copy", ids(card));
+          }, function () {
+            status.textContent = "Copying is blocked here: select the prompt and copy it.";
+          });
+        });
+      }
+      var cta = card.querySelector("[data-prompt-cta]");
+      if (cta) cta.addEventListener("click", function () { track("magic_list_cta_click", ids(card)); });
+    });
+    var bar = document.querySelector("[data-prompt-filters]");
+    var search = document.querySelector("[data-prompt-search]");
+    if (!bar || !search) return;
+    bar.hidden = false;
+    var count = document.querySelector("[data-prompt-count]");
+    var empty = document.querySelector("[data-prompt-empty]");
+    var category = "";
+    var apply = function () {
+      var shown = filterCards(cards, search.value.trim().toLowerCase(), category, count, "prompts");
+      if (empty) empty.hidden = shown !== 0;
+    };
+    search.addEventListener("input", apply);
+    bar.addEventListener("click", function (event) {
+      var chip = event.target.closest && event.target.closest("[data-filter]");
+      if (!chip) return;
+      category = chip.getAttribute("data-filter");
+      bar.querySelectorAll("[data-filter]").forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+      apply();
     });
   }
 

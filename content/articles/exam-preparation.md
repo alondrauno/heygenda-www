@@ -11,9 +11,13 @@ updatedAt: 2026-11-29
 author: Hey Genda
 relatedArticleIds: [a01, a12]
 templateIds: [exam-preparation]
+promptId: exam-revision-four-weeks
 ---
 
 The best exam preparation is boring: a little every day, starting early. A to-do list makes that easy to keep up.
+
+
+@prompt
 
 ## Start from the exam date
 

@@ -283,4 +283,15 @@ test.describe("Plan for me prompt ideas", () => {
     await expect(card.getByRole("link", { name: /Template: / })).toHaveAttribute("href", "/templates/birthday-party/");
     await expect(card.getByRole("link", { name: /Read the guide/ })).toHaveCount(0);
   });
+
+  test("template cards add to Hey Genda through the Web app's preview, and say so", async ({ page }) => {
+    await page.goto("/templates/birthday-party/");
+    await settle(page);
+    const add = page.getByRole("link", { name: "Add to Hey Genda" });
+    await expect(add).toHaveAttribute("href", /\/todo\/template\/birthday-party$/);
+    await page.evaluate(() => document.addEventListener("click", (e) => e.preventDefault(), true));
+    await add.click();
+    const events = await page.evaluate(() => (window as unknown as { dataLayer: Record<string, string>[] }).dataLayer.filter((e) => e.event === "template_import_click"));
+    expect(events).toEqual([{ event: "template_import_click", template_id: "birthday-party" }]);
+  });
 });

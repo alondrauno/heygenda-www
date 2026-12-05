@@ -1292,8 +1292,14 @@ def template_card(config: dict, t: dict, detail: bool = False) -> str:
                      f'{icon("check", "uc-tick", 14)}</span><span class="uc-task-title">{esc(task["title"])}</span></label>{subs_html}</li>')
     scenario = t.get("demoScenario")
     url = scenario_url(config, scenario) if scenario else ""
-    use = (f'<a class="button button--primary button--sm" {link_attrs(url)} data-cta="template-use" data-template="{esc(t["id"])}">'
-           f'Use this list in the demo</a>') if url else ""
+    # The Web app previews the template and adds it as a new private list only after confirmation (heygenda-web
+    # src/ui/TemplateImport.tsx); no AI and nothing shared.
+    app = config.get("webAppUrl", "")
+    add_url = f"{app.rstrip('/')}/todo/template/{t['id']}" if app else ""
+    add = (f'<a class="button button--primary button--sm" {link_attrs(add_url)} data-template-import="{esc(t["id"])}">'
+           f'Add to Hey Genda</a>') if add_url else ""
+    use = (f'<a class="button button--secondary button--sm" {link_attrs(url)} data-cta="template-use" data-template="{esc(t["id"])}">'
+           f'Try it in the demo</a>') if url else ""
     copy = (f'<button class="button button--secondary button--sm" type="button" data-copy-template="{esc(t["id"])}" hidden>'
             f'{icon("copy", "icon icon--sm", 16)}Copy checklist</button>')
     reset = '<button class="button button--ghost button--sm" type="button" data-template-reset hidden>Reset</button>'
@@ -1307,7 +1313,7 @@ def template_card(config: dict, t: dict, detail: bool = False) -> str:
   <details class="tpl-preview"{" open" if detail else ""}><summary>Preview {len(t["tasks"])} tasks</summary>
     <ul class="uc-tasks tpl-tasks">{"".join(tasks)}</ul>
   </details>
-  <div class="tpl-actions">{use}{copy}{reset}</div>
+  <div class="tpl-actions">{add}{use}{copy}{reset}</div>
   <pre class="visually-hidden" data-template-text>{plain}</pre>
 </article>"""
 
@@ -1319,8 +1325,8 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
     cards = "".join(f"<li>{template_card(config, t)}</li>" for t in config["templates"])
     ideas_link = (f' Prefer to describe your own plan? <a href="{IDEAS_PATH}">See the Magic List ideas</a>.'
                   if ideas_built(config) else "")
-    fallback = ("Templates with a demo list open in the demo. For the others, copy the checklist and paste it into "
-                "Hey Genda, or recreate it in your own list. Nothing is imported without your action.")
+    fallback = ("Add a template to Hey Genda as a new list that only you can see: you check the tasks and confirm first. "
+                "You can also try some in the demo, or copy the checklist. Nothing is added without your confirmation.")
     body = f"""{page_head("Resources", "Task templates", "Ready-made checklists for everyday plans. Preview them, tick a few tasks, and use them as a starting point.")}
     <section class="section section--flush" aria-label="Templates">
       <div class="container">

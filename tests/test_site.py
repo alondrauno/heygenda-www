@@ -432,6 +432,8 @@ class UseCasesAndTemplates(unittest.TestCase):
             if t.get("demoScenario"):
                 self.assertIn(f"/demo?scenario={t['demoScenario']}", detail)
             self.assertIn("data-copy-template", detail, "copy fallback")
+            # AL1-SPEC-0021 step 4: the Web app's import preview, for every template.
+            self.assertIn(f'href="https://app.alondra1.dev/todo/template/{t["id"]}"', detail)
 
     def test_template_rules(self):
         data = json.loads((build.ROOT / "config" / "templates.json").read_text(encoding="utf-8"))

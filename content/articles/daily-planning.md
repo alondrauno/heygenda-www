@@ -11,10 +11,14 @@ updatedAt: 2026-11-29
 author: Hey Genda
 relatedArticleIds: [a02, a12]
 templateIds: [todays-priorities, morning-routine]
+promptId: realistic-day
 ---
 
 A to-do list that holds everything you might do someday is useful for remembering. It is not a plan for today. The
 trick is to keep both, but look at only one of them in the morning.
+
+
+@prompt
 
 ## Keep a long list and a short list
 

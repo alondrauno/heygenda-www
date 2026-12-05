@@ -11,10 +11,14 @@ updatedAt: 2026-11-29
 author: Hey Genda
 relatedArticleIds: [a11, a09]
 templateIds: [household-chores, weekend-cleaning]
+promptId: family-household-week
 ---
 
 Chores never end, which is exactly why they belong in a to-do app with repeating tasks. Set them up once and stop
 keeping them in your head.
+
+
+@prompt
 
 ## List what actually needs doing
 

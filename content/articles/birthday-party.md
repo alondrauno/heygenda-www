@@ -11,10 +11,14 @@ updatedAt: 2026-11-29
 author: Hey Genda
 relatedArticleIds: [a10, a09]
 templateIds: [birthday-party]
+promptId: party-15-guests
 ---
 
 A good party feels effortless to the guests because the host started early. Split the preparation into a few stages
 and the day itself is for celebrating.
+
+
+@prompt
 
 ## Three to four weeks before
 

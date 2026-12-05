@@ -33,6 +33,13 @@ TEMPLATE_CATEGORIES = {
     "events": "Events", "moving": "Moving", "group-trips": "Group trips", "parties": "Parties",
     "shared-errands": "Shared errands",
 }
+# Plan for me prompt ideas (AL1-SPEC-0021 §5): the library's categories, in display order.
+PROMPT_CATEGORIES = {
+    "family": "Family", "travel": "Travel", "fitness": "Fitness", "education": "Education", "events": "Events",
+    "personal-goals": "Personal goals", "home": "Home", "everyday-life": "Everyday life",
+}
+# An article places its prompt with a line holding only this marker (front matter promptId names the prompt).
+PROMPT_MARKER = "@prompt"
 # No finance, startup, business or work topics anywhere in public content (Landing V4 §5.2, readiness spec §9, §11).
 FORBIDDEN_TOPICS = re.compile(r"\b(financ\w*|budget\w*|invest\w*|startup\w*|business\w*|corporate|enterprise|invoice\w*)\b", re.I)
 # not-offered: present in some builds but not part of the product promise there (To-do-only scope, D-001/P-001).
@@ -248,7 +255,8 @@ def _date(value: str, name: str, key: str) -> _dt.date:
         raise ContentError(f"{name}: {key} must be YYYY-MM-DD") from None
 
 
-def load_articles(environment: str, today: _dt.date, template_ids: set[str], folder: Path | None = None) -> list[dict]:
+def load_articles(environment: str, today: _dt.date, template_ids: set[str], folder: Path | None = None,
+                  prompt_ids: set[str] | None = None) -> list[dict]:
     """All articles validated; returns only those visible in this environment, newest first.
 
     prod: status published and publishedAt <= today. dev and local: also status review (shown with a label).
@@ -282,6 +290,14 @@ def load_articles(environment: str, today: _dt.date, template_ids: set[str], fol
         if meta.get("cover") and not meta.get("coverAlt"):
             raise ContentError(f"{name}: a cover image needs coverAlt")
         check_topics(name, meta["title"] + " " + meta["description"] + " " + body)
+        markers = sum(1 for line in body.splitlines() if line.strip() == PROMPT_MARKER)
+        if meta.get("promptId"):
+            if prompt_ids is not None and meta["promptId"] not in prompt_ids:
+                raise ContentError(f"{name}: unknown prompt {meta['promptId']!r}")
+            if markers != 1:
+                raise ContentError(f"{name}: promptId needs exactly one {PROMPT_MARKER} line where the prompt goes")
+        elif markers:
+            raise ContentError(f"{name}: {PROMPT_MARKER} without a promptId")
         html_body, headings = markdown(body)
         words = len(plain(body).split())
         if words < 250:
@@ -290,7 +306,8 @@ def load_articles(environment: str, today: _dt.date, template_ids: set[str], fol
         slugs.add(meta["slug"])
         articles.append({**meta, "published": published, "updated": updated, "html": html_body, "headings": headings,
                          "text": plain(body), "words": words, "tags": meta.get("tags", []),
-                         "related": meta.get("relatedArticleIds", []), "templates": meta.get("templateIds", [])})
+                         "related": meta.get("relatedArticleIds", []), "templates": meta.get("templateIds", []),
+                         "prompt": meta.get("promptId", "")})
     for a in articles:
         for rid in a["related"]:
             if rid not in ids:
@@ -298,6 +315,40 @@ def load_articles(environment: str, today: _dt.date, template_ids: set[str], fol
     visible = ("published",) if environment == "prod" else ("published", "review")
     shown = [a for a in articles if a["status"] in visible and a["published"] <= today]
     return sorted(shown, key=lambda a: (a["published"], a["slug"]), reverse=True)
+
+
+def article_ids(folder: Path | None = None) -> set[str]:
+    """Ids of every article file, whatever its status (references are checked against all of them)."""
+    return {split_front_matter(p.read_text(encoding="utf-8"), p.name)[0].get("id", "")
+            for p in sorted((folder or CONTENT / "articles").glob("*.md"))}
+
+
+def load_prompts(template_ids: set[str], all_article_ids: set[str], path: Path | None = None) -> list[dict]:
+    """Plan for me prompt ideas (AL1-SPEC-0021 §6-§7): exact text, an example prepared in advance, links to an
+    article and a template. The website only shows and copies them; it never sends them anywhere."""
+    data = json.loads((path or ROOT / "config" / "prompts.json").read_text(encoding="utf-8"))["prompts"]
+    ids = set()
+    for p in data:
+        pid = p.get("id", "")
+        if not re.fullmatch(r"[a-z0-9-]{3,64}", pid) or pid in ids:
+            raise ContentError(f"prompt {pid!r}: id must be a unique slug")
+        ids.add(pid)
+        for key in ("category", "title", "text", "sampleTitle"):
+            if not isinstance(p.get(key), str) or not p[key].strip():
+                raise ContentError(f"prompt {pid}: {key} is required")
+        if p["category"] not in PROMPT_CATEGORIES:
+            raise ContentError(f"prompt {pid}: unknown category {p['category']!r}")
+        if not 20 <= len(p["text"]) <= 500:
+            raise ContentError(f"prompt {pid}: text must be 20 to 500 characters (an editorial limit; Plan for me accepts 2,000)")
+        if not isinstance(p.get("sample"), list) or not 3 <= len(p["sample"]) <= 12 or not all(
+                isinstance(s, str) and 0 < len(s) <= 120 for s in p["sample"]):
+            raise ContentError(f"prompt {pid}: sample needs 3 to 12 tasks of at most 120 characters")
+        if p.get("templateId") and p["templateId"] not in template_ids:
+            raise ContentError(f"prompt {pid}: unknown template {p['templateId']!r}")
+        if p.get("articleId") and p["articleId"] not in all_article_ids:
+            raise ContentError(f"prompt {pid}: unknown article {p['articleId']!r}")
+        check_topics(f"prompt {pid}", json.dumps(p))
+    return data
 
 
 def load_pages(folder: Path) -> dict[str, dict]:

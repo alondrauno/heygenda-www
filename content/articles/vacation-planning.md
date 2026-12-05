@@ -11,10 +11,14 @@ updatedAt: 2026-11-29
 author: Hey Genda
 relatedArticleIds: [a05, a10]
 templateIds: [summer-vacation, packing-list]
+promptId: family-holiday-italy
 ---
 
 Holiday planning goes wrong when everything happens in the last week. Split it into stages with dates, and the last
 week is just packing.
+
+
+@prompt
 
 ## Two to three months before
 

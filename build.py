@@ -135,6 +135,7 @@ def load_config(path: Path = CONFIG, env: dict[str, str] | None = None, environm
     try:
         config["templates"] = sitegen.load_templates()
         config["features"] = sitegen.load_features()
+        config["prompts"] = sitegen.load_prompts({t["id"] for t in config["templates"]}, sitegen.article_ids())
     except ContentError as error:
         raise ConfigError(str(error)) from None
     validate(config)
@@ -1316,6 +1317,8 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
     chips = "".join(f'<button class="chip" type="button" data-filter="{esc(c)}" aria-pressed="false">'
                     f'{esc(sitegen.TEMPLATE_CATEGORIES[c])}</button>' for c in cats)
     cards = "".join(f"<li>{template_card(config, t)}</li>" for t in config["templates"])
+    ideas_link = (f' Prefer to describe your own plan? <a href="{IDEAS_PATH}">See the Magic List ideas</a>.'
+                  if ideas_built(config) else "")
     fallback = ("Templates with a demo list open in the demo. For the others, copy the checklist and paste it into "
                 "Hey Genda, or recreate it in your own list. Nothing is imported without your action.")
     body = f"""{page_head("Resources", "Task templates", "Ready-made checklists for everyday plans. Preview them, tick a few tasks, and use them as a starting point.")}
@@ -1328,7 +1331,7 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
         </div>
         <p class="results-count" aria-live="polite" data-template-count></p>
         <ul class="tpl-grid">{cards}</ul>
-        <p class="fine-print">{esc(fallback)}</p>
+        <p class="fine-print">{esc(fallback)}{ideas_link}</p>
       </div>
     </section>"""
     pages = [("/templates/", shell(config, assets, year, path="/templates/", title="Task templates",
@@ -1342,6 +1345,77 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
                                   body=body, page="templates",
                                   trail=[("Home", "/"), ("Task templates", "/templates/"), (t["title"], path)])))
     return pages
+
+
+IDEAS_PATH = "/magic-list/ideas/"
+
+
+def ideas_built(config: dict) -> bool:
+    """The prompt library is on DEV and local builds only until the owner approves publication (AL1-SPEC-0021)."""
+    return config.get("environment") != "prod"
+IDEAS_NOTE = "Example prepared in advance. Your results may differ."
+
+
+def prompt_card(config: dict, p: dict, articles: list[dict], in_article: str = "") -> str:
+    """One Plan for me prompt (AL1-SPEC-0021 §6): the exact text to copy, an example result prepared in advance, and a
+    way into the app. Opening the page or the app never generates anything; the visitor pastes and asks."""
+    cat = sitegen.PROMPT_CATEGORIES[p["category"]]
+    by_id = {a["id"]: a for a in articles}
+    templates = {t["id"]: t for t in config["templates"]}
+    links = []
+    article = by_id.get(p.get("articleId", ""))
+    if article and article["slug"] != in_article:
+        links.append(f'<a href="/articles/{esc(article["slug"])}/">Read the guide: {esc(article["title"])}</a>')
+    if p.get("templateId"):
+        links.append(f'<a href="/templates/{esc(p["templateId"])}/">Template: {esc(templates[p["templateId"]]["title"])}</a>')
+    links_html = f'<ul class="prompt-links">{"".join(f"<li>{x}</li>" for x in links)}</ul>' if links else ""
+    article_id = by_id[p["articleId"]]["id"] if article else ""
+    app = config.get("webAppUrl", "")
+    cta = (f'<a class="button button--primary button--sm" {link_attrs(app)} data-prompt-cta>Open Hey Genda</a>') if app else ""
+    hint = ('<p class="prompt-hint">Copy the prompt, open Hey Genda and paste it into <strong>Plan for me</strong>. '
+            'Nothing is generated until you ask, and nothing is saved until you choose.</p>') if app and in_article else ""
+    sample = "".join(f"<li>{esc(s)}</li>" for s in p["sample"])
+    head = (f'<p class="prompt-label">{icon("sparkles", "icon icon--sm", 16)} Try it with Plan for me</p>' if in_article
+            else f'<p class="tpl-category">{esc(cat)}</p><h2 class="tpl-title">{esc(p["title"])}</h2>')
+    search = (p["title"] + " " + p["text"] + " " + cat + " " + " ".join(p["sample"])).lower()
+    return f"""<article class="tpl-card prompt-card" data-prompt-card="{esc(p["id"])}" data-prompt-article="{esc(article_id)}" data-category="{esc(p["category"])}" data-search="{esc(search)}">
+  {head}
+  <blockquote class="prompt-text"><p data-prompt-text>{esc(p["text"])}</p></blockquote>
+  <div class="tpl-actions"><button class="button button--secondary button--sm" type="button" data-copy-prompt hidden>{icon("copy", "icon icon--sm", 16)}Copy prompt</button>{cta}</div>
+  <p class="prompt-status" role="status" aria-live="polite" data-prompt-status></p>
+  {hint}
+  <details class="tpl-preview"{" open" if in_article else ""}><summary>Example result</summary>
+    <p class="prompt-example-note">{IDEAS_NOTE}</p>
+    <p class="prompt-sample-title">{esc(p["sampleTitle"])}</p>
+    <ul class="prompt-sample">{sample}</ul>
+  </details>
+  {links_html}
+</article>"""
+
+
+def render_prompt_library(config: dict, assets: dict, year: int, articles: list[dict]) -> str:
+    cats = [c for c in sitegen.PROMPT_CATEGORIES if any(p["category"] == c for p in config["prompts"])]
+    chips = "".join(f'<button class="chip" type="button" data-filter="{esc(c)}" aria-pressed="false">'
+                    f'{esc(sitegen.PROMPT_CATEGORIES[c])}</button>' for c in cats)
+    cards = "".join(f"<li>{prompt_card(config, p, articles)}</li>" for p in config["prompts"])
+    body = f"""{page_head("Magic List ideas", "Prompts for Plan for me", "Tell Hey Genda what you want to achieve and get a list you can edit. Copy a prompt, change the details, open Hey Genda and paste it into Plan for me. Nothing is generated until you ask.")}
+    <section class="section section--flush" aria-label="Prompt ideas">
+      <div class="container">
+        <div class="filter-bar" hidden data-prompt-filters>
+          <label class="search-field">{icon("search", "icon icon--sm", 18)}<span class="visually-hidden">Search prompts</span>
+            <input type="search" placeholder="Search prompts" data-prompt-search></label>
+          <div class="chips" role="group" aria-label="Filter by category"><button class="chip" type="button" data-filter="" aria-pressed="true">All</button>{chips}</div>
+        </div>
+        <p class="results-count" aria-live="polite" data-prompt-count></p>
+        <p class="empty-state" hidden data-prompt-empty>No prompts match. Try another word or <a href="/templates/">browse the templates</a>.</p>
+        <ul class="tpl-grid">{cards}</ul>
+        <p class="fine-print">Plan for me needs a signed-in account with a plan that includes it. The examples were prepared in
+          advance: this page never sends your text anywhere. Prefer a ready list? <a href="/templates/">Use a template</a>.</p>
+      </div>
+    </section>"""
+    return shell(config, assets, year, path=IDEAS_PATH, title="Magic List ideas: prompts for Plan for me",
+                 description="Copyable prompts for parties, trips, family weeks, exams, moving and goals, with example lists.",
+                 body=body, page="ideas", trail=[("Home", "/"), ("Magic List ideas", IDEAS_PATH)])
 
 
 def article_card(a: dict) -> str:
@@ -1364,6 +1438,7 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
     cats = [c for c in sitegen.ARTICLE_CATEGORIES if any(a["category"] == c for a in articles)]
     cat_links = "".join(f'<li><a class="chip" href="/articles/category/{esc(c)}/">{esc(sitegen.ARTICLE_CATEGORIES[c])}</a></li>'
                         for c in cats)
+    ideas_link = f'<a href="{IDEAS_PATH}">Magic List ideas: prompts for Plan for me</a> · ' if ideas_built(config) else ""
     cat_nav = f'<nav aria-label="Article categories"><ul class="chips chips--links">{cat_links}</ul></nav>' if cats else ""
     listing_html = "".join(f"<li>{card(a)}</li>" for a in articles) or '<li class="empty">No articles yet.</li>'
     search = (f'<div class="filter-bar" hidden data-article-filters><label class="search-field">{icon("search", "icon icon--sm", 18)}'
@@ -1376,7 +1451,7 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
         {cat_nav}
         {search}
         <ul class="article-grid">{listing_html}</ul>
-        <p class="fine-print"><a href="/articles/feed.xml">RSS feed</a></p>
+        <p class="fine-print">{ideas_link}<a href="/articles/feed.xml">RSS feed</a></p>
         <h2 class="resource-index-title" id="compare-apps">Compare to-do apps</h2>
         <ul class="related-guides">{"".join(f'<li><a href="/{s}/">{esc(label)}</a></li>' for s, label in RESOURCE_NAV)}</ul>
       </div>
@@ -1395,6 +1470,7 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
                                 body=body, page="articles", trail=[("Home", "/"), ("Articles", "/articles/"), (name, path)])))
     by_id = {a["id"]: a for a in articles}
     templates = {t["id"]: t for t in config["templates"]}
+    prompts = {p["id"]: p for p in config["prompts"]}
     for a in articles:
         path = f"/articles/{a['slug']}/"
         related = [by_id[r] for r in a["related"] if r in by_id]
@@ -1409,6 +1485,10 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
         updated = (f' · Updated <time datetime="{a["updated"].isoformat()}">{human_date(a["updated"])}</time>'
                    if a["updated"] != a["published"] else "")
         cat = sitegen.ARTICLE_CATEGORIES[a["category"]]
+        prose = a["html"]
+        if a["prompt"]:
+            card = prompt_card(config, prompts[a["prompt"]], articles, in_article=a["slug"])
+            prose = prose.replace(f"<p>{sitegen.PROMPT_MARKER}</p>", f'</div>{card}<div class="prose">', 1)
         body = f"""<article class="prose-article container container--narrow" data-article-view="{esc(a["slug"])}">
       <header class="article-head">
         <p class="article-meta"><a href="/articles/category/{esc(a["category"])}/">{esc(cat)}</a> · <time datetime="{a["published"].isoformat()}">{human_date(a["published"])}</time>{updated} · {max(1, round(a["words"] / 220))} min read</p>
@@ -1417,7 +1497,7 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
         {badge}
       </header>
       {toc(a["headings"])}
-      <div class="prose">{a["html"]}</div>
+      <div class="prose">{prose}</div>
       <footer class="article-foot">{tpl_html}{rel_html}</footer>
     </article>"""
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["description"],
@@ -1715,7 +1795,8 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
         print(f"note: prod analytics off until config/legal.json is complete (missing: {', '.join(missing)})", file=sys.stderr)
     today = today or _dt.date.today()
     try:
-        articles = sitegen.load_articles(environment or "local", today, {t["id"] for t in config["templates"]})
+        articles = sitegen.load_articles(environment or "local", today, {t["id"] for t in config["templates"]},
+                                         prompt_ids={p["id"] for p in config["prompts"]})
         pages = sitegen.load_pages(sitegen.CONTENT / "pages")
         docs = sitegen.load_pages(sitegen.CONTENT / "docs")
         resource_records = resources.load_tools()
@@ -1745,6 +1826,8 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
     ]
     routes += render_templates(config, assets, year)
     routes += render_articles(config, assets, year, articles)
+    if ideas_built(config):
+        routes.append((IDEAS_PATH, render_prompt_library(config, assets, year, articles)))
     routes += render_docs(config, assets, year, docs)
     routes += render_resources(config, assets, year, resource_records, resource_pages)
     if environment != "prod":

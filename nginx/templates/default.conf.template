@@ -47,6 +47,14 @@ server {
     return 301 /downloads/;
   }
 
+  # Renamed articles (front matter previousSlugs, AL1-SPEC-0021 §3 slugs): one rule per old slug, kept in step with the
+  # content by tests/test_site.py ArticleRedirects.
+  location ~ ^/articles/plan-a-birthday-party/?$ { return 301 /articles/party-planning-checklist/; }
+  location ~ ^/articles/plan-a-vacation/?$ { return 301 /articles/shared-trip-planning-checklist/; }
+  location ~ ^/articles/household-chores-list/?$ { return 301 /articles/shared-family-todo-list/; }
+  location ~ ^/articles/exam-preparation-plan/?$ { return 301 /articles/exam-study-plan/; }
+  location ~ ^/articles/plan-your-day-with-a-to-do-list/?$ { return 301 /articles/ai-daily-planner/; }
+
   location / {
     include /etc/nginx/snippets/security-headers.inc;
     include /etc/nginx/snippets/env-${HEYGENDA_ENVIRONMENT}.inc;

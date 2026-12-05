@@ -42,6 +42,8 @@ PROMPT_CATEGORIES = {
 }
 # An article places its prompt with a line holding only this marker (front matter promptId names the prompt).
 PROMPT_MARKER = "@prompt"
+# An article may place the card of its first template (front matter templateIds) with a line holding only this marker.
+TEMPLATE_MARKER = "@template"
 # No finance, startup, business or work topics anywhere in public content (Landing V4 §5.2, readiness spec §9, §11).
 FORBIDDEN_TOPICS = re.compile(r"\b(financ\w*|budget\w*|invest\w*|startup\w*|business\w*|corporate|enterprise|invoice\w*)\b", re.I)
 # not-offered: present in some builds but not part of the product promise there (To-do-only scope, D-001/P-001).
@@ -265,7 +267,7 @@ def load_articles(environment: str, today: _dt.date, template_ids: set[str], fol
     Drafts and future-dated articles are never built, listed, searched, fed or put in the sitemap.
     """
     folder = folder or CONTENT / "articles"
-    articles, ids, slugs = [], set(), set()
+    articles, ids, slugs, previous = [], set(), set(), set()
     for path in sorted(folder.glob("*.md")):
         meta, body = split_front_matter(path.read_text(encoding="utf-8"), path.name)
         name = path.name
@@ -300,6 +302,14 @@ def load_articles(environment: str, today: _dt.date, template_ids: set[str], fol
                 raise ContentError(f"{name}: promptId needs exactly one {PROMPT_MARKER} line where the prompt goes")
         elif markers:
             raise ContentError(f"{name}: {PROMPT_MARKER} without a promptId")
+        tmarkers = sum(1 for line in body.splitlines() if line.strip() == TEMPLATE_MARKER)
+        if tmarkers > 1 or (tmarkers and not meta.get("templateIds")):
+            raise ContentError(f"{name}: at most one {TEMPLATE_MARKER} line, and only with templateIds")
+        # Old addresses of a renamed article: nginx answers them with a 301 (nginx/templates/default.conf.template).
+        for old in meta.get("previousSlugs", []):
+            if not re.fullmatch(r"[a-z0-9-]+", str(old)) or old in previous or old == meta["slug"]:
+                raise ContentError(f"{name}: previousSlugs must be unique lowercase slugs other than the slug")
+            previous.add(old)
         html_body, headings = markdown(body)
         words = len(plain(body).split())
         if words < 250:
@@ -309,7 +319,9 @@ def load_articles(environment: str, today: _dt.date, template_ids: set[str], fol
         articles.append({**meta, "published": published, "updated": updated, "html": html_body, "headings": headings,
                          "text": plain(body), "words": words, "tags": meta.get("tags", []),
                          "related": meta.get("relatedArticleIds", []), "templates": meta.get("templateIds", []),
-                         "prompt": meta.get("promptId", "")})
+                         "prompt": meta.get("promptId", ""), "previous": meta.get("previousSlugs", [])})
+    if previous & slugs:
+        raise ContentError(f"previousSlugs reuse a current slug: {', '.join(sorted(previous & slugs))}")
     for a in articles:
         for rid in a["related"]:
             if rid not in ids:

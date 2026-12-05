@@ -542,6 +542,8 @@ strong { font-weight: 600; }
 .prompt-sample { margin: 0; padding-left: 1.25em; list-style: disc; }
 .prompt-links { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; }
 .prose-article .prompt-card { height: auto; margin: var(--s6) 0; }
+.prose-article .article-template { margin: var(--s6) 0; }
+.prose-article .article-template .tpl-card { height: auto; }
 .empty-state { padding: var(--s5); border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted); }
 .tpl-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: auto; padding-top: var(--s3); }
 .tpl-detail { padding-bottom: var(--section); }

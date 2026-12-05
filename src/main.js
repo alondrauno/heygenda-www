@@ -456,7 +456,9 @@
       }
       var imp = event.target.closest && event.target.closest("[data-template-import]");
       if (imp) {
-        track("template_import_click", { template_id: imp.getAttribute("data-template-import") });
+        var props = { template_id: imp.getAttribute("data-template-import") };
+        if (imp.hasAttribute("data-template-article")) props.article_id = imp.getAttribute("data-template-article");
+        track("template_import_click", props);
         return;
       }
       var el = event.target.closest && event.target.closest("[data-cta], [data-platform-cta], [data-acquire]");

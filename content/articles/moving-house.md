@@ -60,6 +60,8 @@ The plan below works for a flat or a house, alone or with family. Start with it,
 
 You can start from the ready-made template or let Plan for me draft a plan for your situation.
 
+@template
+
 1. **From the template.** Open the [Moving checklist](/templates/moving-checklist/) and choose **Add to Hey Genda**.
    You see every task first; nothing is added until you choose **Add as a new list**. The list is private to you.
 2. **With Plan for me.** Copy the prompt above, change the details (a house instead of a flat, a different number of

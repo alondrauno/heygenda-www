@@ -7,7 +7,7 @@ category: using-heygenda
 tags: [choosing, privacy, pricing]
 status: review
 publishedAt: 2026-11-29
-updatedAt: 2026-11-29
+updatedAt: 2026-12-05
 author: Hey Genda
 relatedArticleIds: [a13, a14]
 templateIds: [todays-priorities]
@@ -44,7 +44,8 @@ an installed app usually works better offline.
 ## Sharing
 
 If you plan with a partner, family or friends, check how sharing works: who can see what, and whether others need to
-pay. Shared lists are being built for Hey Genda and are not available yet.
+pay. In Hey Genda, sharing is per list and works with a free account for everyone who joins; your other lists stay
+private.
 
 ## What does it cost, really?
 

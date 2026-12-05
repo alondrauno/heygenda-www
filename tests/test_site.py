@@ -202,7 +202,7 @@ class RoutesAndNavigation(unittest.TestCase):
         self.assertIn('href="/downloads/" aria-current="page"', page_html(self.out, "/downloads/"))
 
     def test_breadcrumbs_on_nested_pages(self):
-        html = page_html(self.out, "/articles/plan-a-vacation/")
+        html = page_html(self.out, "/articles/shared-trip-planning-checklist/")
         self.assertIn('aria-label="Breadcrumb"', html)
         self.assertIn('"@type": "BreadcrumbList"', html)
         self.assertNotIn('aria-label="Breadcrumb"', self.html)
@@ -471,12 +471,12 @@ class Articles(unittest.TestCase):
         self.assertIn("In review", dev)
         prod = page_html(self.prod_out, "/articles/")
         self.assertEqual(prod.count("data-article="), 0)
-        self.assertFalse((self.prod_out / "articles" / "plan-a-vacation").exists())
-        self.assertNotIn("/articles/plan-a-vacation/", (self.prod_out / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertFalse((self.prod_out / "articles" / "shared-trip-planning-checklist").exists())
+        self.assertNotIn("/articles/shared-trip-planning-checklist/", (self.prod_out / "sitemap.xml").read_text(encoding="utf-8"))
         self.assertNotIn("<item>", (self.prod_out / "articles" / "feed.xml").read_text(encoding="utf-8"))
 
     def test_article_page_metadata(self):
-        html = page_html(self.dev_out, "/articles/plan-a-vacation/")
+        html = page_html(self.dev_out, "/articles/shared-trip-planning-checklist/")
         page = parse(html)
         self.assertEqual(page.meta["og:type"], "article")
         self.assertIn('"@type": "Article"', html)
@@ -488,7 +488,7 @@ class Articles(unittest.TestCase):
     def test_feed_search_index_and_categories(self):
         feed = (self.dev_out / "articles" / "feed.xml").read_text(encoding="utf-8")
         self.assertEqual(feed.count("<item>"), 15)
-        self.assertIn("<link>https://alondra1.dev/articles/plan-a-vacation/</link>", feed)
+        self.assertIn("<link>https://alondra1.dev/articles/shared-trip-planning-checklist/</link>", feed)
         index = json.loads((self.dev_out / "articles" / "search-index.json").read_text(encoding="utf-8"))
         self.assertEqual(len(index), 15)
         self.assertTrue((self.dev_out / "articles" / "category" / "travel" / "index.html").exists())
@@ -533,10 +533,11 @@ class PromptIdeas(unittest.TestCase):
         self.assertNotIn("magic-list", page_html(self.prod_out, "/templates/"))
 
     def test_article_places_its_prompt_where_the_marker_is(self):
-        html = page_html(self.dev_out, "/articles/plan-a-birthday-party/")
+        html = page_html(self.dev_out, "/articles/party-planning-checklist/")
         self.assertEqual(html.count('data-prompt-card="party-15-guests"'), 1)
         self.assertNotIn(sitegen.PROMPT_MARKER, html)
-        self.assertLess(html.index("data-prompt-card"), html.index('id="three-to-four-weeks-before"'))
+        self.assertLess(html.index('id="after-the-party"'), html.index("data-prompt-card"))
+        self.assertLess(html.index("data-prompt-card"), html.index('id="turn-it-into-your-party-list-in-hey-genda"'))
 
     def test_prompt_rules(self):
         data = json.loads((build.ROOT / "config" / "prompts.json").read_text(encoding="utf-8"))
@@ -595,6 +596,69 @@ class ArticlesWaveOne(unittest.TestCase):
             text = page_html(self.out, f"/articles/{slug}/")
             self.assertNotRegex(text, r"(?i)guarantee|automatically schedul|grades? (?:you|your)|medical advice")
             self.assertIn("needs a signed-in account with a plan that includes it", text, slug)
+
+
+class ArticlesReworked(unittest.TestCase):
+    """AL1-SPEC-0021 §3, §4 and §5 (T01-T03): the six overlapping articles on the §3 slugs and layout, old addresses
+    answered with a 301, and the article's template next to its prompt."""
+
+    REWORKED = {"a08": ("party-planning-checklist", "plan-a-birthday-party", "birthday-party"),
+                "a04": ("shared-trip-planning-checklist", "plan-a-vacation", "summer-vacation"),
+                "a06": ("shared-family-todo-list", "household-chores-list", "household-chores"),
+                "a07": ("exam-study-plan", "exam-preparation-plan", "exam-preparation"),
+                "a01": ("ai-daily-planner", "plan-your-day-with-a-to-do-list", "todays-priorities")}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.out = Path(tempfile.mkdtemp(prefix="heygenda-www-rework-")) / "dist"
+        build.build(cls.out, env={}, year=2026, environment="dev", today=datetime.date(2026, 12, 6))
+        cls.articles = sitegen.load_articles("dev", datetime.date(2100, 1, 1), {t["id"] for t in sitegen.load_templates()})
+
+    def test_layout_prompt_then_template_with_both_ways_into_the_app(self):
+        for aid, (slug, old, template) in self.REWORKED.items():
+            html = page_html(self.out, f"/articles/{slug}/")
+            self.assertFalse((self.out / "articles" / old).exists(), old)
+            self.assertNotIn(sitegen.TEMPLATE_MARKER, html, slug)
+            self.assertEqual(html.count(f'data-template-card="{template}"'), 1, slug)
+            self.assertIn(f'data-template-import="{template}" data-template-article="{aid}"', html, slug)
+            self.assertLess(html.index("data-prompt-card"), html.index("data-template-card"), slug)
+            self.assertIn(f'/todo/plan/', html, slug)
+            self.assertIn(f'/todo/template/{template}?from={aid}"', html, slug)
+            self.assertRegex(html, rf'/todo/plan/[a-z0-9-]+\?from={aid}"', slug)
+            self.assertIn("needs a signed-in account with a plan that includes it", html, slug)
+            self.assertNotRegex(html, r"(?i)guarantee|automatically schedul|being built for Hey Genda|not available yet", slug)
+            words = next(a["words"] for a in self.articles if a["id"] == aid)
+            self.assertTrue(700 <= words <= 1200, (slug, words))
+
+    def test_no_page_links_to_an_old_address(self):
+        old = [v[1] for v in self.REWORKED.values()]
+        for page in self.out.rglob("*.html"):
+            text = page.read_text(encoding="utf-8")
+            for slug in old:
+                self.assertNotIn(f"/articles/{slug}/", text, page)
+
+    def test_every_previous_slug_has_exactly_one_redirect_and_no_rule_is_stale(self):
+        conf = (build.ROOT / "nginx" / "templates" / "default.conf.template").read_text(encoding="utf-8")
+        rules = dict(re.findall(r"location ~ \^/articles/([a-z0-9-]+)/\?\$ \{ return 301 /articles/([a-z0-9-]+)/; \}", conf))
+        wanted = {old: a["slug"] for a in self.articles for old in a["previous"]}
+        self.assertEqual(rules, wanted)
+        for _, (slug, old, _) in self.REWORKED.items():
+            self.assertEqual(wanted[old], slug)
+
+    def test_marker_and_previous_slug_rules(self):
+        folder = Path(tempfile.mkdtemp())
+        head = ("---\nid: x\nslug: s\ntitle: T\ndescription: D\ncategory: lists\nstatus: published\n"
+                "publishedAt: 2026-11-01\nupdatedAt: 2026-11-01\nauthor: Hey Genda\n{extra}---\n\nIntro.\n\n{marker}## Part\n\n" + "word " * 260)
+        for extra, marker in (("", "@template\n\n"), ("templateIds: [t1]\n", "@template\n\n@template\n\n"),
+                              ("previousSlugs: [s]\n", ""), ("previousSlugs: [Bad Slug]\n", "")):
+            (folder / "a.md").write_text(head.format(extra=extra, marker=marker), encoding="utf-8")
+            with self.assertRaises(sitegen.ContentError, msg=(extra, marker)):
+                sitegen.load_articles("dev", TODAY, {"t1"}, folder)
+        (folder / "a.md").write_text(head.format(extra="templateIds: [t1]\npreviousSlugs: [old]\n", marker="@template\n\n"), encoding="utf-8")
+        self.assertEqual(sitegen.load_articles("dev", TODAY, {"t1"}, folder)[0]["previous"], ["old"])
+        (folder / "b.md").write_text(head.format(extra="", marker="").replace("id: x", "id: y").replace("slug: s", "slug: old"), encoding="utf-8")
+        with self.assertRaises(sitegen.ContentError):
+            sitegen.load_articles("dev", TODAY, {"t1"}, folder)
 
 
 # ---------------------------------------------------------------------------------------------------------------

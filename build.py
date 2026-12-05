@@ -1295,7 +1295,8 @@ def template_card(config: dict, t: dict, detail: bool = False, article_id: str =
     # The Web app previews the template and adds it as a new private list only after confirmation (heygenda-web
     # src/ui/TemplateImport.tsx); no AI and nothing shared.
     app = config.get("webAppUrl", "")
-    add_url = f"{app.rstrip('/')}/todo/template/{t['id']}" if app else ""
+    # ?from=<article id>: the Web app remembers which article it came from, only with usage statistics on (§11).
+    add_url = (f"{app.rstrip('/')}/todo/template/{t['id']}" + (f"?from={article_id}" if article_id else "")) if app else ""
     article_attr = f' data-template-article="{esc(article_id)}"' if article_id else ""
     add = (f'<a class="button button--primary button--sm" {link_attrs(add_url)} data-template-import="{esc(t["id"])}"{article_attr}>'
            f'Add to Hey Genda</a>') if add_url else ""
@@ -1380,7 +1381,8 @@ def prompt_card(config: dict, p: dict, articles: list[dict], in_article: str = "
     # The Web app opens Plan for me with this allow-listed id's text filled in (heygenda-web src/domain/promptIdeas.ts);
     # it never generates on opening, and sign-in returns to the same idea.
     app = config.get("webAppUrl", "")
-    url = f"{app.rstrip('/')}/todo/plan/{p['id']}" if app else ""
+    host = next((a["id"] for a in articles if a["slug"] == in_article), "") if in_article else ""
+    url = (f"{app.rstrip('/')}/todo/plan/{p['id']}" + (f"?from={host}" if host else "")) if app else ""
     cta = (f'<a class="button button--primary button--sm" {link_attrs(url)} data-prompt-cta>Open in Plan for me</a>') if url else ""
     hint = ('<p class="prompt-hint">Opens <strong>Plan for me</strong> in Hey Genda with this prompt filled in. Change the '
             'details, then ask: nothing is generated until you do, and nothing is saved until you choose.</p>') if url and in_article else ""

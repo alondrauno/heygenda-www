@@ -1292,8 +1292,14 @@ def template_card(config: dict, t: dict, detail: bool = False) -> str:
                      f'{icon("check", "uc-tick", 14)}</span><span class="uc-task-title">{esc(task["title"])}</span></label>{subs_html}</li>')
     scenario = t.get("demoScenario")
     url = scenario_url(config, scenario) if scenario else ""
-    use = (f'<a class="button button--primary button--sm" {link_attrs(url)} data-cta="template-use" data-template="{esc(t["id"])}">'
-           f'Use this list in the demo</a>') if url else ""
+    # The Web app previews the template and adds it as a new private list only after confirmation (heygenda-web
+    # src/ui/TemplateImport.tsx); no AI and nothing shared.
+    app = config.get("webAppUrl", "")
+    add_url = f"{app.rstrip('/')}/todo/template/{t['id']}" if app else ""
+    add = (f'<a class="button button--primary button--sm" {link_attrs(add_url)} data-template-import="{esc(t["id"])}">'
+           f'Add to Hey Genda</a>') if add_url else ""
+    use = (f'<a class="button button--secondary button--sm" {link_attrs(url)} data-cta="template-use" data-template="{esc(t["id"])}">'
+           f'Try it in the demo</a>') if url else ""
     copy = (f'<button class="button button--secondary button--sm" type="button" data-copy-template="{esc(t["id"])}" hidden>'
             f'{icon("copy", "icon icon--sm", 16)}Copy checklist</button>')
     reset = '<button class="button button--ghost button--sm" type="button" data-template-reset hidden>Reset</button>'
@@ -1307,7 +1313,7 @@ def template_card(config: dict, t: dict, detail: bool = False) -> str:
   <details class="tpl-preview"{" open" if detail else ""}><summary>Preview {len(t["tasks"])} tasks</summary>
     <ul class="uc-tasks tpl-tasks">{"".join(tasks)}</ul>
   </details>
-  <div class="tpl-actions">{use}{copy}{reset}</div>
+  <div class="tpl-actions">{add}{use}{copy}{reset}</div>
   <pre class="visually-hidden" data-template-text>{plain}</pre>
 </article>"""
 
@@ -1319,8 +1325,8 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
     cards = "".join(f"<li>{template_card(config, t)}</li>" for t in config["templates"])
     ideas_link = (f' Prefer to describe your own plan? <a href="{IDEAS_PATH}">See the Magic List ideas</a>.'
                   if ideas_built(config) else "")
-    fallback = ("Templates with a demo list open in the demo. For the others, copy the checklist and paste it into "
-                "Hey Genda, or recreate it in your own list. Nothing is imported without your action.")
+    fallback = ("Add a template to Hey Genda as a new list that only you can see: you check the tasks and confirm first. "
+                "You can also try some in the demo, or copy the checklist. Nothing is added without your confirmation.")
     body = f"""{page_head("Resources", "Task templates", "Ready-made checklists for everyday plans. Preview them, tick a few tasks, and use them as a starting point.")}
     <section class="section section--flush" aria-label="Templates">
       <div class="container">
@@ -1370,10 +1376,13 @@ def prompt_card(config: dict, p: dict, articles: list[dict], in_article: str = "
         links.append(f'<a href="/templates/{esc(p["templateId"])}/">Template: {esc(templates[p["templateId"]]["title"])}</a>')
     links_html = f'<ul class="prompt-links">{"".join(f"<li>{x}</li>" for x in links)}</ul>' if links else ""
     article_id = by_id[p["articleId"]]["id"] if article else ""
+    # The Web app opens Plan for me with this allow-listed id's text filled in (heygenda-web src/domain/promptIdeas.ts);
+    # it never generates on opening, and sign-in returns to the same idea.
     app = config.get("webAppUrl", "")
-    cta = (f'<a class="button button--primary button--sm" {link_attrs(app)} data-prompt-cta>Open Hey Genda</a>') if app else ""
-    hint = ('<p class="prompt-hint">Copy the prompt, open Hey Genda and paste it into <strong>Plan for me</strong>. '
-            'Nothing is generated until you ask, and nothing is saved until you choose.</p>') if app and in_article else ""
+    url = f"{app.rstrip('/')}/todo/plan/{p['id']}" if app else ""
+    cta = (f'<a class="button button--primary button--sm" {link_attrs(url)} data-prompt-cta>Open in Plan for me</a>') if url else ""
+    hint = ('<p class="prompt-hint">Opens <strong>Plan for me</strong> in Hey Genda with this prompt filled in. Change the '
+            'details, then ask: nothing is generated until you do, and nothing is saved until you choose.</p>') if url and in_article else ""
     sample = "".join(f"<li>{esc(s)}</li>" for s in p["sample"])
     head = (f'<p class="prompt-label">{icon("sparkles", "icon icon--sm", 16)} Try it with Plan for me</p>' if in_article
             else f'<p class="tpl-category">{esc(cat)}</p><h2 class="tpl-title">{esc(p["title"])}</h2>')
@@ -1398,7 +1407,7 @@ def render_prompt_library(config: dict, assets: dict, year: int, articles: list[
     chips = "".join(f'<button class="chip" type="button" data-filter="{esc(c)}" aria-pressed="false">'
                     f'{esc(sitegen.PROMPT_CATEGORIES[c])}</button>' for c in cats)
     cards = "".join(f"<li>{prompt_card(config, p, articles)}</li>" for p in config["prompts"])
-    body = f"""{page_head("Magic List ideas", "Prompts for Plan for me", "Tell Hey Genda what you want to achieve and get a list you can edit. Copy a prompt, change the details, open Hey Genda and paste it into Plan for me. Nothing is generated until you ask.")}
+    body = f"""{page_head("Magic List ideas", "Prompts for Plan for me", "Tell Hey Genda what you want to achieve and get a list you can edit. Open a prompt in Plan for me, or copy it, change the details and ask. Nothing is generated until you do.")}
     <section class="section section--flush" aria-label="Prompt ideas">
       <div class="container">
         <div class="filter-bar" hidden data-prompt-filters>

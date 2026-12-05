@@ -432,6 +432,8 @@ class UseCasesAndTemplates(unittest.TestCase):
             if t.get("demoScenario"):
                 self.assertIn(f"/demo?scenario={t['demoScenario']}", detail)
             self.assertIn("data-copy-template", detail, "copy fallback")
+            # AL1-SPEC-0021 step 4: the Web app's import preview, for every template.
+            self.assertIn(f'href="https://app.alondra1.dev/todo/template/{t["id"]}"', detail)
 
     def test_template_rules(self):
         data = json.loads((build.ROOT / "config" / "templates.json").read_text(encoding="utf-8"))
@@ -524,6 +526,8 @@ class PromptIdeas(unittest.TestCase):
         for p in self.cfg["prompts"]:
             self.assertIn(build.esc(p["text"]), html)
         self.assertIn("Example prepared in advance. Your results may differ.", html)
+        for p in self.cfg["prompts"]:
+            self.assertIn(f'href="https://app.alondra1.dev/todo/plan/{p["id"]}"', html)
         self.assertFalse((self.prod_out / "magic-list").exists())
         self.assertNotIn("magic-list", (self.prod_out / "sitemap.xml").read_text(encoding="utf-8"))
         self.assertNotIn("magic-list", page_html(self.prod_out, "/templates/"))

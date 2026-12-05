@@ -454,6 +454,11 @@
           page_id: out.getAttribute("data-resource") || "", section_id: out.getAttribute("data-section") || "" });
         return;
       }
+      var imp = event.target.closest && event.target.closest("[data-template-import]");
+      if (imp) {
+        track("template_import_click", { template_id: imp.getAttribute("data-template-import") });
+        return;
+      }
       var el = event.target.closest && event.target.closest("[data-cta], [data-platform-cta], [data-acquire]");
       if (!el) return;
       if (el.hasAttribute("data-resource")) {

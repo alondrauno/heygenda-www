@@ -155,7 +155,7 @@ class RoutesAndNavigation(unittest.TestCase):
             self.assertEqual(page.h1, 1, f"{path} needs exactly one h1")
             self.assertTrue(page.title.strip(), path)
             self.assertIn("description", page.meta, path)
-            self.assertEqual(page.meta["canonical"], "https://alondra1.dev" + path, path)
+            self.assertEqual(page.meta["canonical"], "https://heygenda.dev" + path, path)
 
     def test_no_placeholder_or_dead_internal_links(self):
         for path in self.cfg["routes"]:
@@ -386,7 +386,7 @@ class PlatformsAndDownloads(unittest.TestCase):
         self.assertEqual(self.dl.count('data-testid="download-primary-action"'), 3)
         self.assertIn("not code-signed", self.dl)
         self.assertIn("Never turn off your security software", self.dl)
-        self.assertIn('href="https://app.alondra1.dev/demo"', self.dl)
+        self.assertIn('href="https://app.heygenda.dev/demo"', self.dl)
         self.assertIn("Windows 10 (version 2004 or later) or Windows 11, 64-bit", self.dl)
         self.assertIn("Android 10 or newer", self.dl)
 
@@ -418,7 +418,7 @@ class UseCasesAndTemplates(unittest.TestCase):
 
     def test_use_cases(self):
         self.assertEqual(self.html.count('class="uc-card'), 14)
-        self.assertEqual(len(re.findall(r'href="https://app\.alondra1\.dev/demo\?scenario=[a-z-]+"', self.html)), 14)
+        self.assertEqual(len(re.findall(r'href="https://app\.heygenda\.dev/demo\?scenario=[a-z-]+"', self.html)), 14)
         self.assertIn("data-gallery-prev", self.html)
         self.assertIn("data-gallery-dots", self.html)
 
@@ -434,7 +434,7 @@ class UseCasesAndTemplates(unittest.TestCase):
                 self.assertIn(f"/demo?scenario={t['demoScenario']}", detail)
             self.assertIn("data-copy-template", detail, "copy fallback")
             # AL1-SPEC-0021 step 4: the Web app's import preview, for every template.
-            self.assertIn(f'href="https://app.alondra1.dev/todo/template/{t["id"]}"', detail)
+            self.assertIn(f'href="https://app.heygenda.dev/todo/template/{t["id"]}"', detail)
 
     def test_template_rules(self):
         data = json.loads((build.ROOT / "config" / "templates.json").read_text(encoding="utf-8"))
@@ -489,7 +489,7 @@ class Articles(unittest.TestCase):
     def test_feed_search_index_and_categories(self):
         feed = (self.dev_out / "articles" / "feed.xml").read_text(encoding="utf-8")
         self.assertEqual(feed.count("<item>"), 15)
-        self.assertIn("<link>https://alondra1.dev/articles/shared-trip-planning-checklist/</link>", feed)
+        self.assertIn("<link>https://heygenda.dev/articles/shared-trip-planning-checklist/</link>", feed)
         index = json.loads((self.dev_out / "articles" / "search-index.json").read_text(encoding="utf-8"))
         self.assertEqual(len(index), 15)
         self.assertTrue((self.dev_out / "articles" / "category" / "travel" / "index.html").exists())
@@ -528,7 +528,7 @@ class PromptIdeas(unittest.TestCase):
             self.assertIn(build.esc(p["text"]), html)
         self.assertIn("Example prepared in advance. Your results may differ.", html)
         for p in self.cfg["prompts"]:
-            self.assertIn(f'href="https://app.alondra1.dev/todo/plan/{p["id"]}"', html)
+            self.assertIn(f'href="https://app.heygenda.dev/todo/plan/{p["id"]}"', html)
         self.assertFalse((self.prod_out / "plan-for-me").exists())
         self.assertNotIn("/ideas/", (self.prod_out / "sitemap.xml").read_text(encoding="utf-8"))
         self.assertNotIn(build.IDEAS_PATH, page_html(self.prod_out, "/templates/"))
@@ -998,7 +998,7 @@ class EnvironmentVariants(unittest.TestCase):
     def test_prod_never_names_a_dev_host_and_has_no_test_notice(self):
         for path in self.prod_cfg["routes"]:
             html = page_html(self.prod_out, path)
-            self.assertNotRegex(html, r"https://[a-z.]*alondra1\.dev", path)
+            self.assertNotRegex(html, r"https://[a-z.]*(alondra1|heygenda)\.dev", path)
             self.assertNotIn("env-banner", html, path)
         self.assertFalse((self.prod_out / "test-information").exists())
 
@@ -1008,7 +1008,7 @@ class EnvironmentVariants(unittest.TestCase):
         self.assertIn("backups are deleted after 35 days", page_html(self.dev_out, "/test-information/"))
 
     def test_try_the_demo_on_dev_only(self):
-        self.assertIn('href="https://app.alondra1.dev/demo"', self.dev)
+        self.assertIn('href="https://app.heygenda.dev/demo"', self.dev)
         self.assertNotIn("app.heygenda.com/demo", self.prod)
         self.assertIn("The demo is not available on this site yet", page_html(self.prod_out, "/demo/"))
 

@@ -325,11 +325,11 @@ def validate(config: dict) -> None:
             raise ConfigError("demo.path must be a plain path segment (no scheme, host or query: never an open redirect)")
         if environment != "local" and not config.get("webAppUrl", "").startswith("https://"):
             raise ConfigError("demo.enabled needs an https webAppUrl for the environment")
-    if environment == "dev" and not config["siteUrl"].endswith("alondra1.dev"):
+    if environment == "dev" and not config["siteUrl"].endswith("heygenda.dev"):
         raise ConfigError("the dev variant must use a dev hostname")
 
     def is_dev_name(value: str) -> bool:
-        return "alondra1.dev" in value or "dev.heygenda.com" in value  # dev zone, and the former dev names
+        return any(n in value for n in ("heygenda.dev", "alondra1.dev", "dev.heygenda.com"))  # dev zone, former dev names
 
     if environment == "prod" and (
             is_dev_name(config["siteUrl"]) or is_dev_name(config.get("webAppUrl", ""))

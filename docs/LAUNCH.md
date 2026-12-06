@@ -52,7 +52,7 @@ Status of the public website against the readiness spec (AL1-SPEC-0013) and the 
 
 ## Launch order
 
-1. heygenda-infra provisions the dev landing server; a merge here deploys the dev variant; check `https://alondra1.dev/` (noindex, dev links, `/healthz`).
+1. heygenda-infra provisions the dev landing server; a merge here deploys the dev variant; check `https://heygenda.dev/` (noindex, dev links, `/healthz`).
 2. Approve the prod infrastructure and the prod release of the same digest in heygenda-infra (`promote.yml`).
 3. The prod edge stack creates `heygenda.com` and `www.heygenda.com`; check `https://heygenda.com/`, `/healthz`, and `https://www.heygenda.com/` (→ permanent redirect to the apex).
 4. Clean up the old Hey Genda entries in shared-landing (heygenda-infra `docs/operations/shared-landing-migration.md`). Until then a full shared-landing deploy may rebuild a now unused `heygenda-landing` container, which exits because it has no `HEYGENDA_ENVIRONMENT`; no DNS points there, and other sites are not affected (`docker compose stop heygenda-landing` silences it).

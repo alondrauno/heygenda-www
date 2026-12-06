@@ -152,7 +152,7 @@ jobs:
           curl -fsS http://127.0.0.1:8080/ | grep -q 'Your everyday tasks,'
           curl -fsS http://127.0.0.1:8080/ | grep -q 'data-theme-choice="dark"'
           curl -fsS http://127.0.0.1:8080/ | grep -q '<link rel="canonical" href="https://heygenda.com/">'
-          curl -fsS http://127.0.0.1:8081/ | grep -q '<link rel="canonical" href="https://alondra1.dev/">'
+          curl -fsS http://127.0.0.1:8081/ | grep -q '<link rel="canonical" href="https://heygenda.dev/">'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/missing)" = 404
           prod="$(curl -fsSI http://127.0.0.1:8080/)"; dev="$(curl -fsSI http://127.0.0.1:8081/)"
           echo "$prod" | grep -qi '^content-security-policy:.*script-src .self. https://\*\.googletagmanager\.com'

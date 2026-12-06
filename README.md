@@ -74,7 +74,7 @@ Everything is in `config/site.json` and reviewed in pull requests; nothing here 
 
 | Setting | Effect |
 | --- | --- |
-| `environments.<env>.siteUrl` | Canonical URL, Open Graph URLs, sitemap (`https://alondra1.dev`, `https://heygenda.com`). The dev variant must use a dev hostname; the prod variant may not name one. |
+| `environments.<env>.siteUrl` | Canonical URL, Open Graph URLs, sitemap (`https://heygenda.dev`, `https://heygenda.com`). The dev variant must use a dev hostname; the prod variant may not name one. |
 | `environments.<env>.links` | `login`/`register`: the one **Sign in** control and **Start for free** (dev: the Web app's `/auth` page; prod: the backend account page until the prod Web app exists); `account`: account management for the dev notes (backend account page); the footer links Privacy, Terms, Contact (empty = the site's own `/privacy/`, `/terms/`, `/contact/` pages; an `https://` URL overrides). |
 | `config/legal.json` | Operator details for the Privacy, Terms and Contact pages (`src/legal/*.html`). Replace every `[PLACEHOLDER]`; until then the prod variant publishes neither the pages nor Google Analytics, and dev shows them as drafts. |
 | `environments.<env>.noindex` | dev: `noindex` meta tag, `robots.txt` with `Disallow: /`, no sitemap, and `X-Robots-Tag` from nginx. |

@@ -92,8 +92,8 @@ A checklist per client answers what has to happen. Your week still needs a plan,
   updating your portfolio, can be a repeating task. Give it a due date and a weekly or monthly repeat; when you tick it
   off, the next one appears.
 
-Plan for me suggests what to do. It does not decide when you do it, move tasks between days or add anything to your
-calendar. My Day and the dates you set are where the when happens, and you stay in charge of both.
+Plan for me suggests what to do, and it may suggest dates you can keep or clear. It does not decide when you do it,
+move tasks between days or add anything to your calendar. My Day and the dates you keep are where the when happens.
 
 ## Sharing with a client, carefully
 

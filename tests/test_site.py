@@ -998,7 +998,8 @@ class EnvironmentVariants(unittest.TestCase):
     def test_prod_never_names_a_dev_host_and_has_no_test_notice(self):
         for path in self.prod_cfg["routes"]:
             html = page_html(self.prod_out, path)
-            self.assertNotRegex(html, r"https://[a-z.]*(alondra1|heygenda)\.dev", path)
+            self.assertNotRegex(html, r"https://[a-z.]*alondra1\.dev", path)
+            self.assertNotRegex(html, r"https://[a-z.]*heygenda\.dev", path)
             self.assertNotIn("env-banner", html, path)
         self.assertFalse((self.prod_out / "test-information").exists())
 

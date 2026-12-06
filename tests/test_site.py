@@ -1046,7 +1046,7 @@ class LinkRules(unittest.TestCase):
 class Consent(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.out, _, cls.html, cls.page = built({"GTM_ID": "GTM-T6TDXTK3", "PRIVACY_URL": "https://heygenda.com/privacy"})
+        cls.out, _, cls.html, cls.page = built(environment="prod", legal=COMPLETE_LEGAL)
         consent = next(s for s in cls.page.scripts if "/consent." in s.get("src", ""))
         cls.consent_tag = consent
         cls.code = (cls.out / consent["src"].lstrip("/")).read_text(encoding="utf-8")
@@ -1056,7 +1056,7 @@ class Consent(unittest.TestCase):
         self.assertTrue(all(s["src"].startswith("/assets/") for s in self.page.scripts if "src" in s))
 
     def test_consent_script_runs_first_and_carries_the_id(self):
-        self.assertEqual(self.consent_tag["data-gtm-id"], "GTM-T6TDXTK3")
+        self.assertEqual(self.consent_tag["data-gtm-id"], "GTM-PWVSNPPG")
         self.assertNotIn("async", self.consent_tag)
         self.assertEqual(self.page.scripts[0], self.consent_tag)
 
@@ -1086,7 +1086,7 @@ class Consent(unittest.TestCase):
         self.assertIn("data-consent-settings", footer)
 
     def test_csp_allows_gtm_hosts_and_no_inline_script(self):
-        csp = (build.ROOT / "nginx" / "snippets" / "security-headers.inc").read_text(encoding="utf-8")
+        csp = (build.ROOT / "nginx" / "snippets" / "env-prod.inc").read_text(encoding="utf-8")
         self.assertIn("script-src 'self' https://*.googletagmanager.com", csp)
         self.assertNotIn("unsafe-inline", csp)
         # JSON-LD blocks are data, not script; no other inline <script> may exist.
@@ -1100,6 +1100,78 @@ class Consent(unittest.TestCase):
 
     def test_404_page(self):
         self.assertIn("Page not found", (self.out / "404.html").read_text(encoding="utf-8"))
+
+
+class AnalyticsProductionOnly(unittest.TestCase):
+    """Google Tag Manager GTM-PWVSNPPG (Google Analytics) is a production-only switch (owner decision 2026-12-06): never
+    on dev (alondra1.dev, heygenda.dev) or in a local build, whatever the environment variables say; the CSP allows
+    Google's hosts only in the prod variant."""
+
+    GOOGLE = re.compile(r"googletagmanager|google-analytics|GTM-[A-Z0-9]{4,12}|data-gtm-id|data-consent")
+
+    def assert_no_google(self, out: Path):
+        for path in out.rglob("*"):
+            if path.is_file() and path.suffix in (".html", ".js", ".css", ".xml", ".json", ".txt"):
+                self.assertIsNone(self.GOOGLE.search(path.read_text(encoding="utf-8")), path)
+        self.assertEqual(list(out.glob("assets/consent.*")), [])
+
+    def test_dev_build_has_no_gtm_snippet(self):
+        for env in ({}, {"GTM_ID": "GTM-ABCD1234"}):
+            out, cfg, *_ = built(env, environment="dev", legal=COMPLETE_LEGAL)
+            self.assertEqual(cfg["gtmId"], "")
+            self.assert_no_google(out)
+
+    def test_local_build_has_no_gtm_snippet(self):
+        out, cfg, *_ = built({"GTM_ID": "GTM-ABCD1234"}, legal=COMPLETE_LEGAL)
+        self.assertEqual(cfg["gtmId"], "")
+        self.assert_no_google(out)
+
+    def test_gtm_configured_for_dev_is_refused(self):
+        data = copy.deepcopy(json.loads(build.CONFIG.read_text(encoding="utf-8")))
+        data["environments"]["dev"]["gtmId"] = "GTM-ABCD1234"
+        path = Path(tempfile.mkdtemp()) / "site.json"
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaises(build.ConfigError):
+            build.load_config(path=path, env={}, environment="dev")
+
+    def test_prod_carries_the_container_on_every_page_behind_consent(self):
+        out, cfg, *_ = built(environment="prod", legal=COMPLETE_LEGAL)
+        self.assertEqual(cfg["gtmId"], "GTM-PWVSNPPG")
+        for path in cfg["routes"]:
+            html = page_html(out, path)
+            self.assertIn('data-gtm-id="GTM-PWVSNPPG"', html, path)
+            self.assertNotIn("googletagmanager", html, path)  # only consent.js knows the URL, and loads it after Accept
+
+    def test_csp_allows_google_only_in_prod(self):
+        snippets = build.ROOT / "nginx" / "snippets"
+        dev = (snippets / "env-dev.inc").read_text(encoding="utf-8")
+        prod = (snippets / "env-prod.inc").read_text(encoding="utf-8")
+        common = (snippets / "security-headers.inc").read_text(encoding="utf-8")
+        self.assertNotIn("add_header Content-Security-Policy", common)
+        for csp in (dev, prod):
+            self.assertEqual(csp.count("add_header Content-Security-Policy"), 1)
+            self.assertNotIn("unsafe-inline", csp)
+            self.assertNotIn("unsafe-eval", csp)
+        self.assertNotRegex(dev, r"google")
+        self.assertIn("script-src 'self' https://*.googletagmanager.com;", prod)
+        self.assertIn("connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;", prod)
+
+    def test_events_wait_for_the_consented_container(self):
+        main_js = (build.ROOT / "src" / "main.js").read_text(encoding="utf-8")
+        consent = (build.ROOT / "src" / "consent.js").read_text(encoding="utf-8")
+        # Events only join an existing queue (created by consent.js, prod only); GTM, which reads the queue, is
+        # requested from exactly one place, after Accept or a stored Accept.
+        self.assertIn("if (!Array.isArray(window.dataLayer)) return;", main_js)
+        self.assertNotIn("googletagmanager", main_js)
+        self.assertEqual(consent.count("https://www.googletagmanager.com/gtm.js?id="), 1)
+        load = consent[consent.index("function loadGtm()"):]
+        self.assertIn("if (gtmLoaded || !GTM_ID) return;", load[:load.index("}")])
+
+    def test_privacy_policy_explains_google_after_consent(self):
+        out, *_ = built(environment="prod", legal=COMPLETE_LEGAL)
+        text = re.sub(r"\s+", " ", page_html(out, "/privacy/"))
+        for fact in ("Google Tag Manager", "processor", "_ga", "only with your consent", "article_view", "heygenda.dev"):
+            self.assertIn(fact, text)
 
 
 class ServingConfig(unittest.TestCase):

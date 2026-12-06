@@ -64,7 +64,7 @@ with `tools/article_shots.cjs` in `config/article-shots.json`. Agent rules: `AGE
 | `public/` | Logo sizes, favicon, Open Graph image, and the Windows To-do screenshot for the device showcase. Copied as-is. |
 | `build.py` | Validates the config, renders the page, writes `robots.txt`, `sitemap.xml`, and `404.html`. |
 | `tests/` | `unittest` suite: plan and platform rules, links, section order, images, consent banner and Consent Mode defaults, no other third-party requests. |
-| `nginx/` | Server config template (variant chosen by `HEYGENDA_ENVIRONMENT`), port 8080, `/healthz`, security headers (strict CSP), dev `X-Robots-Tag`, caching, start-up check. |
+| `nginx/` | Server config template (variant chosen by `HEYGENDA_ENVIRONMENT`), port 8080, `/healthz`, security headers, a CSP per variant (Google's hosts only in prod), dev `X-Robots-Tag`, caching, start-up check. |
 | `Dockerfile`, `compose.yaml` | Python build stage (both variants) → `nginxinc/nginx-unprivileged:stable-alpine` (pinned by digest); the Compose file heygenda-infra deploys. |
 | `docs/` | [Feature map](docs/FEATURE-MAP.md) (every page feature with its file and test), [launch checklist and verification results](docs/LAUNCH.md), screenshots. |
 
@@ -78,12 +78,12 @@ Everything is in `config/site.json` and reviewed in pull requests; nothing here 
 | `environments.<env>.links` | `login`/`register`: the one **Sign in** control and **Start for free** (dev: the Web app's `/auth` page; prod: the backend account page until the prod Web app exists); `account`: account management for the dev notes (backend account page); the footer links Privacy, Terms, Contact (empty = the site's own `/privacy/`, `/terms/`, `/contact/` pages; an `https://` URL overrides). |
 | `config/legal.json` | Operator details for the Privacy, Terms and Contact pages (`src/legal/*.html`). Replace every `[PLACEHOLDER]`; until then the prod variant publishes neither the pages nor Google Analytics, and dev shows them as drafts. |
 | `environments.<env>.noindex` | dev: `noindex` meta tag, `robots.txt` with `Disallow: /`, no sitemap, and `X-Robots-Tag` from nginx. |
-| `environments.<env>.gtmId` | Google Tag Manager, prod only (`GTM-T6TDXTK3`), loaded only after consent. Never in a noindex variant. |
+| `environments.<env>.gtmId` | Google Tag Manager, prod only (`GTM-PWVSNPPG`), loaded only after consent. The build refuses it for any other environment and never takes it from an environment variable, so dev (alondra1.dev, heygenda.dev) and local builds have no Google code at all. |
 | `environments.<env>.webAppUrl`, `webApp.enabled` | **Open Web App** button, shown only once the Web app is verified (`enabled: true`). |
 | `plans`, `plansNote` | The four plans and the platform note under them. |
 | `platforms` | Platform cards, with the modules each one has (Mail and Contacts only on Windows). |
 
-The container serves the variant named by `HEYGENDA_ENVIRONMENT` (`dev` or `prod`; it refuses to start otherwise). Links must be `https://`, `mailto:`, a `/path`, or an `#anchor`; the build fails otherwise. For a local experiment, the old variables (`SITE_URL`, `LOGIN_URL`, `REGISTER_URL`, `PRIVACY_URL`, `TERMS_URL`, `CONTACT_URL`, `GTM_ID`) still override values when you run `build.py`.
+The container serves the variant named by `HEYGENDA_ENVIRONMENT` (`dev` or `prod`; it refuses to start otherwise). Links must be `https://`, `mailto:`, a `/path`, or an `#anchor`; the build fails otherwise. For a local experiment, the old variables (`SITE_URL`, `LOGIN_URL`, `REGISTER_URL`, `PRIVACY_URL`, `TERMS_URL`, `CONTACT_URL`) still override values when you run `build.py`; `GTM_ID` no longer does (analytics is a production-only switch).
 
 ### Content rules (enforced by the build and the tests)
 
@@ -101,15 +101,17 @@ The container serves the variant named by `HEYGENDA_ENVIRONMENT` (`dev` or `prod
 
 ## Analytics and cookie consent
 
-Production uses Google Tag Manager container `GTM-T6TDXTK3` behind a cookie banner, with Google Consent Mode v2 in its **basic** form: nothing from Google loads until the visitor accepts.
+Production uses Google Tag Manager container `GTM-PWVSNPPG` (Google Analytics 4 inside it) behind a cookie banner, with Google Consent Mode v2 in its **basic** form: nothing from Google loads until the visitor accepts. It is a production-only switch: only `environments.prod.gtmId` turns it on, and prod also needs a complete `config/legal.json` (a published privacy policy). Nothing is deployed to production without the owner's approval.
 
 - `src/consent.js` loads first in `<head>` (with `data-gtm-id`). Before anything else it sets every consent signal to `denied`: `ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`, `functionality_storage`, and `personalization_storage` (`security_storage` stays granted). It also turns on `ads_data_redaction`.
 - **Before consent:** no request to Google and no cookies. The banner shows on the first visit and again after 12 months.
 - **Accept:** `gtag('consent','update',{analytics_storage:'granted'})`, then GTM is injected with the standard `gtm.js` start event. The advertising signals stay denied, because the banner only asks about analytics.
 - **Decline:** nothing loads. Declining after accepting (footer → **Cookie settings**) sets consent back to denied, deletes `_ga*`/`_gid`/`_gat*`/`_gcl*` cookies, and reloads the page so the container stops.
 - The choice is kept in `localStorage` (`alondra1-consent`), not in a cookie. **Accept** and **Decline** have the same style, so refusing is as easy as agreeing. The banner is a small non-modal card that doesn't block the page.
-- Without a GTM container (dev variant, local builds) there is no banner, no Cookie settings link, and no Google code.
-- The CSP allows Google's documented GTM and GA4 hosts (`nginx/snippets/security-headers.inc`). GTM *Custom HTML* tags, and tags that load scripts from other hosts, are blocked until you add those hosts there.
+- Without a GTM container (dev variant, local builds) there is no banner, no Cookie settings link, no `dataLayer` and no Google code (test `AnalyticsProductionOnly`).
+- **Events:** `src/main.js` pushes the site's first-party events (`article_view`, `prompt_copy`, `magic_list_cta_click`, `template_preview`, `template_import_click` and the CTA and download events) to `dataLayer` only where `consent.js` created it (prod). They carry ids and categories only. GTM reads the queue once it loads after Accept, including events from earlier in the same page view; after Decline they never leave the browser. In GTM, create **Custom Event** triggers for these names and GA4 event tags that require `analytics_storage`. The names are internal and stay stable for reporting even where the product name differs (`magic_list_cta_click` is the Plan for me button).
+- Browser test (T21, `tests/ui/functional.spec.ts`): the prod variant built with test operator details (`tools/analytics_fixture.py`), served with the production CSP; no request to Google and no cookie before consent, exactly one `gtm.js?id=GTM-PWVSNPPG` after Accept, none after Decline.
+- The CSP is per variant: prod allows Google's documented GTM and GA4 hosts (`nginx/snippets/env-prod.inc`); dev allows only the site itself (`env-dev.inc`). GTM *Custom HTML* tags, and tags that load scripts from other hosts, are blocked until you add those hosts to `env-prod.inc`.
 - There is no `<noscript>` fallback, so visitors without JavaScript are never tracked.
 
 ### Settings inside the GTM container (Google's web UI, not in this repository)

@@ -4,8 +4,8 @@ Standard library only. Content data: config/site.json (plans, platforms, links, 
 config/use-cases.json, config/templates.json, config/features.json (availability manifest), config/screenshots.json,
 config/legal.json, and Markdown in content/ (articles, pages, docs; see sitegen.py). One image carries both variants
 and nginx serves the one named by HEYGENDA_ENVIRONMENT, so prod runs exactly the image that passed in dev.
-Environment variables (SITE_URL, LOGIN_URL, REGISTER_URL, PRIVACY_URL, TERMS_URL, CONTACT_URL, GTM_ID) still override
-values for local builds.
+Environment variables (SITE_URL, LOGIN_URL, REGISTER_URL, PRIVACY_URL, TERMS_URL, CONTACT_URL) still override values for
+local builds. Google Tag Manager is never taken from the environment: only the prod variant carries it (config/site.json).
 
     python build.py                    # -> dist/dev and dist/prod
     python build.py --env prod         # -> dist/ (one variant)
@@ -126,10 +126,12 @@ def load_config(path: Path = CONFIG, env: dict[str, str] | None = None, environm
     for key, var in LINK_ENV.items():
         if env.get(var) is not None and env.get(var) != "":
             config["links"][key] = env[var].strip()
-    # Google Tag Manager: from the environment (prod only) or GTM_ID; never in a noindex (dev) variant.
-    config["gtmId"] = (env.get("GTM_ID") or gtm_default).strip()
-    if config["noindex"]:
-        config["gtmId"] = ""
+    # Google Tag Manager (and with it Google Analytics) is a production-only switch: environments.prod.gtmId. Dev
+    # (alondra1.dev, heygenda.dev), local builds and any noindex variant never carry it, whatever the environment
+    # variables say; a container id configured for another environment is refused rather than ignored.
+    if gtm_default and environment != "prod":
+        raise ConfigError(f"environments.{environment}.gtmId: Google Tag Manager is for the prod variant only")
+    config["gtmId"] = gtm_default.strip() if environment == "prod" and not config["noindex"] else ""
     config["useCases"] = load_use_cases()
     config["screenshots"] = load_screenshots()
     config["entitlements"] = json.loads(ENTITLEMENTS.read_text(encoding="utf-8"))
@@ -334,7 +336,7 @@ def validate(config: dict) -> None:
             or any(is_dev_name(value) for value in config["links"].values())):
         raise ConfigError("the prod variant must not contain a dev hostname")
     if config.get("gtmId") and not re.fullmatch(r"GTM-[A-Z0-9]{4,12}", config["gtmId"]):
-        raise ConfigError(f"GTM_ID must look like GTM-XXXXXXX, got {config['gtmId']!r}")
+        raise ConfigError(f"environments.prod.gtmId must look like GTM-XXXXXXX, got {config['gtmId']!r}")
 
     validate_plans(config)
 

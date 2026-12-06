@@ -155,7 +155,10 @@ jobs:
           curl -fsS http://127.0.0.1:8081/ | grep -q '<link rel="canonical" href="https://alondra1.dev/">'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/missing)" = 404
           prod="$(curl -fsSI http://127.0.0.1:8080/)"; dev="$(curl -fsSI http://127.0.0.1:8081/)"
-          echo "$prod" | grep -qi '^content-security-policy:'
+          echo "$prod" | grep -qi '^content-security-policy:.*script-src .self. https://\*\.googletagmanager\.com'
+          echo "$dev" | grep -qi '^content-security-policy:'
+          ! echo "$dev" | grep -qi '^content-security-policy:.*google'
+          ! curl -fsS http://127.0.0.1:8081/ | grep -q 'data-gtm-id'
           echo "$prod" | grep -qi '^x-content-type-options: nosniff'
           ! echo "$prod" | grep -qi '^server: nginx/'
           ! echo "$prod" | grep -qi '^x-robots-tag:'

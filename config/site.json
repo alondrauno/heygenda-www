@@ -58,7 +58,7 @@
     "prod": {
       "siteUrl": "https://heygenda.com",
       "noindex": false,
-      "gtmId": "GTM-T6TDXTK3",
+      "gtmId": "GTM-PWVSNPPG",
       "links": {
         "login": "https://api.heygenda.com/account/",
         "register": "https://api.heygenda.com/account/",

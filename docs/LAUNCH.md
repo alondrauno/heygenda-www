@@ -36,7 +36,7 @@ Status of the public website against the readiness spec (AL1-SPEC-0013) and the 
 | Section order | Header, hero, to-do benefits, free apps, how it works, pricing, final CTA, platforms, footer (test-enforced) |
 | Text contrast (WCAG AA) | Every text/background pair ≥ 4.5:1; lowest is muted text on lavender at 4.96:1 |
 | Anchors, images | Every `#anchor` resolves; every image has alt text and width/height; below-the-fold images lazy-load |
-| Third parties | Only the Google Tag Manager container, and only when `GTM_ID` is set (test-enforced); no other external scripts, styles, or fonts |
+| Third parties | Only the Google Tag Manager container `GTM-PWVSNPPG`, only in the prod variant and after consent (test-enforced); no other external scripts, styles, or fonts |
 
 ## Not verified yet (needs Docker, the server, or DNS)
 

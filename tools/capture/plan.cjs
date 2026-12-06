@@ -19,7 +19,7 @@ const baseAt = args.indexOf("--base");
 const BASE = baseAt >= 0 ? args.splice(baseAt, 2)[1] : "https://app.alondra1.dev";
 if (/heygenda\.com/.test(BASE)) throw new Error("never against prod");
 const MAILPIT = process.env.MAILPIT_URL || "http://127.0.0.1:8025";
-// ssh deploy@<dev backend> sudo docker compose --project-directory /opt/alondra1/backend exec -T api /api plan grant
+// ssh deploy@<dev backend> sudo docker compose --project-directory <backend directory on the host> exec -T api /api plan grant
 //   -tenant {tenant} -plan personal -reason dev-screenshots -days 1
 const GRANT = process.env.GRANT_COMMAND || "";
 // --prompts config/prompts.json: check the filled-in text against the website's, and type it when the app lacks the id.

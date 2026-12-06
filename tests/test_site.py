@@ -522,16 +522,33 @@ class PromptIdeas(unittest.TestCase):
         cls.prod_out, *_ = built(environment="prod", legal=COMPLETE_LEGAL)
 
     def test_library_lists_every_prompt_with_its_exact_text_on_dev_only(self):
-        html = page_html(self.dev_out, "/magic-list/ideas/")
+        html = page_html(self.dev_out, build.IDEAS_PATH)
         self.assertEqual(html.count("data-prompt-card="), len(self.cfg["prompts"]))
         for p in self.cfg["prompts"]:
             self.assertIn(build.esc(p["text"]), html)
         self.assertIn("Example prepared in advance. Your results may differ.", html)
         for p in self.cfg["prompts"]:
             self.assertIn(f'href="https://app.alondra1.dev/todo/plan/{p["id"]}"', html)
-        self.assertFalse((self.prod_out / "magic-list").exists())
-        self.assertNotIn("magic-list", (self.prod_out / "sitemap.xml").read_text(encoding="utf-8"))
-        self.assertNotIn("magic-list", page_html(self.prod_out, "/templates/"))
+        self.assertFalse((self.prod_out / "plan-for-me").exists())
+        self.assertNotIn("/ideas/", (self.prod_out / "sitemap.xml").read_text(encoding="utf-8"))
+        self.assertNotIn(build.IDEAS_PATH, page_html(self.prod_out, "/templates/"))
+
+    def test_user_facing_name_is_plan_for_me(self):
+        """GAP-102 (owner decision 2026-12-06): no page says "Magic List"; the old library address answers with a 301.
+        Analytics event names (magic_list_cta_click) are internal and stay stable for reporting."""
+        self.assertEqual(build.IDEAS_PATH, "/plan-for-me/ideas/")
+        self.assertFalse((self.dev_out / "magic-list").exists())
+        for out in (self.dev_out, self.prod_out):
+            for page in out.rglob("*.html"):
+                self.assertNotRegex(page.read_text(encoding="utf-8"), r"(?i)magic[ -]lists?", page)
+        conf = (build.ROOT / "nginx" / "templates" / "default.conf.template").read_text(encoding="utf-8")
+        rule = re.search(r"location ~ (\^/magic-list\S*) \{ return 301 (\S+); \}", conf)
+        self.assertIsNotNone(rule)
+        self.assertEqual(rule[2], build.IDEAS_PATH)
+        for old in build.IDEAS_OLD_PATHS + tuple(p.rstrip("/") for p in build.IDEAS_OLD_PATHS):
+            self.assertRegex(old, rule[1], old)
+        self.assertNotRegex("/magic-list/ideas/x", rule[1])
+        self.assertIn("magic_list_cta_click", (build.ROOT / "src" / "main.js").read_text(encoding="utf-8"))
 
     def test_article_places_its_prompt_where_the_marker_is(self):
         html = page_html(self.dev_out, "/articles/party-planning-checklist/")
@@ -588,7 +605,7 @@ class ArticlesWaveOne(unittest.TestCase):
             self.assertIn(f'href="/articles/category/{category}/"', html, slug)
             self.assertIn("In review", html, slug)
             self.assertNotIn("Read the guide", html[html.index("data-prompt-card"):html.index("</article>", html.index("data-prompt-card"))], slug)
-        ideas = page_html(self.out, "/magic-list/ideas/")
+        ideas = page_html(self.out, build.IDEAS_PATH)
         for aid, (slug, *_ ) in self.WAVE.items():
             self.assertIn(f'href="/articles/{slug}/"', ideas)
 
@@ -741,6 +758,80 @@ class ArticleScreenshots(unittest.TestCase):
         build.build(out, env={}, year=2026, environment="prod", today=datetime.date(2026, 12, 6))
         for page in out.rglob("*.html"):
             self.assertNotIn("/images/articles/", page.read_text(encoding="utf-8"), page)
+class FreelancerArticle(unittest.TestCase):
+    """AL1-SPEC-0021 ART-09 (T01-T03, T23): the freelancer guide, allowed as the one exception to the personal-topics
+    rule (owner decision 2026-12-06, strategy GAP-103). DEV only while in review, with its prompt and its template."""
+
+    SLUG, PROMPT, TEMPLATE = "freelancer-task-management", "freelance-client-onboarding", "client-onboarding"
+
+    @classmethod
+    def setUpClass(cls):
+        day = datetime.date(2026, 12, 6)
+        cls.out = Path(tempfile.mkdtemp(prefix="heygenda-www-art09-")) / "dist"
+        build.build(cls.out, env={}, year=2026, environment="dev", today=day)
+        cls.prod = Path(tempfile.mkdtemp(prefix="heygenda-www-art09-prod-")) / "dist"
+        build.build(cls.prod, env={}, year=2026, environment="prod", today=day, legal_path=legal_file(COMPLETE_LEGAL))
+        cls.article = next(a for a in sitegen.load_articles("dev", day, {t["id"] for t in sitegen.load_templates()}) if a["id"] == "a20")
+
+    def test_layout_prompt_template_and_links_on_dev(self):
+        html = page_html(self.out, f"/articles/{self.SLUG}/")
+        self.assertIn("In review", html)
+        self.assertIn('href="/articles/category/freelance/"', html)
+        self.assertEqual(html.count(f'data-prompt-card="{self.PROMPT}"'), 1)
+        self.assertEqual(html.count(f'data-template-card="{self.TEMPLATE}"'), 1)
+        self.assertLess(html.index("data-prompt-card"), html.index("data-template-card"))
+        self.assertIn(f"/todo/plan/{self.PROMPT}?from=a20\"", html)
+        self.assertIn(f"/todo/template/{self.TEMPLATE}?from=a20\"", html)
+        self.assertIn("needs a signed-in account with a plan that includes it", html)
+        self.assertTrue(700 <= self.article["words"] <= 1200, self.article["words"])
+        self.assertIn(f'href="/articles/{self.SLUG}/"', page_html(self.out, build.IDEAS_PATH))
+        self.assertIn("In review", page_html(self.out, f"/templates/{self.TEMPLATE}/"))
+
+    def test_claims_stay_inside_the_product(self):
+        text = self.article["text"]
+        # Not a CRM, invoicing or enterprise tool; no scheduling promise; saved plans land in personal lists (GAP-104).
+        self.assertIn("not a CRM, an invoicing tool or enterprise project management software", text)
+        self.assertIn("personal list cannot be shared later", text)
+        self.assertIn("does not decide when you do it", text)
+        self.assertNotRegex(text, r"(?i)guarantee|automatically schedul|time tracking|send(s)? (the |your )?invoices? for you")
+
+    def test_review_content_is_not_built_on_prod(self):
+        self.assertFalse((self.prod / "articles" / self.SLUG).exists())
+        self.assertFalse((self.prod / "templates" / self.TEMPLATE).exists())
+        self.assertFalse((self.prod / "articles" / "category" / "freelance").exists())
+        for page in self.prod.rglob("*.html"):
+            text = page.read_text(encoding="utf-8")
+            self.assertNotIn(self.TEMPLATE, text, page)
+            self.assertNotIn(self.SLUG, text, page)
+        self.assertNotIn(self.TEMPLATE, (self.prod / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_topic_exception_is_one_article_and_a_few_words(self):
+        self.assertEqual(set(sitegen.TOPIC_EXCEPTIONS), {"a20"})
+        self.assertTrue(sitegen.TOPIC_EXCEPTIONS["a20"] <= {"business", "enterprise", "invoice", "invoices"})
+        sitegen.check_topics("a20", "Not an invoicing tool or enterprise software; none of their business.", "a20")
+        for article_id, text in (("a19", "none of their business"), ("", "enterprise software"), ("a01", "send the invoice"),
+                                 ("a20", "a startup plan"), ("a20", "a project budget"), ("a20", "finance reports"),
+                                 ("a20", "investors"), ("a20", "corporate clients")):
+            with self.assertRaises(sitegen.ContentError, msg=(article_id, text)):
+                sitegen.check_topics("x", text, article_id)
+        # Prompts, templates and pages get no exception, even for the freelancer guide's own prompt and template.
+        data = json.loads((build.ROOT / "config" / "prompts.json").read_text(encoding="utf-8"))
+        bad = copy.deepcopy(data)
+        next(p for p in bad["prompts"] if p["id"] == self.PROMPT)["text"] += " Add a task for the business invoice."
+        path = Path(tempfile.mkdtemp()) / "p.json"
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with self.assertRaises(sitegen.ContentError):
+            sitegen.load_prompts({t["id"] for t in sitegen.load_templates()}, sitegen.article_ids(), path)
+
+    def test_template_status_and_prod_references(self):
+        data = json.loads((build.ROOT / "config" / "templates.json").read_text(encoding="utf-8"))
+        self.assertEqual(next(t for t in data["templates"] if t["id"] == self.TEMPLATE)["status"], "review")
+        bad = copy.deepcopy(data)
+        bad["templates"][0]["status"] = "draft"
+        path = Path(tempfile.mkdtemp()) / "t.json"
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with self.assertRaises(sitegen.ContentError):
+            sitegen.load_templates(path)
 
 
 # ---------------------------------------------------------------------------------------------------------------

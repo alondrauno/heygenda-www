@@ -55,6 +55,9 @@ server {
   location ~ ^/articles/exam-preparation-plan/?$ { return 301 /articles/exam-study-plan/; }
   location ~ ^/articles/plan-your-day-with-a-to-do-list/?$ { return 301 /articles/ai-daily-planner/; }
 
+  # The prompt library moved to the product's name, Plan for me (GAP-102): build.py IDEAS_OLD_PATHS, test PlanForMeIdeas.
+  location ~ ^/magic-list(/ideas)?/?$ { return 301 /plan-for-me/ideas/; }
+
   location / {
     include /etc/nginx/snippets/security-headers.inc;
     include /etc/nginx/snippets/env-${HEYGENDA_ENVIRONMENT}.inc;

@@ -242,8 +242,8 @@ test.describe("Plan for me prompt ideas", () => {
     const requests: string[] = [];
     page.on("request", (r) => { if (!r.url().startsWith("http://127.0.0.1") && !r.url().startsWith("http://localhost") && !r.url().startsWith("data:")) requests.push(r.url()); });
     const api: string[] = [];
-    page.on("request", (r) => { if (/\/v1\/|planning|plan-for-me/.test(new URL(r.url()).pathname)) api.push(r.url()); });
-    await page.goto("/magic-list/ideas/");
+    page.on("request", (r) => { if (!r.isNavigationRequest() && /\/v1\/|planning|plan-for-me/.test(new URL(r.url()).pathname)) api.push(r.url()); });
+    await page.goto("/plan-for-me/ideas/");
     await settle(page);
     const card = page.locator('[data-prompt-card="party-15-guests"]');
     const text = (await card.locator("[data-prompt-text]").textContent())!;
@@ -258,7 +258,7 @@ test.describe("Plan for me prompt ideas", () => {
   });
 
   test("T25 search and category filters, with an accessible empty state", async ({ page }) => {
-    await page.goto("/magic-list/ideas/");
+    await page.goto("/plan-for-me/ideas/");
     await settle(page);
     const cards = page.locator("[data-prompt-card]");
     const total = await cards.count();

@@ -26,6 +26,7 @@ ARTICLE_CATEGORIES = {
     "events": "Events and celebrations",
     "goals": "Goals and habits",
     "fitness": "Fitness",
+    "freelance": "Freelance",
     "using-heygenda": "Using Hey Genda",
 }
 ARTICLE_STATUSES = ("draft", "review", "published")
@@ -33,12 +34,14 @@ TEMPLATE_CATEGORIES = {
     "shopping": "Shopping", "travel": "Travel", "study": "Study", "my-day": "My Day", "household": "Household",
     "home-projects": "Home projects", "meals": "Meal planning", "routines": "Routines", "hobbies": "Hobbies",
     "events": "Events", "moving": "Moving", "group-trips": "Group trips", "parties": "Parties",
-    "shared-errands": "Shared errands",
+    "shared-errands": "Shared errands", "freelance": "Freelance",
 }
+# A template in review is built on DEV and local builds only, like an article in review (AL1-SPEC-0021 ART-09).
+TEMPLATE_STATUSES = ("review", "published")
 # Plan for me prompt ideas (AL1-SPEC-0021 §5): the library's categories, in display order.
 PROMPT_CATEGORIES = {
     "family": "Family", "travel": "Travel", "fitness": "Fitness", "education": "Education", "events": "Events",
-    "personal-goals": "Personal goals", "home": "Home", "everyday-life": "Everyday life",
+    "personal-goals": "Personal goals", "home": "Home", "everyday-life": "Everyday life", "freelance": "Freelance",
 }
 # An article places its prompt with a line holding only this marker (front matter promptId names the prompt).
 PROMPT_MARKER = "@prompt"
@@ -46,6 +49,12 @@ PROMPT_MARKER = "@prompt"
 TEMPLATE_MARKER = "@template"
 # No finance, startup, business or work topics anywhere in public content (Landing V4 §5.2, readiness spec §9, §11).
 FORBIDDEN_TOPICS = re.compile(r"\b(financ\w*|budget\w*|invest\w*|startup\w*|business\w*|corporate|enterprise|invoice\w*)\b", re.I)
+# The one exception (owner decision 2026-12-06, strategy GAP-103): the freelancer guide (AL1-SPEC-0021 ART-09) may use
+# these words, and only these, so it can say what Hey Genda is not (no invoicing, no enterprise project management).
+# Keyed by article id; every other article, prompt, template and page keeps the full rule.
+TOPIC_EXCEPTIONS: dict[str, frozenset[str]] = {
+    "a20": frozenset({"business", "enterprise", "invoice", "invoices"}),
+}
 # not-offered: present in some builds but not part of the product promise there (To-do-only scope, D-001/P-001).
 AVAILABILITY = ("available", "partial", "planned", "unavailable", "blocked", "not-offered")
 FEATURE_PLATFORMS = ("windows", "macos", "android", "ios", "web")
@@ -242,10 +251,11 @@ def plain(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def check_topics(name: str, text: str) -> None:
-    hit = FORBIDDEN_TOPICS.search(text)
-    if hit:
-        raise ContentError(f"{name}: personal topics only (found {hit[0]!r})")
+def check_topics(name: str, text: str, article_id: str = "") -> None:
+    allowed = TOPIC_EXCEPTIONS.get(article_id, frozenset())
+    for hit in FORBIDDEN_TOPICS.finditer(text):
+        if hit[0].lower() not in allowed:
+            raise ContentError(f"{name}: personal topics only (found {hit[0]!r})")
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -293,7 +303,7 @@ def load_articles(environment: str, today: _dt.date, template_ids: set[str], fol
                 raise ContentError(f"{name}: unknown template {tid!r}")
         if meta.get("cover") and not meta.get("coverAlt"):
             raise ContentError(f"{name}: a cover image needs coverAlt")
-        check_topics(name, meta["title"] + " " + meta["description"] + " " + body)
+        check_topics(name, meta["title"] + " " + meta["description"] + " " + body, meta["id"])
         markers = sum(1 for line in body.splitlines() if line.strip() == PROMPT_MARKER)
         if meta.get("promptId"):
             if prompt_ids is not None and meta["promptId"] not in prompt_ids:
@@ -392,6 +402,8 @@ def load_templates(path: Path | None = None) -> list[dict]:
                 raise ContentError(f"template {tid}: {key} is required")
         if t["category"] not in TEMPLATE_CATEGORIES:
             raise ContentError(f"template {tid}: unknown category {t['category']!r}")
+        if t.get("status", "published") not in TEMPLATE_STATUSES:
+            raise ContentError(f"template {tid}: status must be one of {TEMPLATE_STATUSES}")
         if not isinstance(t.get("tasks"), list) or not 3 <= len(t["tasks"]) <= 20:
             raise ContentError(f"template {tid}: 3 to 20 tasks")
         for task in t["tasks"]:

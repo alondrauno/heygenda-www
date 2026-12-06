@@ -67,8 +67,10 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 | NAV-FOOT-02 | Footer: brand column plus Product (5), Resources (5), Company (5) groups; every item resolves to a page | Done | Test-enforced (`RoutesAndNavigation`). |
 | NAV-MENU-01 | Mobile menu focus handling | Done | |
 | RES-TPL-01 | `/templates/` (18 templates, search, category chips, copy checklist) and `/templates/<id>/`; templates with a demo scenario open it | Done | Content rules in `sitegen.load_templates`. |
-| RES-ART-01 | `/articles/` with categories, search (`search-index.json`), RSS (`feed.xml`), article pages with contents, related articles and templates | Done | 15 articles in review: shown on dev with an "In review" label, never on prod until `published`. |
+| RES-ART-01 | `/articles/` with categories, search (`search-index.json`), RSS (`feed.xml`), article pages with contents, related articles and templates | Done | 20 articles in review: shown on dev with an "In review" label, never on prod until `published`. |
 | RES-ART-02 | Real app captures in articles with a prompt (AL1-SPEC-0021 §4 item 1, §9): the saved list as hero, the prompt in Plan for me and the returned plan after the prompt card, the template import preview after the template card; light and dark, WebP 720/1440 with a PNG fallback, lazy below the fold, "Example from Hey Genda; your results may differ." | Done | `config/article-shots.json` records source build, provider, date and one generation per prompt; `ArticleScreenshots` tests. |
+| RES-IDEAS-01 | `/plan-for-me/ideas/`: Plan for me prompt library (search, categories, copy, Open in Plan for me), dev and local only; the old `/magic-list/ideas/` answers with a 301 | Done | The user-facing name is Plan for me (GAP-102). Event names such as `magic_list_cta_click` are internal and stay stable for reporting. `PromptIdeas`. |
+| RES-ART-09 | Freelancer guide (`freelancer-task-management`, category Freelance) with its prompt and the `client-onboarding` template, both in review (dev only) | Done | The one exception to the personal-topics rule (owner decision 2026-12-06, GAP-103): `sitegen.TOPIC_EXCEPTIONS`, a few words for article `a20` only. `FreelancerArticle`. |
 | RES-DOC-01 | `/getting-started/`, `/docs/` (10 pages with previous/next), `/faq/`, `/whats-new/` | Done | Markdown in `content/`. |
 | CO-PAGE-01 | `/about/`, `/feedback/` (public issue form, with a warning that reports are public), `/demo/` (prod: "not available on this site yet") | Done | |
 | CO-TEST-01 | `/test-information/` on dev only (what is test data, backups, how to report) | Done | |
@@ -117,6 +119,8 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 - **Rename an article:** change `slug`, list the old one under `previousSlugs`, and add the matching 301 rule in
   `nginx/templates/default.conf.template` (a test fails until the two agree).
 - **Add a template:** add it to `config/templates.json` (a `demoScenario` only for allowlisted ids); no finance or business topics.
+  `"status": "review"` keeps it to dev and local builds, like an article in review. Mirror the id in heygenda-web
+  `src/domain/templates.ts` and heygenda-backend `internal/analytics/content.go` (prompts: `src/domain/promptIdeas.ts`).
 - **Add a docs page:** Markdown in `content/docs/` with front matter (`title`, `description`, `order`).
 - **Change a feature's availability:** `config/features.json`; the build refuses desktop modules on mobile or Web.
 - **Publish a download:** set the platform's `status` to `available`, its `downloadUrl` and `checksumUrl` in `config/site.json`.

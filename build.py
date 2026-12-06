@@ -860,17 +860,18 @@ def price_html(plan: dict) -> str:
 def plan_cards(config: dict, heading: str = "h3") -> str:
     """Four equal plan cards: who it is for, what it includes, what it does not, availability and an honest action."""
     out = []
+    sub = f"h{int(heading[1]) + 1}"  # the hidden list headings sit one level below the plan name (WCAG heading order)
     for p in config["plans"]:
         inc = "".join(f'<li>{icon("check", "icon", 20)}<span>{esc(x)}</span></li>' for x in p["includes"])
         exc = "".join(f'<li>{icon("close", "icon", 20)}<span>{esc(x)}</span></li>' for x in p.get("excludes", []))
-        exc_html = f'<div><h4 class="visually-hidden">Not included</h4><ul class="check-list check-list--no">{exc}</ul></div>' if exc else ""
+        exc_html = f'<div><{sub} class="visually-hidden">Not included</{sub}><ul class="check-list check-list--no">{exc}</ul></div>' if exc else ""
         featured = " plan--featured" if p.get("featured") else ""
         extra = f'<span class="status">{esc(p["badge"])}</span>' if p.get("badge") else ""
         out.append(f"""<li><article class="plan card{featured}" data-plan="{esc(p["id"])}">
   <{heading} class="plan-name">{esc(p["name"])}{extra}</{heading}>
   {price_html(p)}
   <p class="plan-for">{esc(p["for"])}</p>
-  <div class="plan-lists"><div><h4 class="visually-hidden">Included</h4><ul class="check-list">{inc}</ul></div>{exc_html}</div>
+  <div class="plan-lists"><div><{sub} class="visually-hidden">Included</{sub}><ul class="check-list">{inc}</ul></div>{exc_html}</div>
   {plan_action(config, p)}
 </article></li>""")
     return "\n".join(out)
@@ -1351,7 +1352,7 @@ def render_pricing(config: dict, assets: dict, year: int) -> str:
                  body=body, page="pricing", trail=[("Home", "/"), ("Plans & Pricing", "/pricing/")])
 
 
-def template_card(config: dict, t: dict, detail: bool = False, article_id: str = "") -> str:
+def template_card(config: dict, t: dict, detail: bool = False, article_id: str = "", level: str = "h3") -> str:
     cat = sitegen.TEMPLATE_CATEGORIES[t["category"]]
     tasks = []
     for task in t["tasks"]:
@@ -1375,7 +1376,7 @@ def template_card(config: dict, t: dict, detail: bool = False, article_id: str =
             f'{icon("copy", "icon icon--sm", 16)}Copy checklist</button>')
     reset = '<button class="button button--ghost button--sm" type="button" data-template-reset hidden>Reset</button>'
     review = ' <span class="badge badge--review">In review</span>' if t.get("status") == "review" else ""
-    title_tag = "h1" if detail else "h3"
+    title_tag = "h1" if detail else level
     title = esc(t["title"]) if detail else f'<a href="/templates/{esc(t["id"])}/">{esc(t["title"])}</a>'
     plain = esc("\n".join(["- [ ] " + x["title"] for x in t["tasks"]]))
     return f"""<article class="tpl-card" data-template-card="{esc(t["id"])}" data-category="{esc(t["category"])}" data-search="{esc((t["title"] + " " + t["description"] + " " + cat + " " + " ".join(x["title"] for x in t["tasks"])).lower())}">
@@ -1394,7 +1395,7 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
     cats = sorted({t["category"] for t in config["templates"]}, key=list(sitegen.TEMPLATE_CATEGORIES).index)
     chips = "".join(f'<button class="chip" type="button" data-filter="{esc(c)}" aria-pressed="false">'
                     f'{esc(sitegen.TEMPLATE_CATEGORIES[c])}</button>' for c in cats)
-    cards = "".join(f"<li>{template_card(config, t)}</li>" for t in config["templates"])
+    cards = "".join(f"<li>{template_card(config, t, level='h2')}</li>" for t in config["templates"])
     ideas_link = (f' Prefer to describe your own plan? <a href="{IDEAS_PATH}">See the Plan for me ideas</a>.'
                   if ideas_built(config) else "")
     fallback = ("Add a template to Hey Genda as a new list that only you can see: you check the tasks and confirm first. "

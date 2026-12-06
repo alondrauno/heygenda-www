@@ -11,18 +11,18 @@
   },
   "environments": {
     "dev": {
-      "siteUrl": "https://alondra1.dev",
+      "siteUrl": "https://heygenda.dev",
       "noindex": true,
       "gtmId": "",
       "links": {
-        "login": "https://app.alondra1.dev/auth",
-        "register": "https://app.alondra1.dev/auth",
+        "login": "https://app.heygenda.dev/auth",
+        "register": "https://app.heygenda.dev/auth",
         "privacy": "",
         "terms": "",
         "contact": "",
-        "account": "https://api.alondra1.dev/account/"
+        "account": "https://api.heygenda.dev/account/"
       },
-      "webAppUrl": "https://app.alondra1.dev/",
+      "webAppUrl": "https://app.heygenda.dev/",
       "feedbackUrl": "https://github.com/alondrauno/heygenda-www/issues/new/choose",
       "webApp": {
         "enabled": true
@@ -34,7 +34,7 @@
       "platforms": {
         "web": {
           "status": "available",
-          "downloadUrl": "https://app.alondra1.dev/",
+          "downloadUrl": "https://app.heygenda.dev/",
           "channel": "Dev version"
         },
         "windows": {

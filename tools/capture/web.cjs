@@ -2,14 +2,14 @@
 // throwaway browser profile), the shared synthetic dataset entered through the app's own controls, the default
 // mountain background, English locale, a fixed date and the system theme following the requested color scheme.
 //
-//   node tools/capture/web.cjs <light|dark> <outdir> [baseUrl=https://app.alondra1.dev]
+//   node tools/capture/web.cjs <light|dark> <outdir> [baseUrl=https://app.heygenda.dev]
 //
 // Writes web-myday-<theme>.png and web-lists-<theme>.png at 1024×640 CSS px, device scale 2 (2048×1280).
 const path = require("node:path");
 const fs = require("node:fs");
 const { chromium, expect } = require("@playwright/test");
 
-const [theme, outdir, base = "https://app.alondra1.dev"] = process.argv.slice(2);
+const [theme, outdir, base = "https://app.heygenda.dev"] = process.argv.slice(2);
 const dataset = JSON.parse(fs.readFileSync(path.join(__dirname, "../../config/screenshot-dataset.json"), "utf8"));
 const TODAY = new Date("2026-11-30T10:00:00+01:00");
 const iso = (days) => new Date(TODAY.getTime() + days * 86400000).toISOString().slice(0, 10);

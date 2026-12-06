@@ -6,6 +6,7 @@ Organised by the readiness spec's verification matrix (AL1-SPEC-0013 §20) where
 """
 
 import copy
+import html as html_lib
 import datetime
 import json
 import re
@@ -659,6 +660,87 @@ class ArticlesReworked(unittest.TestCase):
         (folder / "b.md").write_text(head.format(extra="", marker="").replace("id: x", "id: y").replace("slug: s", "slug: old"), encoding="utf-8")
         with self.assertRaises(sitegen.ContentError):
             sitegen.load_articles("dev", TODAY, {"t1"}, folder)
+
+
+class ArticleScreenshots(unittest.TestCase):
+    """AL1-SPEC-0021 §4 item 1 and §9 (GAP-105): every article with a prompt shows real captures from the Web app, the
+    prompt in Plan for me and the plan the AI returned, with the saved list as its hero; the template's import preview
+    next to its card. Paired light and dark, sized, lazy below the fold, labelled as a real example; one generation each."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.out = Path(tempfile.mkdtemp(prefix="heygenda-www-shots-")) / "dist"
+        build.build(cls.out, env={}, year=2026, environment="dev", today=datetime.date(2026, 12, 6))
+        cls.config = loaded("dev")
+        cls.shots = cls.config["articleShots"]
+        cls.articles = sitegen.load_articles("dev", datetime.date(2100, 1, 1), {t["id"] for t in cls.config["templates"]})
+
+    def test_every_article_prompt_has_real_captures_with_provenance(self):
+        prompted = {a["prompt"] for a in self.articles if a["prompt"]}
+        self.assertTrue(prompted)
+        self.assertEqual(prompted - set(self.shots["prompts"]), set(), "articles with a prompt but no real capture")
+        texts = {p["id"]: p["text"] for p in self.config["prompts"]}
+        for pid, entry in self.shots["prompts"].items():
+            self.assertEqual(entry["prompt"], texts[pid], f"{pid}: captured with the website's exact prompt")
+            self.assertEqual(entry["generateCalls"], 1, f"{pid}: one generation per prompt (AI budget)")
+            self.assertIn("Dev", entry["source"])
+
+    def test_article_shows_hero_prompt_and_result_labelled_and_paired(self):
+        for a in self.articles:
+            if a["prompt"] not in self.shots["prompts"]:
+                continue
+            html = page_html(self.out, f"/articles/{a['slug']}/")
+            head = html[html.index('<header class="article-head">'):html.index("</header>", html.index('<header class="article-head">'))]
+            self.assertIn('data-shot="plan-list"', head, a["slug"])
+            self.assertEqual(html.count('data-shot="plan-prompt"'), 1, a["slug"])
+            self.assertEqual(html.count('data-shot="plan-result"'), 1, a["slug"])
+            self.assertLess(html.index("data-prompt-card"), html.index('data-shot="plan-prompt"'), a["slug"])
+            self.assertIn(build.REAL_NOTE, html, a["slug"])
+            for kind in ("prompt", "result", "list"):
+                for theme in ("light", "dark"):
+                    self.assertIn(f"plan-{a['prompt']}-{kind}-{theme}-1440.webp", html, (a["slug"], kind, theme))
+            for img in re.findall(r'<img [^>]*data-theme-shot="[a-z]+"[^>]*>', html[html.index('data-shot="plan-prompt"'):]):
+                if 'src="/images/articles/' in img or "articles/" in img:
+                    self.assertIn('loading="lazy"', img)
+            for img in re.findall(r'<img [^>]*/images/articles/[^>]*>', html):
+                self.assertRegex(img, r'alt="[^"]{20,}"')
+                self.assertRegex(img, r'width="\d+" height="\d+"')
+
+    def test_template_import_preview_next_to_the_template_card(self):
+        titles = {t["id"]: t["title"] for t in self.config["templates"]}
+        seen = 0
+        for a in self.articles:
+            if not a["templates"] or a["templates"][0] not in self.shots["templates"]:
+                continue
+            html = page_html(self.out, f"/articles/{a['slug']}/")
+            if '<div class="article-template">' not in html:
+                continue  # no @template line: the template is only linked at the end
+            block = html[html.index('<div class="article-template">'):]
+            self.assertIn('data-shot="template-import"', block, a["slug"])
+            self.assertIn(f"Adding the “{titles[a['templates'][0]]}” template", html_lib.unescape(html), a["slug"])
+            seen += 1
+        self.assertGreater(seen, 0)
+
+    def test_manifest_rules(self):
+        path = Path(tempfile.mkdtemp()) / "shots.json"
+        good = json.loads(build.ARTICLE_SHOTS.read_text(encoding="utf-8"))
+        pid = next(iter(good["prompts"]))
+        for change in (lambda d: d["prompts"].update({"no-such-prompt": d["prompts"][pid]}),
+                       lambda d: d["prompts"][pid].pop("provider"),
+                       lambda d: d["prompts"][pid]["shots"].pop("result"),
+                       lambda d: d["prompts"][pid]["shots"]["prompt"]["themes"].pop("dark"),
+                       lambda d: d["prompts"][pid]["shots"]["list"].update({"alt": ""})):
+            data = json.loads(json.dumps(good))
+            change(data)
+            path.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaises(build.ConfigError):
+                build.load_article_shots({p["id"] for p in self.config["prompts"]}, {t["id"] for t in self.config["templates"]}, path)
+
+    def test_prod_builds_no_article_captures_into_pages(self):
+        out = Path(tempfile.mkdtemp(prefix="heygenda-www-shots-prod-")) / "dist"
+        build.build(out, env={}, year=2026, environment="prod", today=datetime.date(2026, 12, 6))
+        for page in out.rglob("*.html"):
+            self.assertNotIn("/images/articles/", page.read_text(encoding="utf-8"), page)
 
 
 # ---------------------------------------------------------------------------------------------------------------

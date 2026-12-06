@@ -37,6 +37,7 @@ CONFIG = ROOT / "config" / "site.json"
 LEGAL = ROOT / "config" / "legal.json"
 USE_CASES = ROOT / "config" / "use-cases.json"
 SCREENSHOTS = ROOT / "config" / "screenshots.json"
+ARTICLE_SHOTS = ROOT / "config" / "article-shots.json"
 LEGAL_DIR = ROOT / "src" / "legal"
 # slug -> (page title, meta description). Each is built to /<slug>/index.html from src/legal/<slug>.html.
 LEGAL_PAGES = {
@@ -138,6 +139,7 @@ def load_config(path: Path = CONFIG, env: dict[str, str] | None = None, environm
         config["prompts"] = sitegen.load_prompts({t["id"] for t in config["templates"]}, sitegen.article_ids())
     except ContentError as error:
         raise ConfigError(str(error)) from None
+    config["articleShots"] = load_article_shots({p["id"] for p in config["prompts"]}, {t["id"] for t in config["templates"]})
     validate(config)
     return config
 
@@ -228,6 +230,59 @@ def load_screenshots(path: Path | None = None) -> dict:
         if (themes["light"]["width"], themes["light"]["height"]) != (themes["dark"]["width"], themes["dark"]["height"]):
             raise ConfigError(f"screenshots.{sid}: light and dark captures must have the same size")
     return shots
+
+
+ARTICLE_SHOT_KINDS = ("prompt", "result", "list")
+ARTICLE_SHOT_FIELDS = ("captured", "source", "viewport", "command")
+
+
+def _check_article_shot(where: str, shot: dict, alt: bool = True) -> None:
+    if alt and not shot.get("alt"):
+        raise ConfigError(f"{where}: alt is required")
+    themes = shot.get("themes", {})
+    if tuple(sorted(themes)) != tuple(sorted(THEMES)):
+        raise ConfigError(f"{where}: needs exactly a light and a dark capture (paired, §9)")
+    for theme, entry in themes.items():
+        if entry.get("wallpaper") != "mountains" or not entry.get("captureSha256"):
+            raise ConfigError(f"{where}.{theme}: the mountain wallpaper and the original's sha256 are required")
+        if not entry.get("files") or not entry.get("webp") or not entry.get("width") or not entry.get("height"):
+            raise ConfigError(f"{where}.{theme}: files, webp, width and height are required")
+        for name in list(entry["files"].values()) + list(entry["webp"].values()):
+            if not re.fullmatch(r"articles/[a-z0-9-]+\.(png|webp)", name) or not (PUBLIC / "images" / name).is_file():
+                raise ConfigError(f"{where}.{theme}: missing or misnamed public/images/{name}")
+    if (themes["light"]["width"], themes["light"]["height"]) != (themes["dark"]["width"], themes["dark"]["height"]):
+        raise ConfigError(f"{where}: light and dark captures must have the same size")
+
+
+def load_article_shots(prompt_ids: set[str], template_ids: set[str], path: Path | None = None) -> dict:
+    """Real captures of a website prompt in Plan for me, the plan the AI returned and the saved list, plus template
+    import previews (AL1-SPEC-0021 §9). Only for known prompts and templates, with their provenance and AI call count."""
+    path = path or ARTICLE_SHOTS
+    if not path.is_file():
+        return {"prompts": {}, "templates": {}}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for pid, entry in data.get("prompts", {}).items():
+        where = f"article-shots.prompts.{pid}"
+        if pid not in prompt_ids:
+            raise ConfigError(f"{where}: unknown prompt")
+        for key in ARTICLE_SHOT_FIELDS + ("provider", "prompt", "title"):
+            if not entry.get(key):
+                raise ConfigError(f"{where}: {key} is required (provenance)")
+        if not isinstance(entry.get("generateCalls"), int) or not entry.get("tasks"):
+            raise ConfigError(f"{where}: generateCalls and the returned tasks are required")
+        if tuple(sorted(entry.get("shots", {}))) != tuple(sorted(ARTICLE_SHOT_KINDS)):
+            raise ConfigError(f"{where}: needs the {', '.join(ARTICLE_SHOT_KINDS)} captures")
+        for kind in ARTICLE_SHOT_KINDS:
+            _check_article_shot(f"{where}.{kind}", entry["shots"][kind])
+    for tid, entry in data.get("templates", {}).items():
+        where = f"article-shots.templates.{tid}"
+        if tid not in template_ids:
+            raise ConfigError(f"{where}: unknown template")
+        for key in ARTICLE_SHOT_FIELDS:
+            if not entry.get(key):
+                raise ConfigError(f"{where}: {key} is required (provenance)")
+        _check_article_shot(where, entry, alt=False)
+    return {"prompts": data.get("prompts", {}), "templates": data.get("templates", {})}
 
 
 def is_external_url(value: str) -> bool:
@@ -526,14 +581,21 @@ def shot_pair(config: dict, sid: str, sizes: str) -> str:
     """The light and the dark capture of one screen. Only the effective theme's set is downloaded (T31): the real
     sources sit in data- attributes and main.js loads the active set (and the other one when the visitor switches);
     without JavaScript the light capture is shown. width/height reserve the space, so nothing shifts."""
-    shot = config["screenshots"][sid]
+    return shot_pictures(config["screenshots"][sid], sizes)
+
+
+def shot_pictures(shot: dict, sizes: str, alt: str = "", lazy: bool = False) -> str:
+    """shot_pair for any manifest entry with themes (light/dark: files, webp, width, height) and an alt text."""
+    if alt:
+        shot = {**shot, "alt": alt}
+    lazy_attr = ' loading="lazy"' if lazy else ""
     out = []
     for theme in THEMES:
         entry = shot["themes"][theme]
         files = entry["files"]
         widest = files[max(files, key=int)]
         img = (f'<img src="{PLACEHOLDER_IMG}" data-src="/images/{esc(widest)}" data-srcset="{_srcset(files)}" sizes="{sizes}" '
-               f'alt="{esc(shot["alt"])}" width="{entry["width"]}" height="{entry["height"]}" decoding="async" '
+               f'alt="{esc(shot["alt"])}" width="{entry["width"]}" height="{entry["height"]}" decoding="async"{lazy_attr} '
                f'data-theme-shot="{theme}">')
         out.append(f'<picture class="shot--{theme}"><source type="image/webp" data-srcset="{_srcset(entry["webp"])}" '
                    f'sizes="{sizes}">{img}</picture>')
@@ -1405,6 +1467,48 @@ def prompt_card(config: dict, p: dict, articles: list[dict], in_article: str = "
 </article>"""
 
 
+REAL_NOTE = "Example from Hey Genda; your results may differ."
+ARTICLE_SHOT_SIZES = "(min-width: 900px) 820px, 92vw"
+
+
+def article_hero(real: dict | None) -> str:
+    """§4 item 1: the article's hero is the list Plan for me really made from the article's prompt (real capture)."""
+    if not real:
+        return ""
+    shot = real["shots"]["list"]
+    return (f'<figure class="shot article-shot article-hero" data-shot="plan-list"><div class="screen">'
+            f'{shot_pictures(shot, ARTICLE_SHOT_SIZES)}</div>'
+            f'<figcaption class="shot-caption">The list Plan for me made from the prompt in this guide, saved in the Web '
+            f'app. {REAL_NOTE}</figcaption></figure>')
+
+
+def article_steps(real: dict | None) -> str:
+    """§9: the prompt entered in Plan for me and the plan it returned, captured from the real app (one generation)."""
+    if not real:
+        return ""
+    steps = (("prompt", "1. The prompt above, opened in Plan for me."),
+             ("result", f"2. The plan it suggested: {len(real['tasks'])} tasks to edit, untick or reorder before saving."))
+    figs = "".join(f'<figure class="shot article-shot" data-shot="plan-{kind}"><div class="screen">'
+                   f'{shot_pictures(real["shots"][kind], ARTICLE_SHOT_SIZES, lazy=True)}</div>'
+                   f'<figcaption class="shot-caption">{esc(caption)}</figcaption></figure>' for kind, caption in steps)
+    return (f'<section class="article-shots" aria-label="This prompt in Hey Genda"><p class="prompt-example-note">'
+            f'{REAL_NOTE} Captured in the Web app (test version) on {human_date(_dt.date.fromisoformat(real["captured"]))}.'
+            f'</p>{figs}</section>')
+
+
+def template_shot(config: dict, t: dict) -> str:
+    """The template's import preview in the Web app (real capture), when one exists."""
+    shot = config["articleShots"]["templates"].get(t["id"])
+    if not shot:
+        return ""
+    alt = (f"Adding the “{t['title']}” template in the Hey Genda Web app: the list name and its "
+           f"{len(t['tasks'])} tasks, before anything is saved.")
+    return (f'<figure class="shot article-shot" data-shot="template-import"><div class="screen">'
+            f'{shot_pictures(shot, ARTICLE_SHOT_SIZES, alt=alt, lazy=True)}</div>'
+            f'<figcaption class="shot-caption">“Add to Hey Genda” opens this preview in the Web app; nothing is saved '
+            f'until you choose Add as a new list.</figcaption></figure>')
+
+
 def render_prompt_library(config: dict, assets: dict, year: int, articles: list[dict]) -> str:
     cats = [c for c in sitegen.PROMPT_CATEGORIES if any(p["category"] == c for p in config["prompts"])]
     chips = "".join(f'<button class="chip" type="button" data-filter="{esc(c)}" aria-pressed="false">'
@@ -1498,12 +1602,14 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
                    if a["updated"] != a["published"] else "")
         cat = sitegen.ARTICLE_CATEGORIES[a["category"]]
         prose = a["html"]
+        real = config["articleShots"]["prompts"].get(a["prompt"]) if a["prompt"] else None
         if a["prompt"]:
             card = prompt_card(config, prompts[a["prompt"]], articles, in_article=a["slug"])
-            prose = prose.replace(f"<p>{sitegen.PROMPT_MARKER}</p>", f'</div>{card}<div class="prose">', 1)
+            prose = prose.replace(f"<p>{sitegen.PROMPT_MARKER}</p>", f'</div>{card}{article_steps(real)}<div class="prose">', 1)
         if a["templates"]:
             # §4 items 6 and 9: the ready-made checklist next to the personalised prompt, addable as it is.
-            tpl = template_card(config, templates[a["templates"][0]], article_id=a["id"])
+            first = templates[a["templates"][0]]
+            tpl = template_card(config, first, article_id=a["id"]) + template_shot(config, first)
             prose = prose.replace(f"<p>{sitegen.TEMPLATE_MARKER}</p>", f'</div><div class="article-template">{tpl}</div><div class="prose">', 1)
         body = f"""<article class="prose-article container container--narrow" data-article-view="{esc(a["slug"])}">
       <header class="article-head">
@@ -1511,6 +1617,7 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
         <h1>{esc(a["title"])}</h1>
         <p class="lede">{esc(a["description"])}</p>
         {badge}
+        {article_hero(real)}
       </header>
       {toc(a["headings"])}
       <div class="prose">{prose}</div>

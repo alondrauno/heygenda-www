@@ -544,6 +544,11 @@ strong { font-weight: 600; }
 .prose-article .prompt-card { height: auto; margin: var(--s6) 0; }
 .prose-article .article-template { margin: var(--s6) 0; }
 .prose-article .article-template .tpl-card { height: auto; }
+/* Real Plan for me captures in articles (AL1-SPEC-0021 §4 item 1, §9). */
+.article-shot { margin: var(--s5) 0 0; }
+.article-hero { margin-top: var(--s5); }
+.article-shots { margin: var(--s6) 0; }
+.article-shots .article-shot:first-of-type { margin-top: var(--s3); }
 .empty-state { padding: var(--s5); border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted); }
 .tpl-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: auto; padding-top: var(--s3); }
 .tpl-detail { padding-bottom: var(--section); }

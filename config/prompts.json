@@ -88,6 +88,16 @@
       "sampleTitle": "Algebra homework",
       "sample": ["Monday: review variables", "Tuesday: practice simple equations", "Wednesday: check answers", "Thursday: revise the mistakes", "Friday: complete the short review", "Write down questions for the next lesson"],
       "articleId": "a19"
+    },
+    {
+      "id": "freelance-client-onboarding",
+      "category": "freelance",
+      "title": "Onboarding a new client",
+      "text": "Create a checklist for onboarding a new freelance design client, including preparation, kickoff, deliverables and follow-up.",
+      "sampleTitle": "New client: logo redesign",
+      "sample": ["Clarify the scope and what is not included", "Confirm the agreement in writing", "Collect the brief, brand files and examples", "Schedule the kickoff call", "Set three milestones with dates", "Prepare the first concepts", "Send the concepts and ask for feedback", "Make the agreed changes", "Deliver the final files", "Check that everything agreed is done", "Follow up two weeks after delivery"],
+      "articleId": "a20",
+      "templateId": "client-onboarding"
     }
   ]
 }

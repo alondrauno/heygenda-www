@@ -1,5 +1,5 @@
 {
-  "$comment": "Public task templates (readiness spec §9). Stable ids; bump version when tasks change. demoScenario names a list in the public Web demo (backend demo fixture): 'Use this list' opens it there. Templates without one offer Copy checklist instead. Personal use only: no finance, business or work topics.",
+  "$comment": "Public task templates (readiness spec §9). Stable ids; bump version when tasks change. demoScenario names a list in the public Web demo (backend demo fixture): 'Use this list' opens it there. Templates without one offer Copy checklist instead. Personal use only: no finance, business or work topics; the one exception is the freelancer guide's template (owner decision 2026-12-06, GAP-103). status 'review' (optional, default published) builds a template on DEV and local builds only.",
   "templates": [
     {"id": "weekly-groceries", "version": "1", "title": "Weekly groceries", "category": "shopping", "description": "A reusable shopping list for the week, grouped the way you walk through the shop.", "demoScenario": "shopping",
      "tasks": [{"title": "Fresh vegetables"}, {"title": "Fruit for the week"}, {"title": "Milk and eggs"}, {"title": "Bread"}, {"title": "Coffee or tea"}, {"title": "Pasta, rice or grains"}, {"title": "Cleaning supplies", "subtasks": ["Dish soap", "Laundry detergent"]}]},
@@ -36,6 +36,8 @@
     {"id": "group-trip", "version": "1", "title": "Group trip", "category": "group-trips", "description": "Who books what, and a packing list each person can tick off.",
      "tasks": [{"title": "Agree on dates"}, {"title": "Book accommodation"}, {"title": "Book transport"}, {"title": "Plan the route"}, {"title": "Share the costs fairly"}, {"title": "Shared packing: first aid kit, games, speaker"}]},
     {"id": "shared-errands", "version": "1", "title": "Shared errands", "category": "shared-errands", "description": "The week's errands for a household, ready to split between people.",
-     "tasks": [{"title": "Pharmacy pickup"}, {"title": "Return library books"}, {"title": "Post office"}, {"title": "Drop off recycling"}, {"title": "Buy a birthday card"}]}
+     "tasks": [{"title": "Pharmacy pickup"}, {"title": "Return library books"}, {"title": "Post office"}, {"title": "Drop off recycling"}, {"title": "Buy a birthday card"}]},
+    {"id": "client-onboarding", "version": "1", "title": "New client checklist", "category": "freelance", "status": "review", "description": "The same steps for every new freelance client, from a clear scope to a friendly follow-up.",
+     "tasks": [{"title": "Clarify the scope", "subtasks": ["What is included", "What is not included"]}, {"title": "Confirm the agreement in writing"}, {"title": "Gather the requirements", "subtasks": ["Brief", "Brand files", "Examples they like"]}, {"title": "Schedule the kickoff call"}, {"title": "Set the milestones with dates"}, {"title": "Prepare the first deliverables"}, {"title": "Ask for feedback"}, {"title": "Check everything agreed is done"}, {"title": "Follow up two weeks after delivery"}]}
   ]
 }

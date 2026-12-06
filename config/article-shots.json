@@ -1011,6 +1011,118 @@
           }
         }
       }
+    },
+    "freelance-client-onboarding": {
+      "captured": "2026-12-06",
+      "source": "heygenda-web@7efd158 on app.alondra1.dev (Dev); prompt typed in Plan for me (the deployed app did not list this idea yet)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Create a checklist for onboarding a new freelance design client, including preparation, kickoff, deliverables and follow-up.",
+      "title": "New Freelance Design Client Onboarding Checklist",
+      "tasks": [
+        "Preparation for Client Kickoff Meeting",
+        "Client Kickoff Meeting",
+        "Define Deliverables and Milestones",
+        "Execution of Design Work and Client Communication",
+        "Project Completion and Follow-up"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Create a checklist for onboarding a new freelance design client, including preparation, kickoff, deliverables and follow-up.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-prompt-light-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "2830be7956ccaa9e70b8a22dbb3b353fe231e8c9729a01876bd7e2b0f43f2a44",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-prompt-dark-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "89bb61c0f173c14c100f4e7f45b63d0916ece9c9e263cf76bd6cd21afb0b5583",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “New Freelance Design Client Onboarding Checklist” with 5 tasks, starting with Preparation for Client Kickoff Meeting, Client Kickoff Meeting, Define Deliverables and Milestones and Execution of Design Work and Client Communication.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-result-light-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "e1a4e1aa13c1ace78768851891c3ff9bf9a4e3838da42fecd222f2633bc92c6a",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-result-dark-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "3abeb71b01206c434ad253d3ed960c77be6dcea4ecc1c91ccf2776066c522f9a",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “New Freelance Design Client Onboarding Checklist” in the Hey Genda Web app, with 5 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-list-light-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "20545c131ff438fdc99e93bfd02a83bae39f97731d2ea4baa9237997bb9255ec",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-list-dark-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "eb5ea077c2cf40c13688a72c013a24c8ff98b86be0444b7588f31251f2a1b1f4",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
     }
   },
   "templates": {

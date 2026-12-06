@@ -68,6 +68,7 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 | NAV-MENU-01 | Mobile menu focus handling | Done | |
 | RES-TPL-01 | `/templates/` (18 templates, search, category chips, copy checklist) and `/templates/<id>/`; templates with a demo scenario open it | Done | Content rules in `sitegen.load_templates`. |
 | RES-ART-01 | `/articles/` with categories, search (`search-index.json`), RSS (`feed.xml`), article pages with contents, related articles and templates | Done | 15 articles in review: shown on dev with an "In review" label, never on prod until `published`. |
+| RES-ART-02 | Real app captures in articles with a prompt (AL1-SPEC-0021 §4 item 1, §9): the saved list as hero, the prompt in Plan for me and the returned plan after the prompt card, the template import preview after the template card; light and dark, WebP 720/1440 with a PNG fallback, lazy below the fold, "Example from Hey Genda; your results may differ." | Done | `config/article-shots.json` records source build, provider, date and one generation per prompt; `ArticleScreenshots` tests. |
 | RES-DOC-01 | `/getting-started/`, `/docs/` (10 pages with previous/next), `/faq/`, `/whats-new/` | Done | Markdown in `content/`. |
 | CO-PAGE-01 | `/about/`, `/feedback/` (public issue form, with a warning that reports are public), `/demo/` (prod: "not available on this site yet") | Done | |
 | CO-TEST-01 | `/test-information/` on dev only (what is test data, backups, how to report) | Done | |

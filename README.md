@@ -49,7 +49,9 @@ The `ui:*` scripts in `package.json` run the parts on their own (`ui:lint`, `ui:
 `ui:compare`, `ui:cross-browser`). Visual baselines live in `tests/ui/baselines/` and are created only in CI's pinned
 Playwright container (manual run with `visual_candidates`), reviewed, then committed with the requirement ID. Product
 screenshots are real paired captures: `tools/capture/web.cjs`, `tools/capture/windows.cjs` and the Android
-`MarketingCaptureTest`, recorded with `tools/screenshots.cjs` in `config/screenshots.json`. Agent rules: `AGENTS.md`.
+`MarketingCaptureTest`, recorded with `tools/screenshots.cjs` in `config/screenshots.json`. Articles with a prompt show
+real Plan for me captures from Dev (one generation per prompt, synthetic accounts): `tools/capture/plan.cjs`, recorded
+with `tools/article_shots.cjs` in `config/article-shots.json`. Agent rules: `AGENTS.md`.
 
 ## Layout
 

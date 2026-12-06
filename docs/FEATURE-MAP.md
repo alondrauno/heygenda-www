@@ -81,12 +81,12 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 
 | ID | Atomic feature | Status | Notes |
 | --- | --- | --- | --- |
-| GTM-LOAD-01 | Google Tag Manager only in the prod variant (`GTM-T6TDXTK3`), after consent | Done | |
+| GTM-LOAD-01 | Google Tag Manager only in the prod variant (`GTM-PWVSNPPG`), after consent; refused for dev and never read from the environment | Done | `AnalyticsProductionOnly`; browser test T21. Not deployed: there is no prod yet. |
 | GTM-CONS-01 | Consent Mode v2 basic: every signal denied before consent; nothing from Google loads | Done | |
 | GTM-CONS-02 | Banner with equal Accept and Decline; shown on first visit and after 12 months | Done | Choice in `localStorage`. |
 | GTM-CONS-03 | Accept grants `analytics_storage` only, then loads GTM | Done | |
 | GTM-CONS-04 | Footer **Cookie settings**; declining later deletes GA cookies and reloads | Done | |
-| GTM-CSP-01 | CSP allows only Google's GTM and GA4 hosts | Done | |
+| GTM-CSP-01 | CSP per variant: prod allows only Google's GTM and GA4 hosts; dev allows none | Done | `env-prod.inc`, `env-dev.inc`. |
 
 ## 6. Look and accessibility (`LOOK`)
 
@@ -121,4 +121,4 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 - **Change a feature's availability:** `config/features.json`; the build refuses desktop modules on mobile or Web.
 - **Publish a download:** set the platform's `status` to `available`, its `downloadUrl` and `checksumUrl` in `config/site.json`.
 - **Change a plan:** `config/site.json` → `plans`; prices are pinned in `build.PLAN_PRICES` and change only with an owner decision.
-- **Add a third-party host:** only with a privacy review; add it to `nginx/snippets/security-headers.inc` and the tests.
+- **Add a third-party host:** only with a privacy review; add it to `nginx/snippets/env-prod.inc` (prod) and the tests.

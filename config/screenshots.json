@@ -19,18 +19,18 @@
           },
           "width": 1440,
           "height": 900,
-          "sha256": "f5133e9920c58ef79c29680a86a1ac0cbc746dcda50e748c4bf07babc32a7ced",
+          "sha256": "5d2e0171c4e97f1ae9288c6909a72dbb63826f22194d45f7d2e49c38c0942d0f",
           "original": {
             "width": 2048,
             "height": 1280,
-            "sha256": "ab723d438a717e00a9433fe635a0eb70a40ee2a05ead6cc6333dfc23842b4ed1"
+            "sha256": "0d903454e6010df651f28271fdaa0e9cb87273b60df63e8e89441f66614b165f"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-29",
-          "source": "heygenda-web@22aea1f (Dev, app.alondra1.dev)",
+          "captured": "2026-12-07",
+          "source": "heygenda-web@0e0d4be on app.heygenda.dev (runtime config environment prod for the capture browser: no DEV badge)",
           "designSystem": "1.0.0",
           "command": "node tools/capture/web.cjs light <outdir>",
           "viewport": "1024x640 CSS px at device scale 2, Chromium (Playwright 1.65.1), system theme light"
@@ -46,18 +46,18 @@
           },
           "width": 1440,
           "height": 900,
-          "sha256": "75a8310b992c9218379762c5c10ea0e624d15767a9a5bc0496a3b2f51dacb9ac",
+          "sha256": "cce2df867d50b9de90e143dcfbcc644cfc3d4b4a4664884d24bc0f341f1a5395",
           "original": {
             "width": 2048,
             "height": 1280,
-            "sha256": "42dd758ff9c80181c7ff12c5d09184768194eff1246b70697b6b7923d405979e"
+            "sha256": "a49e171108c02ee605119d01ddbeaa78ec2a457774be6ce6a618c5851cd002c6"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-29",
-          "source": "heygenda-web@22aea1f (Dev, app.alondra1.dev)",
+          "captured": "2026-12-07",
+          "source": "heygenda-web@0e0d4be on app.heygenda.dev (runtime config environment prod for the capture browser: no DEV badge)",
           "designSystem": "1.0.0",
           "command": "node tools/capture/web.cjs dark <outdir>",
           "viewport": "1024x640 CSS px at device scale 2, Chromium (Playwright 1.65.1), system theme dark"
@@ -80,18 +80,18 @@
           },
           "width": 1440,
           "height": 900,
-          "sha256": "77fb92f5a73cc67e2e3d4ea1f037f83db7ee421a1b74a15d23f120564b1e3af5",
+          "sha256": "ab2f04a4c51748077c20b110e0a8374c342c27ff40aebae2b2a77fe0c5702585",
           "original": {
             "width": 2048,
             "height": 1280,
-            "sha256": "e7f46eb1b833b22a46524e33880f712dcc071528bc2c2bc056e69e236b5b2e39"
+            "sha256": "62646a2d336ea9abe10b8529700ab10ac49aad4ebfdb27ed1f39ad141e557634"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-29",
-          "source": "heygenda-web@22aea1f (Dev, app.alondra1.dev)",
+          "captured": "2026-12-07",
+          "source": "heygenda-web@0e0d4be on app.heygenda.dev (runtime config environment prod for the capture browser: no DEV badge)",
           "designSystem": "1.0.0",
           "command": "node tools/capture/web.cjs light <outdir>",
           "viewport": "1024x640 CSS px at device scale 2, Chromium (Playwright 1.65.1), system theme light"
@@ -107,18 +107,18 @@
           },
           "width": 1440,
           "height": 900,
-          "sha256": "c1c16f13e4bd004d00aae93a5da92f4617330a43ea722a049be91c0dd5953644",
+          "sha256": "673bbe263be990c3078943fec2f7e8eb6fc63a66641108793f232840db3c415f",
           "original": {
             "width": 2048,
             "height": 1280,
-            "sha256": "9323ec5f1784ad744d947b714d34989af34581be54402a7b36416800bf5c69a7"
+            "sha256": "a3e0db104a92104126a1b5505389ac1c25b28ef873edab59725b78d9b1cb41a3"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-29",
-          "source": "heygenda-web@22aea1f (Dev, app.alondra1.dev)",
+          "captured": "2026-12-07",
+          "source": "heygenda-web@0e0d4be on app.heygenda.dev (runtime config environment prod for the capture browser: no DEV badge)",
           "designSystem": "1.0.0",
           "command": "node tools/capture/web.cjs dark <outdir>",
           "viewport": "1024x640 CSS px at device scale 2, Chromium (Playwright 1.65.1), system theme dark"
@@ -141,18 +141,18 @@
           },
           "width": 1440,
           "height": 900,
-          "sha256": "8a0b4ad2a7baf701cf390505faf7d7ffb89ae0673f14aa7045c2d842f6bb4f8a",
+          "sha256": "6646dd411b586697e53b7e7b4e38992d178b7f064d834adfb345932ffbda84fd",
           "original": {
             "width": 2048,
             "height": 1280,
-            "sha256": "2e7d4d8c393932a32c9e31c6dfbe6af512a62f70f3d5b57727c0ddc8e0980151"
+            "sha256": "1c41d324c90de2f7a9afa47c7d0e7011f6d58b552686c41a40fe4d4a02390905"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-29",
-          "source": "heygenda-windows@37ebd24 (Debug build)",
+          "captured": "2026-12-07",
+          "source": "heygenda-windows@7e9a45d (Debug build, prod environment)",
           "designSystem": "1.0.0",
           "command": "node tools/capture/windows.cjs <HeyGenda.exe> <outdir>",
           "viewport": "1024x640 logical px at 200 % (--scale=2), --theme=light"
@@ -168,18 +168,18 @@
           },
           "width": 1440,
           "height": 900,
-          "sha256": "653d3c85c322e3f5b8e727d646d02942264e3e34523baf4a1b89f8a2184a7907",
+          "sha256": "7283a70337d2ba9396422877ae3465a93a56649a2ec7903ec4718620b8082d45",
           "original": {
             "width": 2048,
             "height": 1280,
-            "sha256": "cfa7a50c3c82c16ea274d063ed222ed258163a6ee06b149f0557f07a274d9e14"
+            "sha256": "fe87ad663ce6d9452a2525e971f5ae8086ca7b469078a5f0cd607aa91262af03"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-29",
-          "source": "heygenda-windows@37ebd24 (Debug build)",
+          "captured": "2026-12-07",
+          "source": "heygenda-windows@7e9a45d (Debug build, prod environment)",
           "designSystem": "1.0.0",
           "command": "node tools/capture/windows.cjs <HeyGenda.exe> <outdir>",
           "viewport": "1024x640 logical px at 200 % (--scale=2), --theme=dark"
@@ -202,18 +202,18 @@
           },
           "width": 1440,
           "height": 900,
-          "sha256": "9910c16fb78e51f03db8b019d13d3be91a4cd1b221c942c7e3d38670c17cd88e",
+          "sha256": "25542bccc5cbed434b92c036692266d9fb285757b817fceba195b274578b3c30",
           "original": {
             "width": 2048,
             "height": 1280,
-            "sha256": "9bdfd3e960d19aabfab4573e00c2a7bad616dca3284ab98d648aa20ea9eca1f7"
+            "sha256": "55d4b228fdee3340571081d21d2a6e4f4dabaa8c95420b30c378195c9d1e353d"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-29",
-          "source": "heygenda-windows@37ebd24 (Debug build)",
+          "captured": "2026-12-07",
+          "source": "heygenda-windows@7e9a45d (Debug build, prod environment)",
           "designSystem": "1.0.0",
           "command": "node tools/capture/windows.cjs <HeyGenda.exe> <outdir>",
           "viewport": "1024x640 logical px at 200 % (--scale=2), --theme=light"
@@ -229,18 +229,18 @@
           },
           "width": 1440,
           "height": 900,
-          "sha256": "6e0db2ccb09c352040a85522ba55458cc14410d14f72c2a1d3aae0322fbdbb92",
+          "sha256": "572ff1dfc391ac0bac0048b4892ac10d2a873ec92f8f881ff4b4d244ae255da1",
           "original": {
             "width": 2048,
             "height": 1280,
-            "sha256": "12cee436599fe7174d105e9a86e07ae3f9b18c1076eb2c3474023ade9aa9e841"
+            "sha256": "f25eeb16251bba2bf4487ad857db9e61474d18ef3468a0b2abb9fdd1b146423c"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-29",
-          "source": "heygenda-windows@37ebd24 (Debug build)",
+          "captured": "2026-12-07",
+          "source": "heygenda-windows@7e9a45d (Debug build, prod environment)",
           "designSystem": "1.0.0",
           "command": "node tools/capture/windows.cjs <HeyGenda.exe> <outdir>",
           "viewport": "1024x640 logical px at 200 % (--scale=2), --theme=dark"
@@ -263,20 +263,20 @@
           },
           "width": 780,
           "height": 1688,
-          "sha256": "b68b13c97e9be6cdd50bf6c2a042e48e9db33526839ef5ac55183942b24aeb8e",
+          "sha256": "d7230c408203cd6f5f6dca0bf75d7a83c9323a0a2881966f44cc76ffebe93755",
           "original": {
             "width": 1170,
             "height": 2532,
-            "sha256": "ef000b167f05cadd37a5415174b4a587f083c9b24043bfd862931e3dc9e4b94b"
+            "sha256": "ffe9dcbe5ecdec606e0d38087704abc68ff9661f127fc20c87dd2dd66d2caf53"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-30",
-          "source": "heygenda-android@306cccb (dev flavor, Robolectric MarketingCaptureTest)",
+          "captured": "2026-12-07",
+          "source": "heygenda-android@f9b54b9 (prod flavor, Robolectric MarketingCaptureTest)",
           "designSystem": "1.0.0",
-          "command": "./gradlew testDevDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun (release workflow artifact marketing-captures, run 46321704435)",
+          "command": "./gradlew testProdDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun",
           "viewport": "390x844 dp at 3x (1170x2532 px), theme light, Settings > Background: mountains"
         },
         "dark": {
@@ -290,20 +290,20 @@
           },
           "width": 780,
           "height": 1688,
-          "sha256": "84bf744ac632d4c12f18103f5740aa6d97a5a2c6c4f79c53de465aa788f122a1",
+          "sha256": "beaad6f936ba9d8bc084c3868513d2ff710d09ebbfe187bf167b3640b3c93039",
           "original": {
             "width": 1170,
             "height": 2532,
-            "sha256": "16e3717da7d8b0f46ec7b2b4f7c2747b687dac491c892391a09c4f6250dfb941"
+            "sha256": "c0f771576b0317739a5993d6c42ab83492165e3de40c7f9ae0ff33e3763eb267"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-30",
-          "source": "heygenda-android@306cccb (dev flavor, Robolectric MarketingCaptureTest)",
+          "captured": "2026-12-07",
+          "source": "heygenda-android@f9b54b9 (prod flavor, Robolectric MarketingCaptureTest)",
           "designSystem": "1.0.0",
-          "command": "./gradlew testDevDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun (release workflow artifact marketing-captures, run 46321704435)",
+          "command": "./gradlew testProdDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun",
           "viewport": "390x844 dp at 3x (1170x2532 px), theme dark, Settings > Background: mountains"
         }
       }
@@ -324,20 +324,20 @@
           },
           "width": 780,
           "height": 1688,
-          "sha256": "328c030d2f2069438941b220439ee8b438eade459c3cf4bd2fcc79a85b8cf1b1",
+          "sha256": "cace9c1102a4bd0124f58ebac64b3312ebe57f7f162c56f960a869f45574cd7e",
           "original": {
             "width": 1170,
             "height": 2532,
-            "sha256": "3ae1aadd8dd5af290f68690397b29e73361662d17b69fd5b2794e9d6314f265a"
+            "sha256": "ba032c14a65656e29c8fa82947d75c92e373fd09643f9c42a9a3795add43a30b"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-30",
-          "source": "heygenda-android@306cccb (dev flavor, Robolectric MarketingCaptureTest)",
+          "captured": "2026-12-07",
+          "source": "heygenda-android@f9b54b9 (prod flavor, Robolectric MarketingCaptureTest)",
           "designSystem": "1.0.0",
-          "command": "./gradlew testDevDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun (release workflow artifact marketing-captures, run 46321704435)",
+          "command": "./gradlew testProdDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun",
           "viewport": "390x844 dp at 3x (1170x2532 px), theme light, Settings > Background: mountains"
         },
         "dark": {
@@ -351,20 +351,20 @@
           },
           "width": 780,
           "height": 1688,
-          "sha256": "3cb1738b91d8bb77efa120ab23e2213432d5a7ad1966ed2e5dc881c96c459f98",
+          "sha256": "307d38d38640fac5f7c237f070cc51e3173ac65328c588ba7617ab663b0cfb34",
           "original": {
             "width": 1170,
             "height": 2532,
-            "sha256": "2b788809580c917f0c1fc1c526d37998d419b8e0bc96ccff145d704198113d53"
+            "sha256": "4fed7448d621e7cdcb49404d816280ec0181760541feb9c20a2810a372c505fe"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-11-30",
-          "source": "heygenda-android@306cccb (dev flavor, Robolectric MarketingCaptureTest)",
+          "captured": "2026-12-07",
+          "source": "heygenda-android@f9b54b9 (prod flavor, Robolectric MarketingCaptureTest)",
           "designSystem": "1.0.0",
-          "command": "./gradlew testDevDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun (release workflow artifact marketing-captures, run 46321704435)",
+          "command": "./gradlew testProdDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun",
           "viewport": "390x844 dp at 3x (1170x2532 px), theme dark, Settings > Background: mountains"
         }
       }

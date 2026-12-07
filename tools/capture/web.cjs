@@ -5,6 +5,10 @@
 //   node tools/capture/web.cjs <light|dark> <outdir> [baseUrl=https://app.heygenda.dev]
 //
 // Writes web-myday-<theme>.png and web-lists-<theme>.png at 1024×640 CSS px, device scale 2 (2048×1280).
+//
+// The website shows the product as customers get it: the build of app.heygenda.dev, with the runtime config's
+// environment set to "prod" for this browser only (the same build serves Hey Genda prod), so the header carries
+// no DEV badge. The capture checks the header reads "Hey Genda" without "DEV" before taking any picture.
 const path = require("node:path");
 const fs = require("node:fs");
 const { chromium, expect } = require("@playwright/test");
@@ -19,12 +23,17 @@ const iso = (days) => new Date(TODAY.getTime() + days * 86400000).toISOString().
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 1024, height: 640 }, deviceScaleFactor: 2, colorScheme: theme,
     locale: dataset.locale, timezoneId: "Europe/Berlin", reducedMotion: "reduce" });
+  const live = await (await context.request.get(base + "/config.json")).json().catch(() => ({}));
+  await context.route("**/config.json", (route) =>
+    route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...live, environment: "prod" }) }));
   const page = await context.newPage();
   await page.clock.setFixedTime(TODAY);
   page.on("dialog", (d) => void d.accept());
   await page.goto(base + "/todo/myday");
   await expect(page.getByRole("heading", { name: "My Day" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-background", "on"); // the mountain picture (default)
+  await expect(page.getByRole("banner")).toContainText("Hey Genda");
+  await expect(page.getByRole("banner").getByText("DEV", { exact: true })).toHaveCount(0);
   // The one-time note about browser storage is dismissed as a visitor would (it does not change the app).
   const note = page.getByRole("note").getByRole("button", { name: "Dismiss" });
   if (await note.isVisible().catch(() => false)) await note.click();
@@ -92,7 +101,6 @@ const iso = (days) => new Date(TODAY.getTime() + days * 86400000).toISOString().
   await openList("Summer vacation");
   await quiet();
   await page.screenshot({ path: path.join(outdir, `web-lists-${theme}.png`) });
-  const version = await (await context.request.get(base + "/config.json")).json().catch(() => ({}));
-  console.log(JSON.stringify({ theme, version: version.version || "unknown" }));
+  console.log(JSON.stringify({ theme, version: live.version || "unknown" }));
   await browser.close();
 })().catch(async (e) => { console.error(e); process.exit(1); });

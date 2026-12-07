@@ -1930,10 +1930,30 @@ def render_404(config: dict, assets: dict, year: int) -> str:
     return page
 
 
+_IMAGE_URL = re.compile(r"/images/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g|svg|gif|ico)(?![A-Za-z0-9?])")
+_image_versions: dict[str, str] = {}
+
+
+def version_images(text: str) -> str:
+    """Add ?v=<content hash> to every /images/ URL of an existing public file.
+
+    Images are cached for a week (nginx, Cloudflare, browsers); a changed image gets a new URL, so nobody keeps seeing
+    the old one (2026-12-07: the renamed og-image.png stayed cached under its old URL).
+    """
+    def add(m: re.Match) -> str:
+        url = m.group(0)
+        if url not in _image_versions:
+            f = PUBLIC / url.lstrip("/")
+            _image_versions[url] = hashlib.sha256(f.read_bytes()).hexdigest()[:10] if f.is_file() else ""
+        v = _image_versions[url]
+        return f"{url}?v={v}" if v else url
+    return _IMAGE_URL.sub(add, text)
+
+
 def write(out: Path, path: str, text: str) -> None:
     target = out / path.strip("/") / "index.html" if path.endswith("/") else out / path.lstrip("/")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8", newline="\n")
+    target.write_text(version_images(text), encoding="utf-8", newline="\n")
 
 
 def build(out: Path, env: dict[str, str] | None = None, year: int | None = None, environment: str | None = None,
@@ -2017,7 +2037,7 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
         (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                          + urls + "</urlset>\n", encoding="utf-8", newline="\n")
-    (out / "404.html").write_text(render_404(config, assets, year), encoding="utf-8", newline="\n")
+    (out / "404.html").write_text(version_images(render_404(config, assets, year)), encoding="utf-8", newline="\n")
     config["routes"] = [path for path, _ in routes]
     if not login_url(config):
         print("note: login URL not configured; Sign in buttons are hidden", file=sys.stderr)

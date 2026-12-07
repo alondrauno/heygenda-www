@@ -8,6 +8,7 @@ Organised by the readiness spec's verification matrix (AL1-SPEC-0013 §20) where
 import copy
 import html as html_lib
 import datetime
+import hashlib
 import json
 import re
 import tempfile
@@ -1317,3 +1318,23 @@ class QualityGate(unittest.TestCase):
         for path in ("src/styles.css", "design/tokens/colors.json", "tests/ui/layout.spec.ts", "public/images/x.png",
                      "playwright.config.ts", "config/site.json"):
             self.assertTrue(path.startswith(quality_gate.UI_PATHS), path)
+
+
+class ImageVersions(unittest.TestCase):
+    """Every /images/ URL carries its content hash, so a changed image is never served from a week-old cache."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.out, cls.cfg, cls.html, cls.page = built(environment="dev")
+
+    def test_every_image_url_on_the_home_page_is_versioned_by_content(self):
+        urls = re.findall(r"/images/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g|svg|gif|ico)(\?v=[0-9a-f]+)?", self.html)
+        self.assertTrue(urls, "the home page has no image URLs")
+        for m in re.finditer(r"(/images/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g|svg|gif|ico))(\?v=([0-9a-f]+))?", self.html):
+            self.assertTrue(m.group(2), f"{m.group(1)} has no ?v= version")
+            digest = hashlib.sha256((build.PUBLIC / m.group(1).lstrip("/")).read_bytes()).hexdigest()[:10]
+            self.assertEqual(m.group(3), digest, m.group(1))
+
+    def test_unknown_files_and_already_versioned_urls_are_left_alone(self):
+        self.assertEqual(build.version_images("/images/does-not-exist.png"), "/images/does-not-exist.png")
+        self.assertEqual(build.version_images("/images/og-image.png?v=abc"), "/images/og-image.png?v=abc")

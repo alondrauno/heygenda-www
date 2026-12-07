@@ -373,6 +373,36 @@ class PlatformsAndDownloads(unittest.TestCase):
                 build.load_screenshots(path)
         self.assertNotIn('data-concept="mobile-ui"', self.html, "no mockup phone UI")
 
+    def test_screenshots_are_not_from_before_the_rename(self):
+        # AL1-SPEC-0017: product pictures show "Hey Genda" without a DEV badge. Entries captured before the rename, from
+        # a former host or build name, or from a development flavor or environment fail the build.
+        current = json.loads(build.SCREENSHOTS.read_text(encoding="utf-8"))
+        for sid, shot in current["screenshots"].items():
+            for theme, entry in shot["themes"].items():
+                self.assertGreaterEqual(entry["captured"], build.REBRAND_DATE, f"{sid}.{theme}")
+                build.check_current_brand(f"{sid}.{theme}", entry)
+        stale = [
+            {"captured": "2026-11-29", "source": "heygenda-web@0e0d4be on app.heygenda.dev", "command": "node x"},
+            {"captured": "2026-12-07", "source": "heygenda-web@22aea1f (Dev, app.alondra1.dev)", "command": "node x"},
+            {"captured": "2026-12-07", "source": "heygenda-android@306cccb (dev flavor)", "command": "./gradlew x"},
+            {"captured": "2026-12-07", "source": "heygenda-android@306cccb",
+             "command": "./gradlew testDevDebugUnitTest --tests MarketingCaptureTest"},
+            {"captured": "2026-12-07", "source": "heygenda-web@7efd158 on app.heygenda.dev (Dev)", "command": "node x"},
+            {"captured": "2026-12-07", "source": "Alondra1 Windows Debug build", "command": "node x"},
+        ]
+        for entry in stale:
+            with self.subTest(entry=entry), self.assertRaises(build.ConfigError):
+                build.check_current_brand("x", entry)
+        bad = json.loads(build.SCREENSHOTS.read_text(encoding="utf-8"))
+        bad["screenshots"]["android-myday"]["themes"]["dark"]["source"] = "heygenda-android@306cccb (dev flavor)"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "s.json"
+            path.write_text(json.dumps(bad), encoding="utf-8")
+            with self.assertRaises(build.ConfigError):
+                build.load_screenshots(path)
+        build.check_current_brand("ok", {"captured": "2026-12-07", "command": "node tools/capture/web.cjs light <outdir>",
+                                         "source": "heygenda-web@0e0d4be on app.heygenda.dev (prod runtime config)"})
+
     def test_images_have_alt_and_dimensions(self):
         for path in self.cfg["routes"]:
             for img in parse(page_html(self.out, path)).images:
@@ -746,7 +776,11 @@ class ArticleScreenshots(unittest.TestCase):
                        lambda d: d["prompts"][pid].pop("provider"),
                        lambda d: d["prompts"][pid]["shots"].pop("result"),
                        lambda d: d["prompts"][pid]["shots"]["prompt"]["themes"].pop("dark"),
-                       lambda d: d["prompts"][pid]["shots"]["list"].update({"alt": ""})):
+                       lambda d: d["prompts"][pid]["shots"]["list"].update({"alt": ""}),
+                       # AL1-SPEC-0017: no capture from before the rename or from a build showing the DEV badge.
+                       lambda d: d["prompts"][pid].update({"captured": "2026-12-04"}),
+                       lambda d: d["prompts"][pid].update({"source": "heygenda-web@7efd158 on app.alondra1.dev (Dev)"}),
+                       lambda d: next(iter(d["templates"].values())).update({"captured": "2026-11-30"})):
             data = json.loads(json.dumps(good))
             change(data)
             path.write_text(json.dumps(data), encoding="utf-8")

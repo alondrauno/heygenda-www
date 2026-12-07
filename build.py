@@ -199,6 +199,26 @@ SHOT_FIELDS = ("files", "webp", "width", "height", "sha256", "wallpaper", "wallp
                "source", "command", "viewport")
 
 
+# Product pictures show the product as customers get it (AL1-SPEC-0017): "Hey Genda", never the former name or a
+# development build's DEV badge. A capture recorded before the rename, from a former host or build name, or from a
+# development flavor or environment is refused, so stale pictures fail the build instead of reaching the website.
+REBRAND_DATE = "2026-12-05"
+PRE_REBRAND_SOURCE = re.compile(r"alondra1\.dev|(?<![.\w])alondra1(?![.\w])|\bdev flavor\b|testDev\w*|HeyGendaEnvironment=dev|\(Dev\b",
+                                re.IGNORECASE)  # the Android package name com.alondra1.app is not a brand
+
+
+def check_current_brand(where: str, entry: dict) -> None:
+    """Refuses a capture made before the rename or from a pre-rename or development build (see REBRAND_DATE)."""
+    captured = str(entry.get("captured", ""))
+    if captured < REBRAND_DATE:
+        raise ConfigError(f"{where}: captured {captured or '?'} is before the rename to Hey Genda ({REBRAND_DATE}); "
+                          "recapture it from a current build")
+    found = PRE_REBRAND_SOURCE.search(f"{entry.get('source', '')} {entry.get('command', '')}")
+    if found:
+        raise ConfigError(f"{where}: source names {found.group(0)!r} (a former name or a development build with the "
+                          "DEV badge); recapture it as customers see Hey Genda")
+
+
 def design_tokens() -> dict:
     return {name: json.loads((DESIGN / "tokens" / f"{name}.json").read_text(encoding="utf-8"))
             for name in ("colors", "typography", "spacing", "components")}
@@ -228,6 +248,7 @@ def load_screenshots(path: Path | None = None) -> dict:
                     raise ConfigError(f"screenshots.{sid}.{theme}: {key} is required (manifest, §9)")
             if entry["wallpaper"] != "mountains" or entry["wallpaperSha256"] != wallpaper:
                 raise ConfigError(f"screenshots.{sid}.{theme}: the approved mountain wallpaper is required")
+            check_current_brand(f"screenshots.{sid}.{theme}", entry)
             for name in list(entry["files"].values()) + list(entry["webp"].values()):
                 if not (PUBLIC / "images" / name).is_file():
                     raise ConfigError(f"screenshots.{sid}.{theme}: missing public/images/{name}")
@@ -275,6 +296,7 @@ def load_article_shots(prompt_ids: set[str], template_ids: set[str], path: Path 
         for key in ARTICLE_SHOT_FIELDS + ("provider", "prompt", "title"):
             if not entry.get(key):
                 raise ConfigError(f"{where}: {key} is required (provenance)")
+        check_current_brand(where, entry)
         if not isinstance(entry.get("generateCalls"), int) or not entry.get("tasks"):
             raise ConfigError(f"{where}: generateCalls and the returned tasks are required")
         if tuple(sorted(entry.get("shots", {}))) != tuple(sorted(ARTICLE_SHOT_KINDS)):
@@ -288,6 +310,7 @@ def load_article_shots(prompt_ids: set[str], template_ids: set[str], path: Path 
         for key in ARTICLE_SHOT_FIELDS:
             if not entry.get(key):
                 raise ConfigError(f"{where}: {key} is required (provenance)")
+        check_current_brand(where, entry)
         _check_article_shot(where, entry, alt=False)
     return {"prompts": data.get("prompts", {}), "templates": data.get("templates", {})}
 

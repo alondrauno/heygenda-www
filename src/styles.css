@@ -599,6 +599,7 @@ strong { font-weight: 600; }
 .legal-meta { color: var(--text-muted); }
 .legal-contact { font-size: 1.25rem; font-weight: 600; }
 .legal-details { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); }
+@media (max-width: 560px) { .legal-details { grid-template-columns: minmax(0, 1fr); gap: 0; } .legal-details dd { margin-bottom: var(--s3); } }
 .legal-details dt { color: var(--text-muted); }
 .legal-details dd { margin: 0; overflow-wrap: anywhere; }
 .legal-draft { background: var(--selected); border-radius: var(--radius-md); padding: var(--s3) var(--s4); margin-bottom: var(--s5); }

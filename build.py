@@ -40,13 +40,19 @@ SCREENSHOTS = ROOT / "config" / "screenshots.json"
 ARTICLE_SHOTS = ROOT / "config" / "article-shots.json"
 LEGAL_DIR = ROOT / "src" / "legal"
 # slug -> (page title, meta description). Each is built to /<slug>/index.html from src/legal/<slug>.html.
+# Routes and contents follow AL1-SPEC-0023 §11.2; existing URLs (/privacy/, /terms/, /contact/) are kept.
 LEGAL_PAGES = {
+    "legal": ("Legal notice", "Who operates Hey Genda: Internal Sea B.V., its address, registration and contact details."),
     "privacy": ("Privacy policy", "What personal data Hey Genda processes, why, where, for how long, and your rights."),
-    "terms": ("Terms of use", "The terms for using the Hey Genda apps, website and cloud."),
-    "contact": ("Contact", "How to reach Hey Genda, and the legal notice."),
+    "terms": ("Terms of service", "The terms for using the Hey Genda apps, website and cloud, and for paid plans."),
+    "cookies": ("Cookie policy", "Which cookies and similar technologies the Hey Genda website and Web app use, and your choices."),
+    "contact": ("Contact", "How to reach Hey Genda support, business enquiries and the privacy contact."),
 }
-LEGAL_FIELDS = ("operatorName", "operatorAddress", "contactEmail", "privacyEmail", "representative", "registerEntry",
-                "vatId", "supervisoryAuthority", "governingLaw", "emailProvider", "effectiveDate")
+# One version-controlled record of the public operator details (§11.6). A value with a [PLACEHOLDER] keeps the prod
+# variant from publishing the legal pages and analytics, and fails the release gate (python build.py --release-gate).
+LEGAL_FIELDS = ("operatorName", "operatorAddress", "kvkNumber", "vatId", "phone", "supportEmail", "privacyEmail",
+                "helloEmail", "noreplyEmail", "dataProtectionAuthority", "governingLaw", "emailProvider",
+                "termsVersion", "privacyVersion", "effectiveDate", "legalReview")
 PLACEHOLDER = re.compile(r"\[[A-Z][^\]]*\]")
 TEMPLATE = ROOT / "src" / "index.html"
 PAGE_TEMPLATE = ROOT / "src" / "page.html"
@@ -57,9 +63,11 @@ PUBLIC = ROOT / "public"  # copied as-is
 DESIGN = ROOT / "design"
 DATASET = ROOT / "config" / "screenshot-dataset.json"
 
-# The four consumer plans (readiness spec §8, decision D-014). Approved planned prices; Enterprise is never public.
+# The four consumer plans (readiness spec §8, decision D-014). Approved planned prices (D-026, AL1-SPEC-0023 §3):
+# PLAN_PRICES is the annual price, PLAN_MONTHLY the monthly one; Enterprise is never public.
 PLAN_IDS = ("unregistered", "free", "personal", "family")
-PLAN_PRICES = {"unregistered": "€0", "free": "€0", "personal": "€10", "family": "€25"}
+PLAN_PRICES = {"unregistered": "€0", "free": "€0", "personal": "€30", "family": "€60"}
+PLAN_MONTHLY = {"personal": "€5", "family": "€10"}
 PAID_PLAN_IDS = ("personal", "family")
 PAID_ONLY_WORDS = re.compile(r"\b(sync|cloud files?|files? in the cloud|cloud storage)\b", re.I)
 PLATFORM_IDS = ("windows", "macos", "android", "ios", "tablet", "web")
@@ -75,6 +83,8 @@ LINK_ENV = {
     "privacy": "PRIVACY_URL",
     "terms": "TERMS_URL",
     "contact": "CONTACT_URL",
+    "legal": "LEGAL_URL",
+    "cookies": "COOKIES_URL",
     "account": "ACCOUNT_URL",  # account management (devices, deletion); sign-in itself is "login"
 }
 
@@ -401,7 +411,13 @@ def validate_plans(config: dict) -> None:
         if plan["price"] != PLAN_PRICES[plan["id"]]:
             raise ConfigError(f"plan {plan['id']!r}: price must be the approved {PLAN_PRICES[plan['id']]}")
         if plan["id"] in PAID_PLAN_IDS and plan.get("period") != "per year":
-            raise ConfigError(f"plan {plan['id']!r}: paid plans are billed per year")
+            raise ConfigError(f"plan {plan['id']!r}: price is the annual price, period 'per year'")
+        if plan["id"] in PAID_PLAN_IDS and plan.get("monthlyPrice") != PLAN_MONTHLY[plan["id"]]:
+            raise ConfigError(f"plan {plan['id']!r}: monthlyPrice must be the approved {PLAN_MONTHLY[plan['id']]}")
+        if plan["id"] not in PAID_PLAN_IDS and plan.get("monthlyPrice"):
+            raise ConfigError(f"plan {plan['id']!r}: only paid plans have a monthly price")
+        if re.search(r"introductory|€1\b|trial", json.dumps(plan, ensure_ascii=False), re.I):
+            raise ConfigError(f"plan {plan['id']!r}: no introductory offer or trial is authorized (D-026)")
         if plan["ctaKind"] not in ("get-app", "sign-in", "demo"):
             raise ConfigError(f"plan {plan['id']!r}: ctaKind must be get-app, sign-in or demo (never a checkout)")
         if plan["id"] not in PAID_PLAN_IDS:
@@ -423,8 +439,10 @@ def validate_plans(config: dict) -> None:
     # Free accounts never get files on tasks; without an account they stay on the device (shared lists spec §3.9).
     if rows.get("cloud-files", [[""]] * 4)[1][0] != "no" or rows["cloud-files"][0][0] not in ("no", "partial"):
         raise ConfigError("entitlements: no files on tasks for Free, device-only at most without an account (T18)")
-    if [cell[1] for cell in rows.get("price", [])] != [PLAN_PRICES[p] for p in PLAN_IDS]:
+    if [cell[1] for cell in rows.get("price", [])] != [price_pair_text(p) for p in PLAN_IDS]:
         raise ConfigError("entitlements: the price row must match the approved prices")
+    if "intro" in rows:
+        raise ConfigError("entitlements: no introductory offer is authorized (D-026)")
     for plan in plans:
         for key in ("for", "excludes", "availability"):
             if not plan.get(key):
@@ -875,9 +893,54 @@ def plan_action(config: dict, plan: dict) -> str:
     return f'<div class="plan-action">{button}{note}</div>'
 
 
+def euros(text: str) -> float:
+    return float(text.lstrip("€").replace(",", "."))
+
+
+def money(value: float) -> str:
+    return f"€{value:.0f}" if value == int(value) else f"€{value:.2f}"
+
+
+def price_pair_text(plan_id: str) -> str:
+    """The compare-table price cell: annual and monthly for paid plans."""
+    if plan_id not in PAID_PLAN_IDS:
+        return PLAN_PRICES[plan_id]
+    return f"{PLAN_PRICES[plan_id]} a year or {PLAN_MONTHLY[plan_id]} a month"
+
+
+def annual_saving_percent(plan: dict) -> int:
+    """Saving of the annual price against twelve monthly payments, from the displayed prices; rounded down, so the
+    site never claims more than the real saving (AL1-SPEC-0023 §3.1)."""
+    twelve = euros(plan["monthlyPrice"]) * 12
+    return int((twelve - euros(plan["price"])) * 100 // twelve)
+
+
 def price_html(plan: dict) -> str:
-    period = f'<span class="plan-period">{esc(plan["period"])}</span>' if plan.get("period") else ""
-    return f'<p class="plan-price">{esc(plan["price"])}{period}</p>'
+    """Annual by default; the monthly variant is revealed by the cadence toggle (main.js). The actual amount billed and
+    its frequency are always shown next to a monthly equivalent."""
+    if not plan.get("monthlyPrice"):
+        period = f'<span class="plan-period">{esc(plan["period"])}</span>' if plan.get("period") else ""
+        return f'<p class="plan-price">{esc(plan["price"])}{period}</p>'
+    annual, monthly = plan["price"], plan["monthlyPrice"]
+    equivalent = money(euros(annual) / 12)
+    saving = annual_saving_percent(plan)
+    return (f'<div class="plan-prices">'
+            f'<p class="plan-price" data-cadence="year">{esc(annual)}<span class="plan-period">per year</span></p>'
+            f'<p class="plan-billing" data-cadence="year">{esc(equivalent)} a month, billed {esc(annual)} once a year. '
+            f'Save {saving}% against monthly.</p>'
+            f'<p class="plan-price" data-cadence="month" hidden>{esc(monthly)}<span class="plan-period">per month</span></p>'
+            f'<p class="plan-billing" data-cadence="month" hidden>Billed {esc(monthly)} every month. '
+            f'{esc(money(euros(monthly) * 12))} over a year.</p></div>')
+
+
+def cadence_toggle(config: dict) -> str:
+    """Annual / monthly switch for the plan cards. Without JavaScript the annual prices stay visible."""
+    paid = [p for p in config["plans"] if p.get("monthlyPrice")]
+    saving = min(annual_saving_percent(p) for p in paid) if paid else 0
+    return (f'<div class="cadence-toggle" role="group" aria-label="Billing period">'
+            f'<button type="button" data-cadence-choice="year" aria-pressed="true">Annual'
+            f'<span class="cadence-save">save {saving}%</span></button>'
+            f'<button type="button" data-cadence-choice="month" aria-pressed="false">Monthly</button></div>')
 
 
 def plan_cards(config: dict, heading: str = "h3") -> str:
@@ -990,12 +1053,15 @@ def footer_groups(config: dict) -> str:
     if links["contact"]:
         company.append((links["contact"], "Contact"))
     company.append(("/feedback/", "Feedback"))
-    for key, label in (("privacy", "Privacy"), ("terms", "Terms")):
-        if links[key]:
-            company.append((links[key], label))
+    # Compact Legal column on every public page (AL1-SPEC-0023 §11.2); links appear once the pages are published.
+    legal = [(links[key], label) for key, label in (("legal", "Legal notice"), ("privacy", "Privacy policy"),
+                                                    ("terms", "Terms of service"), ("cookies", "Cookie policy"))
+             if links.get(key)]
+    groups = [("product", "Product", product), ("resources", "Resources", resources), ("company", "Company", company)]
+    if legal:
+        groups.append(("legal", "Legal", legal))
     out = []
-    for gid, title, items in (("product", "Product", product), ("resources", "Resources", resources),
-                              ("company", "Company", company)):
+    for gid, title, items in groups:
         lis = "".join(f'<li><a {link_attrs(url)}>{esc(label)}</a></li>' for url, label in items)
         out.append(f'<nav class="footer-group" aria-labelledby="footer-{gid}"><h2 class="footer-title" id="footer-{gid}">'
                    f'{title}</h2><ul>{lis}</ul></nav>')
@@ -1030,6 +1096,7 @@ def chrome(config: dict, page: str, year: int) -> dict[str, str]:
         "FOOTER_GROUPS": footer_groups(config),
         "COOKIE_SETTINGS": cookie_settings(config),
         "YEAR": str(year),
+        "COPYRIGHT_OWNER": f'{esc(config["operatorName"])} · Hey Genda' if config.get("operatorName") else "Hey Genda",
         "ICON_MENU": icon("menu"),
         "ICON_CLOSE": icon("close"),
     }
@@ -1208,6 +1275,7 @@ def render_home(config: dict, assets: dict, year: int, pages: dict, articles: li
         "MAGIC_LISTS": magic_lists(config),
         "FRIENDS_FAMILY": friends_family(config),
         "PLAN_CARDS": plan_cards(config),
+        "CADENCE_TOGGLE": cadence_toggle(config),
         "PRICE_NOTICE": price_notice(config),
         "ARTICLES": articles_preview(articles),
         "RETIREMENT_CALLOUT": retirement_callout(),
@@ -1342,10 +1410,11 @@ def render_pricing(config: dict, assets: dict, year: int) -> str:
     rows = "".join(f'<tr id="compare-{esc(r["id"])}"><th scope="row">{esc(r["label"])}</th>'
                    + "".join(f'<td class="{ENT_CLASS[st]}">{esc(text)}</td>' for st, text in r["cells"]) + "</tr>"
                    for r in ent["rows"])
-    body = f"""{page_head("Plans & Pricing", "Free on your devices. Sync when you want it.",
-                          "Four simple plans. Prices are yearly and include VAT.")}
+    body = f"""{page_head("Plans & Pricing", "Plan your day. See your month. Get things done together.",
+                          "Four simple plans. Pay monthly or yearly; prices include VAT.")}
     <section class="section section--flush" aria-label="Plans">
       <div class="container">
+        {cadence_toggle(config)}
         <ul class="card-grid card-grid--4 plans">{plan_cards(config, "h2")}</ul>
         {price_notice(config)}
       </div>
@@ -1371,7 +1440,7 @@ def render_pricing(config: dict, assets: dict, year: int) -> str:
       </div>
     </section>"""
     return shell(config, assets, year, path="/pricing/", title="Plans and pricing",
-                 description="Unregistered and Free at €0, Personal at €10 a year, Friends & Family at €25 a year for five people.",
+                 description="Unregistered and Free at €0, Personal at €5 a month or €30 a year, Friends & Family at €10 a month or €60 a year for five people.",
                  body=body, page="pricing", trail=[("Home", "/"), ("Plans & Pricing", "/pricing/")])
 
 
@@ -1901,11 +1970,14 @@ def render_legal(slug: str, config: dict, legal: dict, assets: dict, year: int, 
         key = match.group(1)
         if key not in legal:
             raise KeyError(f"legal page {slug}: unknown field {{{{{key}}}}}")
+        if key == "phone":  # one unbroken number
+            return esc(legal[key]).replace(" ", "&nbsp;")
         return esc(legal[key])
 
+    legal = {**legal, "phoneHref": re.sub(r"[^+0-9]", "", legal["phone"])}
     body_html = re.sub(r"\{\{([a-z][A-Za-z]*)\}\}", field, (LEGAL_DIR / f"{slug}.html").read_text(encoding="utf-8"))
     title, description = LEGAL_PAGES[slug]
-    notice = ('<p class="legal-draft" role="note"><strong>Draft.</strong> Details shown [in brackets] are not filled in '
+    notice = ('<p class="legal-draft" role="note"><strong>Draft.</strong> Details shown [in brackets] are not confirmed '
               'yet, and the text still needs legal review. This page is not published on heygenda.com until then.</p>'
               if draft else "")
     body = f'<div class="legal container">{notice}{body_html}</div>'
@@ -1961,6 +2033,8 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
     config = load_config(env=env, environment=environment)
     legal = load_legal(legal_path)
     missing = legal_placeholders(legal)
+    if not PLACEHOLDER.search(legal["operatorName"]):
+        config["operatorName"] = legal["operatorName"]
     # Drafts are shown on dev and in local builds. Prod publishes the pages only when every detail is filled in, and
     # without a published privacy policy it does not load analytics at all.
     publish_legal = not missing or environment != "prod"
@@ -2073,7 +2147,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
     parser.add_argument("--env", choices=ENVIRONMENTS, help="build one variant into --out (default: every variant)")
+    parser.add_argument("--release-gate", action="store_true",
+                        help="exit 1 unless config/legal.json is complete for production (AL1-SPEC-0023 §11.6)")
     args = parser.parse_args(argv)
+    if args.release_gate:
+        missing = legal_placeholders(load_legal())
+        if missing:
+            print(f"release gate: legal details not confirmed: {', '.join(missing)}", file=sys.stderr)
+            return 1
+        print("release gate: legal details complete")
+        return 0
     try:
         if args.env:
             build(args.out, environment=args.env)

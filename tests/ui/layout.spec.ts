@@ -16,7 +16,7 @@ for (const theme of THEMES) {
         await settle(page);
         await expect(page.locator("html"), route).toHaveAttribute("data-theme", theme);
         await expect(page.locator(".site-header"), route).toHaveCount(1);
-        await expect(page.locator(".site-footer .footer-group a"), route).toHaveCount(19);
+        await expect(page.locator(".site-footer .footer-group a"), route).toHaveCount(21);
         await noHorizontalOverflow(page);
         await noBrokenImages(page);
       }
@@ -229,7 +229,7 @@ for (const route of ["/", "/pricing/"]) {
       expect(cards).toHaveLength(4);
       expect(spread(cards.map((c) => c.width))).toBeLessThanOrEqual(2);
       const rows = new Map<number, number[]>();
-      const prices = await boxes(page, ".plans .plan-price");
+      const prices = await boxes(page, ".plans .plan-price:not([hidden])");
       const actions = await boxes(page, ".plans .plan-action .button");
       cards.forEach((c, i) => {
         const key = Math.round(c.y);

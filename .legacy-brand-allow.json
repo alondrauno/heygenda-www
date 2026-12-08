@@ -29,6 +29,13 @@
       "removal": "a tested migration of the stored choice"
     },
     {
+      "path": "*cookies*",
+      "match": "alondra1-theme",
+      "reason": "the cookie policy (src/legal/cookies.html and its built pages) names the Web app's real local-storage key (AL1-SPEC-0023 §11.5: describe actual uses)",
+      "compatibility": "the key in heygenda-web keeps visitors' theme choice",
+      "removal": "when heygenda-web migrates the key"
+    },
+    {
       "path": "config/screenshots.json",
       "match": "com\\.alondra1\\.app\\.ui\\.MarketingCaptureTest",
       "reason": "provenance command of the Android captures; the Android Kotlin package com.alondra1.app is retained (D-021)",

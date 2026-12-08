@@ -12,7 +12,7 @@ Status of the public website against the readiness spec (AL1-SPEC-0013) and the 
 | Download destinations | prod: "Coming soon"; dev: the dev-latest builds with checksums | Mark a platform `available` with its official URL and checksum. |
 | Feedback on prod | `/feedback/` links the public issue form of this repository | Choose a support channel for prod if it should differ. |
 | macOS, iPhone, tablet | "In development", no download | Release builds (Apple repos). |
-| Privacy, Terms, Contact | Drafts on dev; **prod publishes neither these pages nor analytics until `config/legal.json` is complete** | Replace every `[PLACEHOLDER]`, then legal review of `src/legal/`. Backup retention for stored files is still to be decided and stated. |
+| Legal notice, Privacy, Terms, Cookies, Contact (AL1-SPEC-0023 §11) | Operator Internal Sea B.V., KVK, VAT, telephone and the four addresses filled in; drafts on dev. **prod publishes neither these pages nor analytics, and `python build.py --release-gate` fails, while `operatorAddress`, `effectiveDate` or `legalReview` is a `[PLACEHOLDER]`** | Owner: confirmed business address; legal review of `src/legal/`; set the effective date on publication; mailbox delivery for hello/support/privacy tested. Backup retention for stored files is still to be decided and stated. |
 | Analytics consent | Done in code | Apply the GTM container settings (README) and check with Tag Assistant. |
 | Shared lists | Described everywhere as not available yet | Backend and clients (AL1-SPEC-0010). |
 

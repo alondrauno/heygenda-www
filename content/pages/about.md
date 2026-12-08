@@ -11,7 +11,7 @@ chores. It is made for individuals, friends and families, not for managing compa
 - **Your tasks are yours.** They live on your device first. You can use Hey Genda fully without an account.
 - **Simple beats clever.** A task needs only a title. Everything else is there when you need it.
 - **Privacy is the default.** No ads and no tracking in the apps. Sync is a choice, not a requirement.
-- **Fair, honest prices.** One low yearly price, stated with tax included, and no surprises.
+- **Fair, honest prices.** Low monthly or yearly prices, stated with tax included, and no surprises.
 
 ## To-do first
 

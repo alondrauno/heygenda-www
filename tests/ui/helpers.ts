@@ -18,7 +18,7 @@ export function routes(): string[] {
   return out.map((r) => r.replace(/^\/\/$/, "/")).sort();
 }
 
-export const KEY_ROUTES = ["/", "/features/", "/pricing/", "/downloads/", "/faq/", "/articles/", "/templates/", "/about/"];
+export const KEY_ROUTES = ["/", "/features/", "/pricing/", "/downloads/", "/faq/", "/articles/", "/templates/", "/about/", "/legal/", "/cookies/", "/contact/"];
 /** AL1-SPEC-0014 §12 viewport matrix (CSS px). */
 export const VIEWPORTS: [number, number][] = [[320, 568], [360, 800], [390, 844], [430, 932], [768, 1024], [1024, 768],
   [1280, 720], [1440, 900], [1920, 1080], [2560, 1440]];

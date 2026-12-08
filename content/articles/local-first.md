@@ -42,7 +42,7 @@ If the service is unavailable, you keep working and nothing is lost.
 
 ## What it costs
 
-Local use is free. Sync is part of the paid plans, planned at €10 a year for one person and €25 a year for a group of
+Local use is free. Sync is part of the paid plans, planned at €5 a month or €30 a year for one person and €10 a month or €60 a year for a group of
 five. Payments are not open yet.
 
 ## Choosing

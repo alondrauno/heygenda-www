@@ -7,6 +7,8 @@
     "privacy": "",
     "terms": "",
     "contact": "",
+    "legal": "",
+    "cookies": "",
     "account": ""
   },
   "environments": {
@@ -20,6 +22,8 @@
         "privacy": "",
         "terms": "",
         "contact": "",
+        "legal": "",
+        "cookies": "",
         "account": "https://api.heygenda.dev/account/"
       },
       "webAppUrl": "https://app.heygenda.dev/",
@@ -65,6 +69,8 @@
         "privacy": "",
         "terms": "",
         "contact": "",
+        "legal": "",
+        "cookies": "",
         "account": "https://api.heygenda.com/account/"
       },
       "webAppUrl": "https://app.heygenda.com/"
@@ -125,8 +131,9 @@
     {
       "id": "personal",
       "name": "Personal",
-      "price": "€10",
+      "price": "€30",
       "period": "per year",
+      "monthlyPrice": "€5",
       "summary": "Your tasks on all your devices.",
       "includes": [
         "Everything in Free",
@@ -146,13 +153,14 @@
     {
       "id": "family",
       "name": "Friends & Family",
-      "price": "€25",
+      "price": "€60",
       "period": "per year",
+      "monthlyPrice": "€10",
       "summary": "Five people, one subscription.",
-      "extra": "5 people included; up to 10 at €5 a year for each extra person.",
+      "extra": "5 people included, you count as one.",
       "includes": [
         "Everything in Personal, for each person",
-        "5 people included, up to 10",
+        "5 people included, you count as one",
         "Private accounts: nobody sees another member's own tasks"
       ],
       "ctaKind": "demo",
@@ -223,5 +231,5 @@
       ]
     }
   ],
-  "priceNotice": "Planned prices, yearly, VAT included, with an introductory first month for €1 on the paid plans. Payments are not open yet: in the test version nothing can be bought and nothing is charged."
+  "priceNotice": "Planned prices, VAT included: Personal €5 a month or €30 a year, Friends & Family €10 a month or €60 a year. Payments are not open yet: in the test version nothing can be bought and nothing is charged."
 }

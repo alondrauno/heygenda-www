@@ -87,10 +87,12 @@ def parse(html):
 
 # Operator details as they will look once the owner has filled in config/legal.json (test values only).
 COMPLETE_LEGAL = {
-    "operatorName": "Example Operator", "operatorAddress": "Example Street 1, 10115 Berlin, Germany",
-    "contactEmail": "hello@example.com", "privacyEmail": "privacy@example.com", "representative": "Alex Example",
-    "registerEntry": "not registered", "vatId": "none", "supervisoryAuthority": "the Berlin Commissioner for Data Protection",
-    "governingLaw": "Germany", "emailProvider": "Example Mail GmbH", "effectiveDate": "1 December 2026",
+    "operatorName": "Example Operator B.V.", "operatorAddress": "Example Street 1, 1011 AB Amsterdam, Netherlands",
+    "kvkNumber": "00000000", "vatId": "NL000000000B01", "phone": "+31 600000000",
+    "supportEmail": "support@example.com", "privacyEmail": "privacy@example.com", "helloEmail": "hello@example.com",
+    "noreplyEmail": "noreply@example.com", "dataProtectionAuthority": "the Example Data Protection Authority",
+    "governingLaw": "the Netherlands", "emailProvider": "Example Mail Service", "termsVersion": "1.0",
+    "privacyVersion": "1.0", "effectiveDate": "1 January 2027", "legalReview": "reviewed",
 }
 
 
@@ -125,7 +127,8 @@ def page_html(out, path):
 
 FOOTER_ITEMS = ["Features", "Plans & Pricing", "Downloads", "Try the demo", "What's new", "Articles", "Task templates",
                 "Getting started", "Documentation", "FAQ", "Microsoft To Do alternatives", "Best to-do apps",
-                "New to-do apps", "Open-source to-do apps", "About Hey Genda", "Contact", "Feedback", "Privacy", "Terms"]
+                "New to-do apps", "Open-source to-do apps", "About Hey Genda", "Contact", "Feedback", "Legal notice", "Privacy policy",
+                "Terms of service", "Cookie policy"]
 
 
 class RoutesAndNavigation(unittest.TestCase):
@@ -243,6 +246,8 @@ class Positioning(unittest.TestCase):
     def test_no_enterprise_or_business_anywhere(self):
         for path in self.cfg["routes"]:
             text = re.sub(r"<[^>]+>", " ", page_html(self.out, path))
+            if path in ("/legal/", "/contact/"):
+                continue  # the legal notice states the business address; Contact offers business enquiries (§11)
             self.assertIsNone(re.search(r"\b(Enterprise|startup|business)\b", text, re.I), path)
 
     def test_desktop_extras_are_secondary_and_labelled(self):
@@ -290,12 +295,33 @@ class Pricing(unittest.TestCase):
 
     def test_four_plans_at_the_approved_prices(self):
         self.assertEqual([p["id"] for p in self.cfg["plans"]], ["unregistered", "free", "personal", "family"])
-        for pid, price in (("unregistered", "€0"), ("free", "€0"), ("personal", "€10"), ("family", "€25")):
+        for pid, price in (("unregistered", "€0"), ("free", "€0")):
             card = self.pricing[self.pricing.index(f'data-plan="{pid}"'):]
             self.assertIn(f'<p class="plan-price">{price}', card[:600])
-            self.assertIn('class="plan-for"', card[:900])
-        self.assertIn("5 included, up to 10 (€5 a year each extra)", self.pricing)
+        for pid, year, month, per_month in (("personal", "€30", "€5", "€2.50"), ("family", "€60", "€10", "€5")):
+            card = self.pricing[self.pricing.index(f'data-plan="{pid}"'):]
+            card = card[:card.index("</article>")]
+            self.assertIn(f'<p class="plan-price" data-cadence="year">{year}<span class="plan-period">per year</span>', card)
+            self.assertIn(f'<p class="plan-price" data-cadence="month" hidden>{month}<span class="plan-period">per month</span>', card)
+            self.assertIn(f"{per_month} a month, billed {year} once a year. Save 50% against monthly.", card)
+            self.assertIn(f"Billed {month} every month.", card)
+            self.assertIn('class="plan-for"', card)
+        self.assertIn("5 included, you count as one", self.pricing)
         self.assertEqual(self.pricing.count("per year</span>"), 2)
+        self.assertNotRegex(self.pricing, r"€10 a year|€25|introductory|€1\b", "no stale D-005 offer (AL1-SPEC-0023 §9)")
+
+    def test_annual_is_the_default_with_a_monthly_toggle(self):
+        for html in (self.html, self.pricing):
+            toggle = html[html.index('class="cadence-toggle"'):]
+            toggle = toggle[:toggle.index("</div>")]
+            self.assertIn('data-cadence-choice="year" aria-pressed="true"', toggle)
+            self.assertIn('data-cadence-choice="month" aria-pressed="false"', toggle)
+            self.assertIn("save 50%", toggle)
+
+    def test_saving_is_computed_from_the_displayed_prices(self):
+        self.assertEqual(build.annual_saving_percent({"price": "€30", "monthlyPrice": "€5"}), 50)
+        # A rounded store price never inflates the claim: 12 x 4.99 = 59.88 against 30.99 is 48.2 %, shown as 48 %.
+        self.assertEqual(build.annual_saving_percent({"price": "€30.99", "monthlyPrice": "€4.99"}), 48)
         self.assertNotIn("Most popular", self.pricing)  # no unverifiable claims
 
     def test_no_checkout_and_no_disabled_buttons(self):
@@ -951,7 +977,7 @@ class LegalPages(unittest.TestCase):
 
     def test_dev_shows_drafts_with_notice(self):
         out, *_ = built(environment="dev")
-        for slug in ("privacy", "terms", "contact"):
+        for slug in build.LEGAL_PAGES:
             text = page_html(out, f"/{slug}/")
             self.assertIn('class="legal-draft"', text)
             self.assertIn('content="noindex, nofollow"', text)
@@ -959,7 +985,7 @@ class LegalPages(unittest.TestCase):
     def test_prod_with_placeholders_publishes_no_pages_and_no_analytics(self):
         legal = dict(COMPLETE_LEGAL, operatorName="[OPERATOR LEGAL NAME]")
         out, cfg, html, page = built(environment="prod", legal=legal)
-        for slug in ("privacy", "terms", "contact"):
+        for slug in build.LEGAL_PAGES:
             self.assertFalse((out / slug).exists())
         self.assertNotIn("data-gtm-id", html)
         self.assertNotIn("/privacy/", (out / "sitemap.xml").read_text(encoding="utf-8"))
@@ -967,7 +993,7 @@ class LegalPages(unittest.TestCase):
     def test_prod_complete_publishes_pages_and_consent_link(self):
         out, cfg, html, page = built(environment="prod", legal=COMPLETE_LEGAL)
         sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
-        for slug in ("privacy", "terms", "contact"):
+        for slug in build.LEGAL_PAGES:
             self.assertIn(f"<loc>https://heygenda.com/{slug}/</loc>", sitemap)
             text = page_html(out, f"/{slug}/")
             self.assertNotIn("legal-draft", text)
@@ -977,15 +1003,48 @@ class LegalPages(unittest.TestCase):
     def test_privacy_policy_names_what_the_product_does(self):
         out, *_ = built(environment="prod", legal=COMPLETE_LEGAL)
         text = page_html(out, "/privacy/")
-        for fact in ("Google Analytics", "only with your consent", "Hetzner Online GmbH", "Cloudflare", "Example Mail GmbH",
-                     "35 days", "30 days", "not end-to-end encrypted", "privacy@example.com"):
+        for fact in ("Google Analytics", "only with your consent", "Hetzner Online GmbH", "Cloudflare", "Example Mail Service",
+                     "Azure OpenAI", "35 days", "30 days", "not end-to-end encrypted", "privacy@example.com",
+                     "noreply@example.com", "the Example Data Protection Authority", "autoriteitpersoonsgegevens.nl",
+                     "Version 1.0, effective 1 January 2027", "not appointed a data protection officer"):
             self.assertIn(fact, text)
 
     def test_values_are_escaped_and_emails_checked(self):
         out, *_ = built(environment="dev", legal=dict(COMPLETE_LEGAL, operatorName="A <b>&</b> Co"))
         self.assertIn("A &lt;b&gt;&amp;&lt;/b&gt; Co", page_html(out, "/contact/"))
         with self.assertRaises(build.ConfigError):
-            built(environment="dev", legal=dict(COMPLETE_LEGAL, contactEmail="not an email"))
+            built(environment="dev", legal=dict(COMPLETE_LEGAL, supportEmail="not an email"))
+
+    def test_legal_notice_and_contact_carry_the_operator_details(self):
+        out, *_ = built(environment="prod", legal=COMPLETE_LEGAL)
+        notice = page_html(out, "/legal/")
+        for fact in ("Example Operator B.V.", "Example Street 1, 1011 AB Amsterdam, Netherlands", "00000000",
+                     "NL000000000B01", 'href="tel:+31600000000"', 'href="mailto:support@example.com"'):
+            self.assertIn(fact, notice)
+        self.assertNotRegex(notice, r"Represented by|supervisory", "no representative or supervisory authority (§11.3)")
+        contact = page_html(out, "/contact/")
+        for fact in ("mailto:support@example.com", "mailto:hello@example.com", "mailto:privacy@example.com", 'href="/legal/"'):
+            self.assertIn(fact, contact)
+        self.assertNotIn("mailto:noreply@", contact, "noreply is never a contact address (§11.7)")
+        terms = page_html(out, "/terms/")
+        terms = re.sub(r"\s+", " ", page_html(out, "/terms/"))
+        for fact in ("€5 a month or €30 a year", "€10 a month or €60 a year", "within 14 days", "Version 1.0",
+                     "renews automatically", "governed by the law of the Netherlands"):
+            self.assertIn(fact, terms)
+        self.assertIn("Last updated 1 January 2027", page_html(out, "/cookies/"))
+
+    def test_footer_has_a_compact_legal_column_and_operator_copyright(self):
+        out, _, html, _ = built(environment="prod", legal=COMPLETE_LEGAL)
+        footer = html[html.index('class="site-footer"'):]
+        self.assertIn('id="footer-legal"', footer)
+        for slug in ("legal", "privacy", "terms", "cookies"):
+            self.assertIn(f'href="/{slug}/"', footer)
+        self.assertIn("Example Operator B.V. · Hey Genda", footer)
+        self.assertNotIn("00000000", footer, "the company record is not repeated in the footer (§11.2)")
+
+    def test_release_gate_fails_while_details_are_unconfirmed(self):
+        self.assertTrue(build.legal_placeholders(build.load_legal()), "committed legal.json lacks the owner's address")
+        self.assertEqual(build.legal_placeholders(COMPLETE_LEGAL), [])
 
 
 # ---------------------------------------------------------------------------------------------------------------

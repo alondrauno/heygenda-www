@@ -28,14 +28,15 @@ task while offline, both versions are kept so nothing is lost. Sync is part of t
 
 ## What do the plans cost?
 
-The planned prices are **€10 a year** for Personal and **€25 a year** for Friends & Family with five members
-included, plus €5 a year for each additional member. Prices include VAT. Payments are not open yet: in the test
-version nothing can be bought and nothing is charged. See [Plans & Pricing](/pricing/).
+The planned prices are **€5 a month or €30 a year** for Personal and **€10 a month or €60 a year** for Friends &
+Family, which covers five people including you. Paying yearly costs half as much as twelve monthly payments. Prices
+include VAT. Payments are not open yet: in the test version nothing can be bought and nothing is charged. See
+[Plans & Pricing](/pricing/).
 
 ## Is there a monthly plan or a trial?
 
-Plans are yearly. The paid plans are planned with an introductory first month for €1; who can use it and how it
-continues will be part of the terms when payments open.
+Yes, both paid plans can be paid monthly or yearly, with the same features either way. There is no trial or
+introductory price: the free plans let you try Hey Genda for as long as you like.
 
 ## Can I attach files to tasks?
 
@@ -52,8 +53,8 @@ confirmed). Only your request is sent, not your other tasks.
 
 ## How does Friends & Family work?
 
-Friends & Family is a planned yearly plan: €25 covers five people, each with their own private account, and the
-group can grow to ten at €5 a year for each extra person. Paying for the group does not give anyone access to another
+Friends & Family covers five people, you included, each with their own private account, for €10 a month or €60 a
+year. Adding more than five people is not offered yet. Paying for the group does not give anyone access to another
 member's tasks. Payments are not open yet.
 
 ## Can I share lists?

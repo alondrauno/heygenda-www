@@ -1,16 +1,18 @@
 <h1>Privacy policy</h1>
-<p class="legal-meta">Effective {{effectiveDate}}</p>
+<p class="legal-meta">Version {{privacyVersion}}, effective {{effectiveDate}}</p>
 
 <p>This policy explains what personal data Hey Genda processes, why, where, and for how long, and what rights you have.
 In short: the Hey Genda apps work on your device without an account. Data reaches our servers only when you sign in to
 use the optional cloud, and only what that feature needs. We do not sell data and do not show ads.</p>
 
 <h2 id="controller">1. Who is responsible</h2>
-<p>{{operatorName}}<br>{{operatorAddress}}<br>Email: <a href="mailto:{{privacyEmail}}">{{privacyEmail}}</a></p>
-<p>For any question about your data or to use your rights, write to <a href="mailto:{{privacyEmail}}">{{privacyEmail}}</a>.</p>
+<p>The controller for the processing described here is {{operatorName}}, {{operatorAddress}}, the Netherlands
+(KVK {{kvkNumber}}). Email: <a href="mailto:{{privacyEmail}}">{{privacyEmail}}</a>.</p>
+<p>For any question about your data or to use your rights, write to <a href="mailto:{{privacyEmail}}">{{privacyEmail}}</a>.
+We have not appointed a data protection officer.</p>
 
 <h2 id="apps">2. The apps on your device</h2>
-<p>To-do, Notes, Calendar, Mail and Contacts store their data on your device. Without signing in, none of it is sent
+<p>To-do and the optional desktop modules (Notes, Calendar, Mail and Contacts) store their data on your device. Without signing in, none of it is sent
 to us. In the Windows app, Mail and Contacts connect directly from your device to the email and contacts providers you
 add (for example Microsoft or Google); those messages and contacts are not sent to Hey Genda, except copies you choose to
 keep in the Mail Archive (section 4). The Web app keeps its data in your browser's storage on your device.</p>
@@ -20,7 +22,8 @@ keep in the Mail Archive (section 4). The Web app keeps its data in your browser
 <p>When you visit this website or use the Web app, your browser sends technical data such as your IP address, the page
 requested, the time, and your browser's user agent. This is necessary to deliver the pages and protect them against
 abuse (legal basis: our legitimate interest in a secure, working website, Art. 6(1)(f) GDPR). The sites are served
-through Cloudflare (content delivery, DNS and protection against attacks) from servers of Hetzner Online GmbH in Germany.</p>
+through Cloudflare (content delivery, DNS and protection against attacks) from servers of Hetzner Online GmbH in Germany.
+Cookies and similar technologies are listed in the <a href="/cookies/">cookie policy</a>.</p>
 
 <h3>Analytics, only with your consent</h3>
 <p>If, and only if, you choose <strong>Accept</strong> in the cookie banner, this website loads Google Tag Manager and
@@ -39,8 +42,8 @@ Google may process data in the United States; transfers rely on the EU–US Data
 Commission's standard contractual clauses. Legal basis: your consent (Art. 6(1)(a) GDPR; § 25(1) TDDDG).</p>
 <p>Your choice is stored in your browser's local storage (<code>alondra1-consent</code>, not a cookie) for 12 months.
 You can change it at any time with <strong>Cookie settings</strong> at the bottom of every page; declining removes the
-analytics cookies. The test version of this website (heygenda.dev, formerly alondra1.dev) never loads analytics and shows no
-cookie banner.</p>
+analytics cookies. The test version of this website (heygenda.dev) never loads analytics and shows no cookie
+banner.</p>
 
 <h2 id="cloud">4. Account and cloud features</h2>
 <p>If you sign in, we process the following to provide the cloud features you use (legal basis: performance of our
@@ -55,15 +58,26 @@ contract with you, Art. 6(1)(b) GDPR):</p>
   sync, so that they appear on your other devices.</li>
   <li><strong>Mail Archive</strong> (paid plans): copies of the email messages you choose to archive, so you can search
   them later.</li>
-  <li><strong>Plans:</strong> the plan of each space and any beta access we granted. There is no online payment yet;
-  if that changes, this policy will name the payment provider before it is used.</li>
+  <li><strong>Plans:</strong> the plan of each space and any access we granted. There is no online payment yet; this
+  policy will name the payment provider before one is used. If you buy through Apple's App Store or Google Play, that
+  store processes your payment as its own controller.</li>
 </ul>
-<p>Synced data is stored in a database on servers of Hetzner Online GmbH in Germany. Note pictures and archived
+<p>Synced data is stored in a database on servers of Hetzner Online GmbH in Falkenstein, Germany. Note pictures and archived
 messages are encrypted before they are stored, in Hetzner Object Storage in Germany. Data is encrypted in transit
 (TLS). The cloud is not end-to-end encrypted: our service can read synced data to provide the features, and only
 authorized operators may access it, for operating and securing the service.</p>
-<p>Sign-in codes and space invitations are sent by email through {{emailProvider}}. Technical logs record request
-types, timings and errors; they do not contain your content, sign-in codes, tokens or full email addresses.</p>
+<h3 id="email">Email</h3>
+<p>Sign-in codes, invitations and shared-list notices are sent from {{noreplyEmail}} through {{emailProvider}}
+(Microsoft), with the data location set to Europe; replies go to {{supportEmail}}. We send these messages because you
+asked for them or because someone shared a list with you (Art. 6(1)(b) and (f) GDPR). We do not send newsletters or
+marketing email. Technical logs record request types, timings and errors; they do not contain your content, sign-in
+codes, tokens or full email addresses.</p>
+
+<h3 id="ai">Plan for me</h3>
+<p>When you use Plan for me, the request you type is sent to Azure OpenAI
+Service (Microsoft), in the Sweden Central region, to generate suggestions. Your other tasks are not sent. We record how
+often you use it to apply your plan's allowance, but not the text. Legal basis: performance of our contract with you
+(Art. 6(1)(b) GDPR).</p>
 
 <h2 id="retention">5. How long we keep data</h2>
 <ul>
@@ -84,18 +98,23 @@ types, timings and errors; they do not contain your content, sign-in codes, toke
   <li>Cloudflare, Inc., USA, and its EU affiliates: content delivery, DNS, protection against attacks, access control
   for our administration pages, and storage of public configuration files (in the EU). Transfers rely on the EU–US Data
   Privacy Framework and standard contractual clauses.</li>
-  <li>{{emailProvider}}: delivery of sign-in codes and invitations.</li>
+  <li>Microsoft Ireland Operations Limited and its affiliates: {{emailProvider}} (delivery of sign-in codes,
+  invitations and notices, data location Europe) and Azure OpenAI Service (Plan for me, Sweden Central).</li>
   <li>Google Ireland Limited: website analytics with Google Tag Manager and Google Analytics 4, as our processor and only
   with your consent (section 3).</li>
 </ul>
-<p>We do not sell personal data, and we do not share it with anyone else unless the law requires it.</p>
+<p>We do not sell personal data, and we do not share it with anyone else unless the law requires it. Where a provider
+may process data outside the European Economic Area, the transfer relies on an adequacy decision (such as the EU–US
+Data Privacy Framework) or the European Commission's standard contractual clauses.</p>
 
 <h2 id="rights">7. Your rights</h2>
 <p>You have the right to access your data, to have it corrected or deleted, to restrict or object to processing, and
 to receive your data in a portable format (Art. 15–21 GDPR). You can delete your account yourself on the account page,
 and export your tasks in the Windows and Web apps. Where processing is based on consent, you can withdraw it at any time with effect for the future.
-You also have the right to lodge a complaint with a supervisory authority, for example {{supervisoryAuthority}}.</p>
+You can also lodge a complaint with a data protection supervisory authority, in particular in the EU country where you
+live or work or where you think the law was broken. In the Netherlands this is {{dataProtectionAuthority}}
+(<a href="https://autoriteitpersoonsgegevens.nl/en">autoriteitpersoonsgegevens.nl</a>).</p>
 
 <h2 id="changes">8. Changes</h2>
 <p>We will update this policy when the service changes, for example before a new provider or feature processes your
-data. The effective date above shows the current version.</p>
+data. The version and effective date above identify the current text; earlier versions are available on request.</p>

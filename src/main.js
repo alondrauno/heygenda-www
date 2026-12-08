@@ -45,6 +45,19 @@
   }
   // Another tab changed the choice.
   window.addEventListener("storage", function (event) { if (event.key === THEME_KEY) applyTheme(storedTheme()); });
+  // Plans: annual / monthly cadence (AL1-SPEC-0023 §3.1). Annual is the default; no reload, no stored choice.
+  document.addEventListener("click", function (event) {
+    var button = event.target && event.target.closest ? event.target.closest("[data-cadence-choice]") : null;
+    if (!button) return;
+    var cadence = button.getAttribute("data-cadence-choice");
+    var choices = document.querySelectorAll("[data-cadence-choice]");
+    for (var i = 0; i < choices.length; i++) choices[i].setAttribute("aria-pressed", String(choices[i].getAttribute("data-cadence-choice") === cadence));
+    var prices = document.querySelectorAll("[data-cadence]");
+    for (var j = 0; j < prices.length; j++) {
+      if (prices[j].getAttribute("data-cadence") === cadence) prices[j].removeAttribute("hidden");
+      else prices[j].setAttribute("hidden", "");
+    }
+  });
 
   // The Downloads section moved to /downloads/. Fragments never reach the server, so links to the old home page
   // anchor (/#download, /#downloads) are handed over here; without JavaScript the anchor shows a link instead.

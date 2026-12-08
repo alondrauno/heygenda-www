@@ -205,12 +205,13 @@ test("T25 closing call to action: Get App and Try the demo work", async ({ page 
   await expect(closing.getByRole("link", { name: "Try the demo" })).toHaveAttribute("href", /\/demo/);
 });
 
-test("T05 footer: 19 links in three groups, each opens a page", async ({ page, request }) => {
+test("T05 footer: 21 links in four groups (Legal last), each opens a page", async ({ page, request }) => {
   await page.goto("/");
   const groups = page.locator(".site-footer .footer-group");
-  await expect(groups).toHaveCount(3);
+  await expect(groups).toHaveCount(4);
+  await expect(groups.last().getByRole("heading")).toHaveText("Legal");
   const hrefs = await page.locator(".site-footer .footer-group a").evaluateAll((a) => a.map((x) => x.getAttribute("href")!));
-  expect(hrefs).toHaveLength(19);
+  expect(hrefs).toHaveLength(21);
   for (const href of hrefs) {
     if (!href.startsWith("/")) continue;
     expect((await request.get(href)).status(), href).toBe(200);
@@ -397,4 +398,28 @@ test.describe("T21 production analytics wait for consent", () => {
     expect(await page.evaluate(() => typeof (window as unknown as { dataLayer?: unknown }).dataLayer)).toBe("undefined");
     expect(google).toEqual([]);
   });
+});
+
+test("AL1-SPEC-0023 pricing: annual by default, monthly on toggle without reload", async ({ page }) => {
+  await page.goto("/pricing/");
+  const personal = page.locator('.plan[data-plan="personal"]');
+  await expect(personal.locator('.plan-price:not([hidden])')).toHaveText(/€30\s*per year/);
+  await expect(personal.getByText("€2.50 a month, billed €30 once a year")).toBeVisible();
+  const monthly = page.getByRole("button", { name: "Monthly" });
+  await monthly.click();
+  await expect(monthly).toHaveAttribute("aria-pressed", "true");
+  await expect(personal.locator('.plan-price:not([hidden])')).toHaveText(/€5\s*per month/);
+  await expect(page.locator('.plan[data-plan="family"] .plan-price:not([hidden])')).toHaveText(/€10\s*per month/);
+  await page.getByRole("button", { name: /Annual/ }).click();
+  await expect(page.locator('.plan[data-plan="family"] .plan-price:not([hidden])')).toHaveText(/€60\s*per year/);
+});
+
+test("AL1-SPEC-0023 legal pages open without sign-in from the footer", async ({ page, request }) => {
+  for (const slug of ["legal", "privacy", "terms", "cookies", "contact"]) {
+    expect((await request.get(`/${slug}/`)).status(), slug).toBe(200);
+  }
+  await page.goto("/");
+  await page.locator(".site-footer").getByRole("link", { name: "Legal notice" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Legal notice");
+  await expect(page.locator('a[href="tel:+31626271235"]')).toBeVisible();
 });

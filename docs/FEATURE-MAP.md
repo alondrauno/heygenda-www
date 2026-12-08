@@ -41,7 +41,8 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 
 | ID | Atomic feature | Status | Notes |
 | --- | --- | --- | --- |
-| PLAN-CFG-02 | Four consumer plans in `config/site.json`: Unregistered €0, Free €0, Personal €10 per year, Friends & Family €25 per year (5 members, €5 per additional member) | Done | Approved prices are enforced by `validate_plans`. |
+| PLAN-CFG-02 | Four consumer plans in `config/site.json`: Unregistered €0, Free €0, Personal €5/month or €30/year, Friends & Family €10/month or €60/year (5 people incl. the owner, no extra seats) (D-026) | Done | Approved prices, no intro offer, enforced by `validate_plans`. |
+| PLAN-CAD-01 | Annual/monthly toggle (annual default, no reload), billed amount and frequency beside the monthly equivalent, saving computed from the displayed pair and rounded down (AL1-SPEC-0023 §3.1) | Done | `cadence_toggle`, `price_html`; Playwright pricing test. |
 | PLAN-RULE-03 | No Enterprise, business or team plan; free tiers never list sync or cloud files; paid plans say "per year" | Done | Build fails otherwise. |
 | PLAN-CTA-02 | Plan actions are always working links (Get the app, Sign in, Try the demo); no checkout and no disabled buttons | Done | |
 | PLAN-NOTE-02 | "Planned prices. Payments are not open yet" notice on the home page and `/pricing/`; unconfirmed limits say "to be confirmed" | Done | |
@@ -75,7 +76,7 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 | CO-PAGE-01 | `/about/`, `/feedback/` (public issue form, with a warning that reports are public), `/demo/` (prod: "not available on this site yet") | Done | |
 | CO-TEST-01 | `/test-information/` on dev only (what is test data, backups, how to report) | Done | |
 | SAFE-MD-01 | Markdown subset: text escaped, raw HTML refused, links only `https://`, `mailto:`, `/path`, `#anchor`; images must exist under `/images/` | Done | `MarkdownSafety` tests. |
-| LEGAL-01 | Privacy, Terms, Contact pages (`src/legal/`, `config/legal.json`) | Waiting | Drafts on dev; prod publishes them only when complete. |
+| LEGAL-01 | Legal notice, Privacy, Terms, Cookie policy and Contact (`src/legal/`, `config/legal.json`), Legal footer column, `© <year> Internal Sea B.V. · Hey Genda` (AL1-SPEC-0023 §11) | Waiting | Drafts on dev; prod publishes them only when complete; `build.py --release-gate` fails without the owner's address, effective date and legal review. |
 | LEGAL-02 | No analytics without a published privacy policy | Done | |
 | NAV-LINK-01 | Only `https://`, `mailto:`, `/path` or `#anchor` links | Done | |
 

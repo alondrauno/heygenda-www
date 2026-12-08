@@ -139,9 +139,9 @@ test("T11 ticks update progress and survive navigating away and back", async ({ 
   await expect(card.locator('input[data-task]').nth(2)).toBeChecked();
 });
 
-test("T12 Try this list opens the matching demo list; the page makes no external or AI requests", async ({ page }) => {
+test("T12 Try this list opens the matching demo list; the page makes no external or AI requests", async ({ page, baseURL }) => {
   const external: string[] = [];
-  page.on("request", (r) => { if (!r.url().startsWith("http://127.0.0.1:8091")) external.push(r.url()); });
+  page.on("request", (r) => { if (!r.url().startsWith(baseURL!)) external.push(r.url()); });
   await page.goto("/", { waitUntil: "load" });
   await page.waitForTimeout(500);
   const links = await page.locator("[data-scenario-cta]").evaluateAll((a) => a.map((x) => [x.getAttribute("data-scenario-cta"), (x as HTMLAnchorElement).href]));

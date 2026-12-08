@@ -141,7 +141,7 @@ class RoutesAndNavigation(unittest.TestCase):
 
     def test_all_footer_items_resolve_on_dev(self):
         footer = self.footer(self.html)
-        labels = [html_text for html_text in re.findall(r"<a [^>]*>([^<]+)</a>", footer) if html_text != "Hey Genda"]
+        labels = [html_text for html_text in re.findall(r"<a [^>]*>([^<]+)</a>", footer) if html_text not in ("Hey Genda", "Test version: about this site")]
         labels = [label.replace("&#x27;", "'").replace("&amp;", "&") for label in labels]
         self.assertEqual(labels, FOOTER_ITEMS)
         for href in re.findall(r'href="([^"]+)"', footer):
@@ -1122,6 +1122,67 @@ class EnvironmentVariants(unittest.TestCase):
         out = Path(tempfile.mkdtemp()) / "dist"
         self.assertEqual(build.main(["--out", str(out)]), 0)
         self.assertTrue((out / "dev" / "index.html").exists() and (out / "prod" / "index.html").exists())
+
+
+class BrandLayout(unittest.TestCase):
+    """AL1-SPEC-0026 BRAND-03/18 (D-029): text-only two-tone wordmark in the header, the approved bird in the hero,
+    no reserved banner space, in both variants."""
+
+    # D-027 generated/symbol/heygenda-symbol-256.png (heygenda-strategy 04-design/brand/generated/MANIFEST.json).
+    SYMBOL_256_SHA256 = "a71a3a03685bc055202ca2663451be14be925cc378e61a515d2963665dfba49a"
+    WORDMARK = '<span class="brand-hey">Hey</span> <span class="brand-genda">Genda</span>'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.dev_out, cls.dev_cfg, cls.dev, _ = built(environment="dev")
+        cls.prod_out, cls.prod_cfg, cls.prod, _ = built(environment="prod", legal=COMPLETE_LEGAL)
+
+    def variants(self):
+        return ((self.dev_out, self.dev_cfg), (self.prod_out, self.prod_cfg))
+
+    def test_header_is_a_text_wordmark_without_the_bird_on_every_page(self):
+        for out, cfg in self.variants():
+            for path in cfg["routes"]:
+                html = page_html(out, path)
+                header = html[html.index('<header class="site-header"'):html.index("</header>")]
+                brand = re.search(r'<a class="brand" href="[^"]+" aria-label="Hey Genda home">(.*?)</a>', header)
+                self.assertIsNotNone(brand, path)
+                self.assertEqual(brand.group(1), self.WORDMARK, path)
+                self.assertNotIn("<img", header, path)
+                self.assertNotIn("<svg", header[:header.index('class="primary-nav"')], path)
+
+    def test_header_is_the_first_thing_in_the_page(self):
+        # No banner, spacer or wrapper above the header: only the skip link comes before it.
+        for out, cfg in self.variants():
+            for path in cfg["routes"]:
+                html = page_html(out, path)
+                body = html[html.index("<body"):]
+                before = re.sub(r"<!--.*?-->", "", body[body.index(">") + 1:body.index('<header class="site-header"')], flags=re.S)
+                self.assertRegex(before.strip(), r'^<a class="skip-link" href="#main">Skip to content</a>$', path)
+                self.assertNotIn("env-banner", html, path)
+
+    def test_footer_brand_is_the_wordmark(self):
+        footer = self.dev[self.dev.index('<footer class="site-footer"'):]
+        brand = re.search(r'<a class="brand brand--footer"[^>]*>(.*?)</a>', footer)
+        self.assertEqual(brand.group(1), self.WORDMARK)
+
+    def test_hero_shows_the_approved_bird_above_the_headline(self):
+        for html in (self.dev, self.prod):
+            copy_html = html[html.index('<div class="hero-copy">'):html.index("</h1>")]
+            self.assertRegex(copy_html, r'<div class="hero-copy">\s*<img class="hero-bird" src="/images/heygenda-logo-256\.png(\?v=[0-9a-f]+)?" alt="" '
+                                        r'width="256" height="256"[^>]*>\s*<h1 id="hero-title">')
+        digest = hashlib.sha256((build.ROOT / "public" / "images" / "heygenda-logo-256.png").read_bytes()).hexdigest()
+        self.assertEqual(digest, self.SYMBOL_256_SHA256, "the hero bird is the unchanged D-027 symbol")
+
+    def test_wordmark_colors_are_the_text_and_link_tokens(self):
+        css = (build.ROOT / "src" / "styles.css").read_text(encoding="utf-8")
+        self.assertIn(".brand-hey { color: var(--text); }", css)
+        self.assertIn(".brand-genda { color: var(--link); }", css)
+        self.assertNotRegex(css, r"\.brand[^{]*\{[^}]*(box-shadow|text-shadow|border:|background)")
+
+    def test_dev_footer_links_the_test_information_prod_does_not(self):
+        self.assertIn('<p class="footer-env"><a href="/test-information/">Test version: about this site</a></p>', self.dev)
+        self.assertNotIn("footer-env", self.prod)
 
 
 class LinkRules(unittest.TestCase):

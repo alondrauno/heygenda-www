@@ -98,6 +98,7 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 | LOOK-RESP-01 | No horizontal overflow from 320 px to 1440 px; 200 % zoom reflow | Done | Verified in [LAUNCH.md](LAUNCH.md). |
 | LOOK-CONT-01 | Text contrast WCAG AA (≥ 4.5:1) | Done | |
 | LOOK-BRAND-01 | Logo sizes, favicons, Apple touch icon | Done | `public/`. |
+| LOOK-BRAND-02 | Text-only two-tone wordmark in header and footer (`Hey` text token, `Genda` link token), approved bird (D-027 symbol, unchanged) above the home headline: 112 px visible on desktop, 96 px tablet, 80 px phone, 24 px to the headline; header flush at the top, 65 px | Done | D-029, AL1-SPEC-0026 BRAND-03/18. Test-enforced (`BrandLayout`, `BRAND-18` in `tests/ui/layout.spec.ts`). |
 | LOOK-3P-01 | No third-party scripts, styles or fonts other than GTM | Done | Test-enforced. |
 
 ## 7. Build, serving and deployment (`OPS`)

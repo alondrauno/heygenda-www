@@ -1095,6 +1095,7 @@ def chrome(config: dict, page: str, year: int) -> dict[str, str]:
         "AUTH_MENU": auth_links(config, "menu"),
         "FOOTER_GROUPS": footer_groups(config),
         "COOKIE_SETTINGS": cookie_settings(config),
+        "ENV_NOTE": env_note(config),
         "YEAR": str(year),
         "COPYRIGHT_OWNER": f'{esc(config["operatorName"])} · Hey Genda' if config.get("operatorName") else "Hey Genda",
         "ICON_MENU": icon("menu"),
@@ -1170,6 +1171,13 @@ def cookie_settings(config: dict) -> str:
     if not config.get("gtmId"):
         return ""
     return '<button class="footer-button" type="button" data-consent-settings hidden>Cookie settings</button>'
+
+
+def env_note(config: dict) -> str:
+    """Dev only: a small footer link to the test-version details (the top banner was removed, AL1-SPEC-0026 §2)."""
+    if config.get("environment") != "dev":
+        return ""
+    return '<p class="footer-env"><a href="/test-information/">Test version: about this site</a></p>'
 
 
 def robots_meta(config: dict) -> str:

@@ -263,18 +263,18 @@
           },
           "width": 780,
           "height": 1688,
-          "sha256": "d7230c408203cd6f5f6dca0bf75d7a83c9323a0a2881966f44cc76ffebe93755",
+          "sha256": "502fffdcf1cdeb54ca4e65fda027516b3ea1eb5fcf73a5ee463c768d92c0580f",
           "original": {
             "width": 1170,
             "height": 2532,
-            "sha256": "ffe9dcbe5ecdec606e0d38087704abc68ff9661f127fc20c87dd2dd66d2caf53"
+            "sha256": "a78c815916b76bb3a0f659c725ba32094ba6ebd322c24011ed8c237ba9b3c27b"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-12-07",
-          "source": "heygenda-android@f9b54b9 (prod flavor, Robolectric MarketingCaptureTest)",
+          "captured": "2026-12-08",
+          "source": "heygenda-android@0666be9 (prod flavor, Robolectric MarketingCaptureTest; release run 48142815053 artifact marketing-captures)",
           "designSystem": "1.0.0",
           "command": "./gradlew testProdDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun",
           "viewport": "390x844 dp at 3x (1170x2532 px), theme light, Settings > Background: mountains"
@@ -290,18 +290,18 @@
           },
           "width": 780,
           "height": 1688,
-          "sha256": "beaad6f936ba9d8bc084c3868513d2ff710d09ebbfe187bf167b3640b3c93039",
+          "sha256": "3fcecf623944572b30a26a5d7468b4e46300ff2d50f707a841e1a1ab61dfae8f",
           "original": {
             "width": 1170,
             "height": 2532,
-            "sha256": "c0f771576b0317739a5993d6c42ab83492165e3de40c7f9ae0ff33e3763eb267"
+            "sha256": "9391644ce5c981e0021c5f1d55dd75132c01798b3427c374d12ed9d65cb77365"
           },
           "wallpaper": "mountains",
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-12-07",
-          "source": "heygenda-android@f9b54b9 (prod flavor, Robolectric MarketingCaptureTest)",
+          "captured": "2026-12-08",
+          "source": "heygenda-android@0666be9 (prod flavor, Robolectric MarketingCaptureTest; release run 48142815053 artifact marketing-captures)",
           "designSystem": "1.0.0",
           "command": "./gradlew testProdDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun",
           "viewport": "390x844 dp at 3x (1170x2532 px), theme dark, Settings > Background: mountains"
@@ -334,8 +334,8 @@
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-12-07",
-          "source": "heygenda-android@f9b54b9 (prod flavor, Robolectric MarketingCaptureTest)",
+          "captured": "2026-12-08",
+          "source": "heygenda-android@0666be9 (prod flavor, Robolectric MarketingCaptureTest; release run 48142815053 artifact marketing-captures)",
           "designSystem": "1.0.0",
           "command": "./gradlew testProdDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun",
           "viewport": "390x844 dp at 3x (1170x2532 px), theme light, Settings > Background: mountains"
@@ -361,8 +361,8 @@
           "wallpaperSha256": "f6b5f20c1edb2f299f0151e646a773f2ee60ccace4c3f5264b58a00912f0a925",
           "dataset": "1",
           "locale": "en-US",
-          "captured": "2026-12-07",
-          "source": "heygenda-android@f9b54b9 (prod flavor, Robolectric MarketingCaptureTest)",
+          "captured": "2026-12-08",
+          "source": "heygenda-android@0666be9 (prod flavor, Robolectric MarketingCaptureTest; release run 48142815053 artifact marketing-captures)",
           "designSystem": "1.0.0",
           "command": "./gradlew testProdDebugUnitTest --tests com.alondra1.app.ui.MarketingCaptureTest --rerun",
           "viewport": "390x844 dp at 3x (1170x2532 px), theme dark, Settings > Background: mountains"

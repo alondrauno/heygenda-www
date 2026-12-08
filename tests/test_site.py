@@ -1097,8 +1097,8 @@ class EnvironmentVariants(unittest.TestCase):
             self.assertNotIn("env-banner", html, path)
         self.assertFalse((self.prod_out / "test-information").exists())
 
-    def test_dev_notice_is_compact_and_links_the_details(self):
-        self.assertIn('<a href="/test-information/">About the test version</a>', self.dev)
+    def test_dev_has_no_test_banner_but_keeps_the_details_page(self):
+        self.assertNotIn("env-banner", self.dev, "owner removed the test banner (2026-12-08)")
         self.assertNotIn('id="test-version"', self.dev, "no card grid on the home page")
         self.assertIn("backups are deleted after 35 days", page_html(self.dev_out, "/test-information/"))
 

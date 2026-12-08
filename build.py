@@ -1172,14 +1172,6 @@ def cookie_settings(config: dict) -> str:
     return '<button class="footer-button" type="button" data-consent-settings hidden>Cookie settings</button>'
 
 
-def env_banner(config: dict) -> str:
-    """Dev is the development and test version: one compact notice on every page, linking to the details."""
-    if config.get("environment") != "dev":
-        return ""
-    return ('<div class="env-banner" role="note"><strong>Test version.</strong> Use test data only; features and data may '
-            'change and nothing is charged. <a href="/test-information/">About the test version</a></div>')
-
-
 def robots_meta(config: dict) -> str:
     return '<meta name="robots" content="noindex, nofollow">' if config.get("noindex") else ""
 
@@ -1192,7 +1184,6 @@ def page_values(config: dict, assets: dict, year: int, page: str) -> dict[str, s
         "JS": assets["js"],
         "YEAR": str(year),
         "ROBOTS_META": robots_meta(config),
-        "ENV_BANNER": env_banner(config),
         "CONSENT_BANNER": consent_banner(config),
         **chrome(config, page, year),
     }

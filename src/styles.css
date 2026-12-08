@@ -91,11 +91,15 @@ strong { font-weight: 600; }
 /* ---------------------------------------------------------------- Header (one for every public page) */
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; gap: var(--s5); height: var(--header-h); }
+/* Two-tone text wordmark (D-029): "Hey" in the text token, "Genda" in the accent-text (link) token; no bird, no
+   container, glow or shadow. The header keeps its height (--header-h). */
 .brand {
-  display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0;
-  color: var(--text); font-weight: 700; font-size: 1.125rem; line-height: 1; text-decoration: none;
+  display: block; flex-shrink: 0; white-space: nowrap;
+  color: var(--text); font-weight: 600; font-style: normal; font-size: 1.5rem; line-height: 1; letter-spacing: -0.01em;
+  text-decoration: none;
 }
-.brand img { width: 32px; height: 32px; }
+.brand-hey { color: var(--text); }
+.brand-genda { color: var(--link); }
 .primary-nav { display: flex; align-items: center; gap: var(--s5); margin-left: auto; height: 100%; }
 .nav-list { display: flex; align-items: center; gap: var(--s5); height: 100%; }
 .nav-list li { display: flex; align-items: center; height: 100%; }
@@ -170,8 +174,6 @@ strong { font-weight: 600; }
   .header-actions .button--sm { padding: 8px 12px; }
 }
 
-/* Dev variant: one compact notice. */
-
 /* ---------------------------------------------------------------- Sections */
 .section { padding: var(--section) 0; }
 .section--alt { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -225,6 +227,18 @@ strong { font-weight: 600; }
 .hero-inner { display: grid; gap: var(--s7); align-items: center; }
 @media (min-width: 960px) { .hero-inner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--s8); } .hero { padding-top: var(--s8); } }
 .hero h1 { font-size: clamp(2rem, 4vw + 1rem, 3.5rem); line-height: 1.15; }
+/* The approved bird (D-027 symbol-256, unchanged) above the headline (D-029). Its canvas has transparent padding: the
+   bird's pixels span x 13–243 (230 px) and y 34–222 of 256. The size and margins come from that, so the visible bird is
+   --bird-w wide, starts at the text column's left edge and sits --s5 (24 px) above the headline. */
+.hero-bird {
+  --bird-w: 80px;
+  width: calc(var(--bird-w) * 256 / 230); height: auto; max-width: none;
+  margin: calc(var(--bird-w) * -34 / 230) 0 calc(var(--s5) - var(--bird-w) * 34 / 230) calc(var(--bird-w) * -13 / 230);
+  /* Whole pixels from the bird's top to the headline, so nothing below the hero lands on a half pixel (gap 24 ± 0.5 px). */
+  margin-bottom: calc(round(nearest, var(--bird-w) * 188 / 230 + var(--s5), 1px) - var(--bird-w) * 222 / 230);
+}
+@media (min-width: 600px) { .hero-bird { --bird-w: 96px; } }
+@media (min-width: 960px) { .hero-bird { --bird-w: 112px; } }
 .hero-inner > * { min-width: 0; }
 @media (max-width: 479px) { .hero .nowrap { white-space: normal; } }
 .lede { margin-top: var(--s4); max-width: 34rem; color: var(--text-muted); font-size: 1.125rem; }
@@ -427,9 +441,9 @@ strong { font-weight: 600; }
 @media (min-width: 900px) { .footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .footer-grid { grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); } .footer-brand { grid-column: auto; } }
 .footer-brand { display: grid; gap: var(--s3); align-content: start; }
-.brand--footer { font-size: 1rem; }
-.brand--footer img { width: 28px; height: 28px; }
+.brand--footer { justify-self: start; font-size: 1.25rem; }
 .footer-tagline, .copyright { color: var(--text-muted); font-size: 0.9375rem; max-width: 22rem; }
+.footer-env { font-size: 0.875rem; }
 .footer-title { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: var(--s3); }
 .footer-group ul { display: grid; gap: var(--s2); }
 .footer-group a { color: var(--text); text-decoration: none; }

@@ -35,7 +35,8 @@ const iso = (days) => new Date(TODAY.getTime() + days * 86400000).toISOString().
   await expect(page.getByRole("banner")).toContainText("Hey Genda");
   await expect(page.getByRole("banner").getByText("DEV", { exact: true })).toHaveCount(0);
   // The one-time note about browser storage is dismissed as a visitor would (it does not change the app).
-  const note = page.getByRole("note").getByRole("button", { name: "Dismiss" });
+  const note = page.getByRole("note").getByRole("button", { name: "Dismiss" })
+    .or(page.getByRole("complementary", { name: /kept in this browser/ }).getByRole("button", { name: "Got it" }));
   if (await note.isVisible().catch(() => false)) await note.click();
 
   const details = page.getByRole("complementary", { name: "Task details" });
@@ -75,6 +76,8 @@ const iso = (days) => new Date(TODAY.getTime() + days * 86400000).toISOString().
   globalThis.__page = page;
   try {
   for (const list of dataset.lists) {
+    // The sidebar shows the name field after "Add a list" (the + next to My lists, AL1-SPEC-0024 §4).
+    if (!(await page.getByLabel("New list").isVisible().catch(() => false))) await page.getByRole("button", { name: "Add a list" }).click();
     await page.getByLabel("New list").fill(list.name);
     await page.getByLabel("New list").press("Enter");
     await expect(page.getByRole("heading", { name: list.name })).toBeVisible();

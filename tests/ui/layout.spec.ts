@@ -342,3 +342,78 @@ for (const theme of THEMES) {
     });
   }
 }
+
+// AL1-SPEC-0026 BRAND-18 (D-029): text-only two-tone wordmark, the approved bird in the hero, compact header flush at
+// the top. The header was 65 px tall before the change (64 px --header-h plus the 1 px border).
+const HEADER_MAX_H = 65;
+const WORDMARK_COLORS = { light: { hey: "rgb(42, 41, 64)", genda: "rgb(85, 86, 158)" }, dark: { hey: "rgb(236, 235, 245)", genda: "rgb(190, 191, 242)" } };
+
+/** The visible (non-transparent) width and edges of the hero bird in CSS px, measured from its pixels. */
+async function heroBird(page: import("@playwright/test").Page) {
+  return page.locator(".hero-bird").evaluate((img: HTMLImageElement) => {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const ctx = c.getContext("2d")!;
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, c.width, c.height);
+    let x0 = c.width, x1 = -1, y1 = -1;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+      if (data[(y * c.width + x) * 4 + 3] > 5) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    }
+    const r = img.getBoundingClientRect(), scale = r.width / img.naturalWidth;
+    return { width: (x1 + 1 - x0) * scale, left: r.x + x0 * scale, bottom: r.y + (y1 + 1) * scale };
+  });
+}
+
+for (const theme of THEMES) {
+  for (const width of [320, 390, 768, 1280, 1440, 1920]) {
+    test(`BRAND-18 header and hero ${width}px ${theme}`, async ({ page }) => {
+      await useTheme(page, theme);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await settle(page);
+      await noHorizontalOverflow(page);
+      const header = page.locator(".site-header");
+      await expect(header.locator("img, svg image, picture")).toHaveCount(0);
+      const brand = header.locator("a.brand");
+      await expect(brand).toHaveAccessibleName("Hey Genda home");
+      await expect(brand).toHaveText("Hey Genda");
+      await expect(brand.locator("> span")).toHaveCount(2);
+      await expect(brand.locator(".brand-hey")).toHaveCSS("color", WORDMARK_COLORS[theme].hey);
+      await expect(brand.locator(".brand-genda")).toHaveCSS("color", WORDMARK_COLORS[theme].genda);
+      await expect(brand).toHaveCSS("font-style", "normal");
+      await expect(brand).toHaveCSS("font-weight", "600");
+      const h = (await header.boundingBox())!;
+      expect(h.y, "header flush at the top (no banner space)").toBe(0);
+      expect(h.height, "header height not increased").toBeLessThanOrEqual(HEADER_MAX_H);
+      // Wordmark vertically centered in the header bar (±2 px).
+      const b = (await brand.boundingBox())!;
+      expect(Math.abs(b.y + b.height / 2 - (h.height - 1) / 2), "wordmark vertical center").toBeLessThanOrEqual(2);
+      // The bird: approved asset, decorative, sized by its visible pixels, left edge on the text column, 24 px above h1.
+      const bird = page.locator(".hero-copy > .hero-bird");
+      await expect(bird).toHaveAttribute("alt", "");
+      await expect(bird).toHaveAttribute("src", /\/images\/heygenda-logo-256\.png/);
+      const v = await heroBird(page);
+      const [min, max] = width >= 1280 ? [110, 120] : width <= 390 ? [72, 88] : [72, 120];
+      expect(v.width, "visible bird width").toBeGreaterThanOrEqual(min);
+      expect(v.width, "visible bird width").toBeLessThanOrEqual(max);
+      const h1 = (await page.locator(".hero h1").boundingBox())!;
+      expect(Math.abs(v.left - h1.x), "bird and headline share the left edge").toBeLessThanOrEqual(1);
+      expect(Math.abs(b.x - h1.x), "header wordmark and hero share the left edge").toBeLessThanOrEqual(1);
+      expect(Math.abs(h1.y - v.bottom - 24), "24 px from bird to headline").toBeLessThanOrEqual(1);
+      expect(v.bottom, "bird above the headline").toBeLessThanOrEqual(h1.y);
+    });
+  }
+}
+
+test("BRAND-18 header stays flush at the top on every route", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const route of routes()) {
+    await page.goto(route);
+    const h = (await page.locator(".site-header").boundingBox())!;
+    expect(h.y, route).toBe(0);
+    expect(h.height, route).toBeLessThanOrEqual(HEADER_MAX_H);
+    await expect(page.locator(".site-header img"), route).toHaveCount(0);
+  }
+});

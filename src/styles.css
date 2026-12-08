@@ -171,8 +171,6 @@ strong { font-weight: 600; }
 }
 
 /* Dev variant: one compact notice. */
-.env-banner { padding: var(--s2) var(--gutter); background: var(--selected); color: var(--text); text-align: center; font-size: 0.875rem; }
-.env-banner a { color: var(--link); font-weight: 600; }
 
 /* ---------------------------------------------------------------- Sections */
 .section { padding: var(--section) 0; }

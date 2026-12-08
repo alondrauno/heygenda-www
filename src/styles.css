@@ -234,6 +234,8 @@ strong { font-weight: 600; }
   --bird-w: 80px;
   width: calc(var(--bird-w) * 256 / 230); height: auto; max-width: none;
   margin: calc(var(--bird-w) * -34 / 230) 0 calc(var(--s5) - var(--bird-w) * 34 / 230) calc(var(--bird-w) * -13 / 230);
+  /* Whole pixels from the bird's top to the headline, so nothing below the hero lands on a half pixel (gap 24 ± 0.5 px). */
+  margin-bottom: calc(round(nearest, var(--bird-w) * 188 / 230 + var(--s5), 1px) - var(--bird-w) * 222 / 230);
 }
 @media (min-width: 600px) { .hero-bird { --bird-w: 96px; } }
 @media (min-width: 960px) { .hero-bird { --bird-w: 112px; } }

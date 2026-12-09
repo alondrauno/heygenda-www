@@ -16,6 +16,7 @@
       "siteUrl": "https://heygenda.dev",
       "noindex": true,
       "gtmId": "",
+      "visitsUrl": "https://api.heygenda.dev/v1/web/visits",
       "links": {
         "login": "https://app.heygenda.dev/auth",
         "register": "https://app.heygenda.dev/auth",
@@ -63,6 +64,7 @@
       "siteUrl": "https://heygenda.com",
       "noindex": false,
       "gtmId": "GTM-PWVSNPPG",
+      "visitsUrl": "https://api.heygenda.com/v1/web/visits",
       "links": {
         "login": "https://api.heygenda.com/account/",
         "register": "https://api.heygenda.com/account/",

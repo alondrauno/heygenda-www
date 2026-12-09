@@ -134,6 +134,8 @@ def load_config(path: Path = CONFIG, env: dict[str, str] | None = None, environm
         # Where testers report problems and ideas (dev: the public GitHub issues of this repository).
         config["feedbackUrl"] = overlay.get("feedbackUrl", "")
         gtm_default = overlay.get("gtmId", "")
+        # Cookieless visit counts (D-031): the API endpoint of this environment; every variant may count.
+        config["visitsUrl"] = overlay.get("visitsUrl", "")
         # Per-environment facts: the Web app button and platform availability (a download verified on dev is not
         # thereby available in prod).
         if "webApp" in overlay:
@@ -401,6 +403,11 @@ def validate(config: dict) -> None:
             is_dev_name(config["siteUrl"]) or is_dev_name(config.get("webAppUrl", ""))
             or any(is_dev_name(value) for value in config["links"].values())):
         raise ConfigError("the prod variant must not contain a dev hostname")
+    visits = config.get("visitsUrl", "")
+    if visits and not re.fullmatch(r"https://api\.heygenda\.(dev|com)/v1/web/visits", visits):
+        raise ConfigError(f"visitsUrl must be the API's /v1/web/visits on heygenda.dev or heygenda.com, got {visits!r}")
+    if environment == "prod" and is_dev_name(visits):
+        raise ConfigError("the prod variant must not count visits on a dev API")
     if config.get("gtmId") and not re.fullmatch(r"GTM-[A-Z0-9]{4,12}", config["gtmId"]):
         raise ConfigError(f"environments.prod.gtmId must look like GTM-XXXXXXX, got {config['gtmId']!r}")
 
@@ -1186,6 +1193,16 @@ def analytics_tags(config: dict, out_dir: Path) -> str:
         return ""
     src = fingerprint(STATIC / "consent.js", out_dir)
     return f'<script src="{src}" data-gtm-id="{esc(gtm)}"></script>'
+
+
+def visits_tag(config: dict, out_dir: Path) -> str:
+    """Cookieless visit counts (D-031): every visitor, no consent needed, nothing stored on the device. Empty without
+    visitsUrl."""
+    url = config.get("visitsUrl")
+    if not url:
+        return ""
+    src = fingerprint(STATIC / "visits.js", out_dir)
+    return f'<script src="{src}" data-endpoint="{esc(url)}" defer></script>'
 
 
 def consent_banner(config: dict) -> str:
@@ -2163,7 +2180,7 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
     shutil.copytree(PUBLIC, out)
     year = year or today.year
     assets = {"css": fingerprint(STATIC / "styles.css", out, token_css()), "js": fingerprint(STATIC / "main.js", out)}
-    assets["analytics"] = analytics_tags(config, out)
+    assets["analytics"] = analytics_tags(config, out) + visits_tag(config, out)
 
     routes: list[tuple[str, str]] = [
         ("/", render_home(config, assets, year, pages, articles)),

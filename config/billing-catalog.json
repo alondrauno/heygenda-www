@@ -1,0 +1,13 @@
+{
+  "$comment": "Snapshot of the backend's public billing catalog (heygenda-backend internal/billing/billing.go Catalog, GET /v1/billing/plans): the single source of the prices on the site (build.py derives PLAN_PRICES and PLAN_MONTHLY from it). Prices are integer euro cents, VAT included. Refresh with python tools/catalog_check.py --write; python tools/catalog_check.py compares it with the live Dev catalog. AL1-SPEC-0023 §3, D-026; payments deferred (D-006), so checkout_available is false.",
+  "source": "https://api.heygenda.dev/v1/billing/plans",
+  "checked": "2026-12-09",
+  "pricing_version": "2026-12-08",
+  "policy_version": 4,
+  "currency": "EUR",
+  "checkout_available": false,
+  "plans": {
+    "personal": {"month": 500, "year": 3000, "included_seats": 1, "max_seats": 1},
+    "family": {"month": 1000, "year": 6000, "included_seats": 5, "max_seats": 5}
+  }
+}

@@ -43,6 +43,7 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 | --- | --- | --- | --- |
 | PLAN-CFG-02 | Four consumer plans in `config/site.json`: Unregistered €0, Free €0, Personal €5/month or €30/year, Friends & Family €10/month or €60/year (5 people incl. the owner, no extra seats) (D-026) | Done | Approved prices, no intro offer, enforced by `validate_plans`. |
 | PLAN-CAD-01 | Annual/monthly toggle (annual default, no reload), billed amount and frequency beside the monthly equivalent, saving computed from the displayed pair and rounded down (AL1-SPEC-0023 §3.1) | Done | `cadence_toggle`, `price_html`; Playwright pricing test. |
+| PLAN-CAT-01 | Prices from the backend billing catalog snapshot (`pricing_version` 2026-12-08, D-026); no sale claimed while `checkout_available` is false; Friends & Family seats from the catalog | Done | `config/billing-catalog.json`, `tools/catalog_check.py`; `Pricing.test_prices_come_from_the_backend_catalog`. |
 | PLAN-RULE-03 | No Enterprise, business or team plan; free tiers never list sync or cloud files; paid plans say "per year" | Done | Build fails otherwise. |
 | PLAN-CTA-02 | Plan actions are always working links (Get the app, Sign in, Try the demo); no checkout and no disabled buttons | Done | |
 | PLAN-NOTE-02 | "Planned prices. Payments are not open yet" notice on the home page and `/pricing/`; unconfirmed limits say "to be confirmed" | Done | |
@@ -127,5 +128,5 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 - **Add a docs page:** Markdown in `content/docs/` with front matter (`title`, `description`, `order`).
 - **Change a feature's availability:** `config/features.json`; the build refuses desktop modules on mobile or Web.
 - **Publish a download:** set the platform's `status` to `available`, its `downloadUrl` and `checksumUrl` in `config/site.json`.
-- **Change a plan:** `config/site.json` → `plans`; prices are pinned in `build.PLAN_PRICES` and change only with an owner decision.
+- **Change a plan:** `config/site.json` → `plans`; prices come from `config/billing-catalog.json` (the backend catalog, `tools/catalog_check.py`) and change only with an owner decision.
 - **Add a third-party host:** only with a privacy review; add it to `nginx/snippets/env-prod.inc` (prod) and the tests.

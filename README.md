@@ -85,6 +85,7 @@ Everything is in `config/site.json` and reviewed in pull requests; nothing here 
 | `environments.<env>.gtmId` | Google Tag Manager, prod only (`GTM-PWVSNPPG`), loaded only after consent. The build refuses it for any other environment and never takes it from an environment variable, so dev (alondra1.dev, heygenda.dev) and local builds have no Google code at all. |
 | `environments.<env>.webAppUrl`, `webApp.enabled` | **Open Web App** button, shown only once the Web app is verified (`enabled: true`). |
 | `plans`, `plansNote` | The four plans and the platform note under them. |
+| `config/billing-catalog.json` | The backend's billing catalog (`GET /v1/billing/plans`): the monthly and annual price of Personal and Friends & Family in cents, the people included, `pricing_version` and whether checkout exists. The build takes the prices from it and refuses a paid plan that does not say nothing can be bought while `checkout_available` is false. `python tools/catalog_check.py` compares it with the live Dev catalog (`--write` takes the live values). |
 | `platforms` | Platform cards, with the modules each one has (Mail and Contacts only on Windows). |
 
 The container serves the variant named by `HEYGENDA_ENVIRONMENT` (`dev` or `prod`; it refuses to start otherwise). Links must be `https://`, `mailto:`, a `/path`, or an `#anchor`; the build fails otherwise. For a local experiment, the old variables (`SITE_URL`, `LOGIN_URL`, `REGISTER_URL`, `PRIVACY_URL`, `TERMS_URL`, `CONTACT_URL`) still override values when you run `build.py`; `GTM_ID` no longer does (analytics is a production-only switch).
@@ -101,7 +102,7 @@ The container serves the variant named by `HEYGENDA_ENVIRONMENT` (`dev` or `prod
 ### Publishing a release or a price
 
 - **Download:** set the platform to `"status": "available", "downloadUrl": "https://…"` (an official installer or store listing), run the tests, merge.
-- **Price:** set the Personal plan's `priceLabel` and `periodLabel` to the owner-approved values, `ctaUrl` to the verified checkout or account page, and `"enabled": true`.
+- **Price:** change the backend catalog first (owner decision), then `python tools/catalog_check.py --write` and the plan texts in `config/site.json`; the build takes the prices from `config/billing-catalog.json`. Checkout stays off until payments exist (D-006).
 
 ## Analytics and cookie consent
 

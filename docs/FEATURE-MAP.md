@@ -34,6 +34,7 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 | PAGE-ENV-02 | dev: compact "Test version" notice linking `/test-information/`, `noindex` on every page, `robots.txt` Disallow, no sitemap, `X-Robots-Tag`, no analytics | Done | |
 | PAGE-ENV-03 | prod never links a dev host and has no test notice or test page | Done | Test-enforced. |
 | PAGE-SEO-02 | Canonical URL, Open Graph, breadcrumbs with `BreadcrumbList` JSON-LD on nested pages, `Article` JSON-LD, sitemap of every public route (prod) | Done | JSON-LD is data, not script; CSP stays without `unsafe-inline`. |
+| PAGE-SHARED-01 | `/features/shared-lists/` (AL1-SPEC-0010 §4.1): modes, roles, invitations, comments, emails, offline, limits; platforms from `config/features.json` (Windows, Android, Web; not Mac or iPhone); real capture; guides linked only where built; status review = dev only | Waiting | `SharedListsPage`. Owner's editorial review before prod (`status: published` in `content/pages/shared-lists.md`). |
 | PAGE-AN-01 | Privacy-aware events (ids and categories only), pushed only to an existing GTM queue (prod, after consent): CTA clicks, template_preview, template_copied, template_use, article_view | Done | |
 | PAGE-404-01 | Not-found page | Done | |
 

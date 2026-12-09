@@ -51,7 +51,9 @@ Playwright container (manual run with `visual_candidates`), reviewed, then commi
 screenshots are real paired captures: `tools/capture/web.cjs`, `tools/capture/windows.cjs` and the Android
 `MarketingCaptureTest`, recorded with `tools/screenshots.cjs` in `config/screenshots.json`. Articles with a prompt show
 real Plan for me captures from Dev (one generation per prompt, synthetic accounts): `tools/capture/plan.cjs`, recorded
-with `tools/article_shots.cjs` in `config/article-shots.json`. All of them show the product as customers get it: "Hey
+with `tools/article_shots.cjs` in `config/article-shots.json`. The shared-lists feature page (`/features/shared-lists/`, dev only while its page is in review) shows a
+real two-account capture: `tools/capture/shared.cjs` (no AI, free accounts), recorded with `tools/feature_shots.cjs` in
+`config/feature-shots.json`. All of them show the product as customers get it: "Hey
 Genda" without the DEV badge (the Web captures set the runtime environment to prod in the capture browser; Android uses
 the prod flavor). The build refuses entries captured before the rename (2026-12-05) or from a former host or a
 development build (`check_current_brand` in `build.py`). The Open Graph image is rendered by `tools/og_image.cjs`.

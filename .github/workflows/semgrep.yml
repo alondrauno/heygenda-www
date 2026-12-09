@@ -1,9 +1,12 @@
 name: semgrep
 
-# Static analysis (security finding SEC-F-006, control CTRL-11): Semgrep with open-source rule packs on every pull
-# request, nightly outside working hours and on demand. Report only until the first findings are triaged; it then
-# becomes a required check. Rules come from the public registry; metrics are off and no code leaves the runner.
+# Static analysis (security finding SEC-F-006, control CTRL-11, AL1-SPEC-0020 §11): Semgrep with open-source rule
+# packs on every pull request, nightly outside working hours, on demand, and as a gate of every release (release.yml
+# calls this workflow; no image is built or deployed while it fails). Blocking: any finding fails the scan. A false
+# positive is annotated in place with "nosemgrep: <full rule id> -- <reason>". Rules come from the public registry;
+# metrics are off and no code leaves the runner.
 on:
+  workflow_call:
   pull_request:
   schedule:
     - cron: "17 2 * * *"
@@ -13,8 +16,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: semgrep-${{ github.ref }}
-  cancel-in-progress: true
+  # The caller's name keeps a release's gate apart from a pull request's scan of the same ref.
+  group: semgrep-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   scan:
@@ -27,8 +31,8 @@ jobs:
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e SEMGREP_SEND_METRICS=off -v "$PWD:/src" -w /src
           semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
           semgrep scan --metrics=off --disable-version-check --config p/default --config p/python --config p/javascript --config p/dockerfile --config p/nginx
-          --json-output=semgrep.json --sarif-output=semgrep.sarif --quiet
-      - name: Summary (rule, file and line; report only)
+          --json-output=semgrep.json --sarif-output=semgrep.sarif --quiet --error
+      - name: Summary (rule, file and line)
         if: always()
         run: python3 .github/semgrep_summary.py semgrep.json >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the reports

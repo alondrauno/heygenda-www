@@ -90,6 +90,9 @@ PLATFORM_IDS = ("windows", "macos", "android", "ios", "tablet", "web")
 ENVIRONMENTS = ("dev", "prod")
 # Mail and Contacts exist only in the Windows app; no other platform may claim them (spec v1.1 section 9).
 WINDOWS_ONLY_MODULES = ("Mail", "Contacts")
+# D-001/D-014: To-do is the only product on phones, tablets and the Web; Mail, Calendar, Notes and Contacts are desktop
+# extras (Windows, macOS), so the other platforms may list To-do and nothing else.
+DESKTOP_PLATFORM_IDS = ("windows", "macos")
 PLATFORM_STATUSES = ("available", "comingSoon", "notSupported")
 # The Downloads page (Landing V4 §3.1) shows the three supported platforms, each with its own anchor (#windows, ...).
 DOWNLOAD_PLATFORMS = ("windows", "web", "android")
@@ -424,6 +427,9 @@ def validate(config: dict) -> None:
             for module in WINDOWS_ONLY_MODULES:
                 if module in platform.get("modules", []):
                     raise ConfigError(f"platform {platform['id']!r} must not list {module} (Windows only)")
+        if platform["id"] not in DESKTOP_PLATFORM_IDS and set(platform.get("modules", [])) - {"To-do"}:
+            raise ConfigError(f"platform {platform['id']!r} may list only To-do "
+                              "(desktop extras are Windows and macOS only)")
         url = platform.get("downloadUrl", "")
         if status == "available":
             if not url.startswith("https://"):
@@ -1312,6 +1318,25 @@ def toc(headings: list[tuple[int, str, str]]) -> str:
 # Pages
 # ---------------------------------------------------------------------------------------------------------------
 
+def check_publisher_prices(records: dict) -> None:
+    """The comparison pages describe Hey Genda's own paid plan: its price must be the billing catalog's (D-026)."""
+    names = {"Personal (planned)": "personal", "Friends & Family (planned)": "family"}
+    for tool in records["tools"].values():
+        if not tool.get("publisher"):
+            continue
+        for paid in tool["paid"]:
+            plan = names.get(paid["plan"])
+            if plan is None:
+                raise ConfigError(f"tools.json {tool['id']}: unknown own plan {paid['plan']!r}")
+            yearly = paid["period"].split(",")[0] == "year"
+            if paid["currency"] != "EUR" or f"€{paid['price']}" != PLAN_PRICES[plan] or not yearly:
+                raise ConfigError(f"tools.json {tool['id']}: {paid['plan']} must be {PLAN_PRICES[plan]} per year "
+                                  "(config/billing-catalog.json)")
+            monthly = PLAN_MONTHLY[plan]
+            if monthly not in paid["period"]:
+                raise ConfigError(f"tools.json {tool['id']}: {paid['plan']} must also name the monthly {monthly}")
+
+
 def render_home(config: dict, assets: dict, year: int, pages: dict, articles: list[dict]) -> str:
     values = page_values(config, assets, year, "home")
     values.update({
@@ -2169,6 +2194,7 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
         resource_pages = resources.load_pages(resource_records, today)
     except ContentError as error:
         raise ConfigError(str(error)) from None
+    check_publisher_prices(resource_records)
     built_templates = {t["id"] for t in config["templates"]}
     prompt_templates = {p["id"]: p.get("templateId") for p in config["prompts"]}
     for a in articles:

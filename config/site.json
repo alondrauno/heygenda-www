@@ -201,9 +201,7 @@
       "status": "comingSoon",
       "subtitle": "Phone app",
       "modules": [
-        "To-do",
-        "Notes",
-        "Calendar"
+        "To-do"
       ],
       "requirements": "Android 10 or later"
     },
@@ -227,9 +225,7 @@
       "status": "comingSoon",
       "subtitle": "In your browser",
       "modules": [
-        "To-do",
-        "Notes",
-        "Calendar"
+        "To-do"
       ]
     }
   ],

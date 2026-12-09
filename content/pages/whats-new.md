@@ -17,13 +17,14 @@ Dev build. There are no public releases yet.
 - **Windows, Android, Web:** **Plan for me** suggests an editable list from a short description; **Usage & limits**
   shows how many plans you have left.
 - **Windows, Android, Web:** **Tags** on tasks, synced between devices.
-- **Windows:** mail rules and blocked senders.
+- **Windows (Mail, a desktop extra):** mail rules and blocked senders.
 - **Web:** public demo with sample data, no account needed.
 - **Android:** each new Dev build is checked to update over the previous one and keep your data.
 
 ## 27 November 2026
 
-- **Windows:** Mail handles many accounts at once, with conversations, filters and search inside attachments.
+- **Windows (Mail, a desktop extra):** Mail handles many accounts at once, with conversations, filters and search
+  inside attachments.
 
 ## 26 November 2026
 
@@ -32,4 +33,4 @@ Dev build. There are no public releases yet.
 
 ## 23 November 2026
 
-- **Windows:** rich message reader, responsive layout and accessibility improvements.
+- **Windows (Mail, a desktop extra):** rich message reader, responsive layout and accessibility improvements.

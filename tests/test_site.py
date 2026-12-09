@@ -936,6 +936,50 @@ class FreelancerArticle(unittest.TestCase):
 # Markdown safety
 # ---------------------------------------------------------------------------------------------------------------
 
+class SharedListsPage(unittest.TestCase):
+    """AL1-SPEC-0010 §4.1: /features/shared-lists/ claims only what the Web, Windows and Android apps ship (no Mac or
+    iPhone), with a real capture; in review it is built on dev only, like an article in review."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.out, cls.cfg, *_ = built(environment="dev")
+        cls.page = page_html(cls.out, "/features/shared-lists/")
+        cls.text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", cls.page))
+
+    def test_platforms_come_from_the_feature_manifest(self):
+        f = next(x for x in self.cfg["features"] if x["id"] == "shared-lists")
+        self.assertEqual(f["platforms"], {"windows": "available", "android": "available", "web": "available",
+                                          "macos": "unavailable", "ios": "unavailable"})
+        self.assertIn("Available in the test versions on Windows, Android and the Web.", self.text)
+        self.assertIn("The Mac and iPhone apps do not have them yet.", self.text)
+        self.assertNotRegex(self.text, r"(Mac|iPhone)[^.]{0,30}\b(available|works?)\b")
+
+    def test_real_capture_in_both_themes(self):
+        self.assertIn('data-shot="shared-together"', self.page)
+        for theme in ("light", "dark"):
+            self.assertIn(f"/images/features/shared-together-{theme}-720.png", self.page)
+        shot = self.cfg["featureShots"]["shared-together"]
+        self.assertGreaterEqual(shot["captured"], "2026-12-05")
+        self.assertIn("app.heygenda.dev", shot["source"])
+
+    def test_use_case_links_only_to_built_articles(self):
+        links = re.findall(r'href="(/articles/[^"]+/)"', self.page)
+        self.assertTrue(links)
+        for link in links:
+            self.assertTrue((self.out / link.strip("/") / "index.html").is_file(), link)
+
+    def test_features_page_links_to_it_on_dev_only(self):
+        self.assertIn('href="/features/shared-lists/"', page_html(self.out, "/features/"))
+        out, *_ = built(environment="prod")
+        self.assertFalse((out / "features" / "shared-lists" / "index.html").exists())
+        self.assertNotIn("/features/shared-lists/", page_html(out, "/features/"))
+        self.assertNotIn("/features/shared-lists/", (out / "sitemap.xml").read_text(encoding="utf-8"))
+
+    def test_no_attachment_or_public_link_promise(self):
+        self.assertIn("attachments are not part of shared lists", self.text)
+        self.assertIn("No public links", self.text)
+
+
 class MarkdownSafety(unittest.TestCase):
     def test_text_is_escaped_and_html_refused(self):
         html, _ = sitegen.markdown("A <b>bold</b> & claim")

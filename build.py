@@ -38,6 +38,10 @@ LEGAL = ROOT / "config" / "legal.json"
 USE_CASES = ROOT / "config" / "use-cases.json"
 SCREENSHOTS = ROOT / "config" / "screenshots.json"
 ARTICLE_SHOTS = ROOT / "config" / "article-shots.json"
+FEATURE_SHOTS = ROOT / "config" / "feature-shots.json"
+# Feature pages beyond /features/ (AL1-SPEC-0010 §4.1): path -> content/pages/<slug>.md. A page with status review is
+# built on dev only, like an article in review, until the owner publishes it.
+FEATURE_PAGES = {"/features/shared-lists/": "shared-lists"}
 LEGAL_DIR = ROOT / "src" / "legal"
 # slug -> (page title, meta description). Each is built to /<slug>/index.html from src/legal/<slug>.html.
 # Routes and contents follow AL1-SPEC-0023 §11.2; existing URLs (/privacy/, /terms/, /contact/) are kept.
@@ -164,6 +168,7 @@ def load_config(path: Path = CONFIG, env: dict[str, str] | None = None, environm
     except ContentError as error:
         raise ConfigError(str(error)) from None
     config["articleShots"] = load_article_shots({p["id"] for p in config["prompts"]}, {t["id"] for t in config["templates"]})
+    config["featureShots"] = load_feature_shots()
     # References are checked against every template; prod builds only the published ones (a template in review goes
     # with its article in review).
     config["templateIds"] = {t["id"] for t in config["templates"]}
@@ -286,7 +291,7 @@ ARTICLE_SHOT_KINDS = ("prompt", "result", "list")
 ARTICLE_SHOT_FIELDS = ("captured", "source", "viewport", "command")
 
 
-def _check_article_shot(where: str, shot: dict, alt: bool = True) -> None:
+def _check_article_shot(where: str, shot: dict, alt: bool = True, folder: str = "articles") -> None:
     if alt and not shot.get("alt"):
         raise ConfigError(f"{where}: alt is required")
     themes = shot.get("themes", {})
@@ -298,7 +303,7 @@ def _check_article_shot(where: str, shot: dict, alt: bool = True) -> None:
         if not entry.get("files") or not entry.get("webp") or not entry.get("width") or not entry.get("height"):
             raise ConfigError(f"{where}.{theme}: files, webp, width and height are required")
         for name in list(entry["files"].values()) + list(entry["webp"].values()):
-            if not re.fullmatch(r"articles/[a-z0-9-]+\.(png|webp)", name) or not (PUBLIC / "images" / name).is_file():
+            if not re.fullmatch(rf"{folder}/[a-z0-9-]+\.(png|webp)", name) or not (PUBLIC / "images" / name).is_file():
                 raise ConfigError(f"{where}.{theme}: missing or misnamed public/images/{name}")
     if (themes["light"]["width"], themes["light"]["height"]) != (themes["dark"]["width"], themes["dark"]["height"]):
         raise ConfigError(f"{where}: light and dark captures must have the same size")
@@ -335,6 +340,22 @@ def load_article_shots(prompt_ids: set[str], template_ids: set[str], path: Path 
         check_current_brand(where, entry)
         _check_article_shot(where, entry, alt=False)
     return {"prompts": data.get("prompts", {}), "templates": data.get("templates", {})}
+
+
+def load_feature_shots(path: Path | None = None) -> dict:
+    """Real captures for the feature pages (AL1-SPEC-0010 §4.1), with their provenance, in light and dark."""
+    path = path or FEATURE_SHOTS
+    if not path.is_file():
+        return {}
+    shots = json.loads(path.read_text(encoding="utf-8"))["shots"]
+    for sid, entry in shots.items():
+        where = f"feature-shots.{sid}"
+        for key in ARTICLE_SHOT_FIELDS + ("alt",):
+            if not entry.get(key):
+                raise ConfigError(f"{where}: {key} is required (provenance)")
+        check_current_brand(where, entry)
+        _check_article_shot(where, entry, folder="features")
+    return shots
 
 
 def is_external_url(value: str) -> bool:
@@ -1379,11 +1400,13 @@ def render_downloads(config: dict, assets: dict, year: int) -> str:
 AVAIL_TEXT = {"available": "Available", "partial": "Partly", "planned": "Planned", "unavailable": "—",
               "blocked": "Blocked", "not-offered": "—"}
 FEATURE_GROUPS = (("todo", "To-do", "The heart of Hey Genda, on every platform."),
-                  ("account", "With an account", "Sign in for sync, Plan for me and, soon, sharing."),
+                  ("account", "With an account", "Sign in for sync, Plan for me and shared lists."),
                   ("desktop-extras", "Desktop extras", "Included in the Windows app for people who want everything in one window. Not part of the mobile and Web apps."))
 
 
-def render_features(config: dict, assets: dict, year: int) -> str:
+def render_features(config: dict, assets: dict, year: int, more: dict[str, str] | None = None) -> str:
+    """more: feature id -> path of its own page, when that page is built in this variant."""
+    more = more or {}
     plats = (("windows", "Windows"), ("android", "Android"), ("web", "Web"), ("macos", "Mac"), ("ios", "iPhone"))
     sections = []
     for gid, title, intro in FEATURE_GROUPS:
@@ -1392,6 +1415,8 @@ def render_features(config: dict, assets: dict, year: int) -> str:
         for f in (x for x in config["features"] if x["group"] == key):
             cells = "".join(f'<td class="avail avail--{f["platforms"][p]}">{AVAIL_TEXT[f["platforms"][p]]}</td>' for p, _ in plats)
             note = f'<span class="feature-note">{esc(f["note"])}</span>' if f.get("note") else ""
+            if f["id"] in more:
+                note += f'<span class="feature-note"><a href="{esc(more[f["id"]])}">More about shared lists</a></span>'
             rows.append(f'<tr id="feature-{esc(f["id"])}"><th scope="row"><strong>{esc(f["name"])}</strong>'
                         f'<span class="feature-summary">{esc(f["summary"])}</span>{note}</th>{cells}</tr>')
         head = "".join(f'<th scope="col">{label}</th>' for _p, label in plats)
@@ -1777,6 +1802,55 @@ def search_index(articles: list[dict]) -> str:
                        for a in articles], ensure_ascii=False)
 
 
+def render_shared_lists(config: dict, assets: dict, year: int, page: dict, articles: list[dict]) -> str:
+    """/features/shared-lists/ (AL1-SPEC-0010 §4.1): what is built and verified, with a real capture, the platforms that
+    have it (from config/features.json) and the use cases that have a guide in this variant."""
+    feature = next(f for f in config["features"] if f["id"] == "shared-lists")
+    names = {"windows": "Windows", "android": "Android", "web": "the Web", "macos": "Mac", "ios": "iPhone"}
+    have = [names[p] for p in ("windows", "android", "web", "macos", "ios") if feature["platforms"][p] == "available"]
+    if not have:
+        raise ConfigError("the shared lists page needs at least one platform where shared lists are available")
+    shot = config["featureShots"].get("shared-together")
+    figure = ""
+    if shot:
+        figure = (f'<figure class="shot article-shot" data-shot="shared-together"><div class="screen">'
+                  f'{shot_pictures(shot, ARTICLE_SHOT_SIZES)}</div><figcaption class="shot-caption">A shared list in the '
+                  f'Web app (test version): two people, one tick for everybody. Captured on '
+                  f'{human_date(_dt.date.fromisoformat(shot["captured"]))} with sample accounts.</figcaption></figure>')
+    by_slug = {a["slug"]: a for a in articles}
+    guides = [(slug, text) for slug, text in SHARED_LIST_USE_CASES if slug in by_slug]
+    cases = "".join(f'<li><a href="/articles/{esc(slug)}/">{esc(by_slug[slug]["title"])}</a>: {esc(text)}</li>'
+                    for slug, text in guides)
+    use_cases = (f'<div class="prose"><h2 id="use-cases">Use cases</h2><p>Guides with a shared list at work:</p>'
+                 f'<ul>{cases}</ul></div>') if guides else ""
+    cta = ('<p class="cta-row"><a class="button button--primary" href="/downloads/" data-cta="get-app" '
+           'data-section="shared-lists">Get Hey Genda</a> <a class="button button--secondary" href="/features/" '
+           'data-cta="features" data-section="shared-lists">All features</a></p>')
+    body = f"""{page_head("Features", page["title"], esc(page["description"]))}
+    <div class="container container--narrow content-page">
+      {figure}
+      <p data-platforms="{esc(",".join(have))}"><strong>Available in the test versions on {esc(listing(have))}.</strong></p>
+      {toc(page["headings"])}
+      <div class="prose">{page["html"]}</div>
+      {use_cases}
+      {cta}
+    </div>"""
+    return shell(config, assets, year, path="/features/shared-lists/", title=page["title"],
+                 description=page["description"], body=body, page="shared-lists",
+                 trail=[("Home", "/"), ("Features", "/features/"), (page["title"], "/features/shared-lists/")])
+
+
+# Guides that show shared lists at work (AL1-SPEC-0010 §4.2), linked only where the article is built in this variant.
+SHARED_LIST_USE_CASES = (
+    ("family-shopping-list", "one grocery list for the household, ticked off together."),
+    ("shared-family-todo-list", "chores and errands assigned to the person who does them."),
+    ("shared-homework-planner", "a tutor publishes homework; each learner has their own progress."),
+    ("personal-trainer-workout-planner", "a weekly workout for each client, with a repeat and their own ticks."),
+    ("shared-trip-planning-checklist", "bookings and packing for a trip, split between the travellers."),
+    ("party-planning-checklist", "who brings what, so nothing is bought twice."),
+)
+
+
 def render_content_page(config: dict, assets: dict, year: int, page: dict, path: str, eyebrow: str, crumb: str,
                         page_id: str, extra: str = "", parent: tuple[str, str] | None = None) -> str:
     trail = [("Home", "/")] + ([parent] if parent else []) + [(crumb, path)]
@@ -2043,6 +2117,14 @@ def write(out: Path, path: str, text: str) -> None:
     target.write_text(version_images(text), encoding="utf-8", newline="\n")
 
 
+def feature_page_built(page: dict, environment: str | None) -> bool:
+    """A feature page in review is built on dev and locally, never on prod (owner's editorial review)."""
+    status = page.get("status", "published")
+    if status not in ("review", "published"):
+        raise ConfigError(f"content/pages/{page['slug']}.md: status must be review or published")
+    return status == "published" or environment != "prod"
+
+
 def build(out: Path, env: dict[str, str] | None = None, year: int | None = None, environment: str | None = None,
           legal_path: Path = LEGAL, today: _dt.date | None = None) -> dict:
     config = load_config(env=env, environment=environment)
@@ -2086,7 +2168,8 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
     routes: list[tuple[str, str]] = [
         ("/", render_home(config, assets, year, pages, articles)),
         ("/downloads/", render_downloads(config, assets, year)),
-        ("/features/", render_features(config, assets, year)),
+        ("/features/", render_features(config, assets, year, {
+            "shared-lists": path for path, slug in FEATURE_PAGES.items() if feature_page_built(pages[slug], environment)})),
         ("/pricing/", render_pricing(config, assets, year)),
         ("/demo/", render_demo(config, assets, year)),
         ("/feedback/", render_feedback(config, assets, year)),
@@ -2097,6 +2180,9 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
         ("/whats-new/", render_content_page(config, assets, year, pages["whats-new"], "/whats-new/", "Product",
                                             "What's new", "whats-new")),
     ]
+    for path, slug in FEATURE_PAGES.items():
+        if feature_page_built(pages[slug], environment):
+            routes.append((path, render_shared_lists(config, assets, year, pages[slug], articles)))
     routes += render_templates(config, assets, year)
     routes += render_articles(config, assets, year, articles)
     if ideas_built(config):

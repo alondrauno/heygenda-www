@@ -1,0 +1,40 @@
+{
+  "$comment": "Real captures of the Hey Genda apps on Dev for the feature pages (tools/capture/shared.cjs, tools/feature_shots.cjs): synthetic example.com accounts, light and dark of the same state. AL1-SPEC-0010 §4.1.",
+  "shots": {
+    "shared-together": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/shared.cjs <dir>",
+      "alt": "A shared list “Weekend groceries” in the Hey Genda Web app, mode Together, shared with one person: 2 of 5 tasks done, ticked by the other person, with the People section and the email invitation form.",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "features/shared-together-light-720.png"
+          },
+          "webp": {
+            "720": "features/shared-together-light-720.webp",
+            "1440": "features/shared-together-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "3889948f41bcb75ac50f09f72a445611995c9cd05f0e1d727a09764d14c3dba9",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "features/shared-together-dark-720.png"
+          },
+          "webp": {
+            "720": "features/shared-together-dark-720.webp",
+            "1440": "features/shared-together-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "009fd538914bb1a5f6c00d99831c0b124f38f5fd01bdbe05f1aff1ff5c5853f8",
+          "wallpaper": "mountains"
+        }
+      }
+    }
+  }
+}

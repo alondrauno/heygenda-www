@@ -2,7 +2,7 @@
 // shared synthetic dataset imported with --import-todo (the app's own Tasks → Import validation), the default
 // mountain background, then the app's --snapshot of My Day and of the Summer vacation list.
 //
-//   node tools/capture/windows.cjs <Alondra1.exe> <outdir>
+//   node tools/capture/windows.cjs <HeyGenda.exe> <outdir>
 //
 // Writes windows-myday-<theme>.png and windows-lists-<theme>.png: 1024×640 logical px at 200 % (2048×1280).
 const fs = require("node:fs");
@@ -47,11 +47,11 @@ function todoDocument() {
 }
 
 fs.mkdirSync(outdir, { recursive: true });
-const doc = path.join(os.tmpdir(), `alondra1-capture-${process.pid}.json`);
+const doc = path.join(os.tmpdir(), `heygenda-capture-${process.pid}.json`);
 fs.writeFileSync(doc, JSON.stringify(todoDocument(), null, 2));
 for (const theme of ["light", "dark"]) {
   for (const [screen, select] of [["myday", "myday"], ["lists", "list-name:Summer vacation"]]) {
-    const home = fs.mkdtempSync(path.join(os.tmpdir(), "alondra1-capture-"));
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), "heygenda-capture-"));
     const png = path.join(path.resolve(outdir), `windows-${screen}-${theme}.png`);
     const args = [`--home=${home}`, `--import-todo=${doc}`, `--theme=${theme}`, "--width=1024", "--height=640", "--scale=2",
       "--open=To-do", `--select=${select}`, `--snapshot=${png}`, "--exit"];

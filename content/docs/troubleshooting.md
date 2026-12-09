@@ -11,7 +11,7 @@ version, sign-in emails may not be delivered yet; see [about the test version](/
 
 ## Sync says "Offline"
 
-Your device has no connection to the Alondra1 service. Keep working: changes are kept and sync later.
+Your device has no connection to the Hey Genda service. Keep working: changes are kept and sync later.
 
 ## Sync says a plan is required
 

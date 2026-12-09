@@ -1,6 +1,6 @@
 ---
 title: What's new
-description: Recent changes in the Alondra1 test versions, by platform and date.
+description: Recent changes in the Hey Genda test versions, by platform and date.
 ---
 
 Changes in the development and test versions. Dates are when the change reached the Dev environment or the published

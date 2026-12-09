@@ -1,0 +1,67 @@
+{
+  "entries": [
+    {
+      "path": "*",
+      "match": "alondrauno",
+      "reason": "GitHub organisation kept (D-021)",
+      "compatibility": "repository and release links",
+      "removal": "owner renames the organisation"
+    },
+    {
+      "path": "*",
+      "match": "alondra1[^a-z0-9]{1,2}dev",
+      "reason": "live DEV zone until heygenda.dev is delegated (MANUAL_ACTIONS MA-2)",
+      "compatibility": "Dev site, Web app and API names",
+      "removal": "Dev cutover to heygenda.dev"
+    },
+    {
+      "path": "*",
+      "match": "alondra1-todo",
+      "reason": "task export document format id",
+      "compatibility": "export files must stay importable",
+      "removal": "never (data format)"
+    },
+    {
+      "path": "*",
+      "match": "alondra1-consent",
+      "reason": "consent choice stored in visitors' browsers",
+      "compatibility": "keeps existing consent decisions",
+      "removal": "a tested migration of the stored choice"
+    },
+    {
+      "path": "*cookies*",
+      "match": "alondra1-theme",
+      "reason": "the cookie policy (src/legal/cookies.html and its built pages) names the Web app's real local-storage key (AL1-SPEC-0023 §11.5: describe actual uses)",
+      "compatibility": "the key in heygenda-web keeps visitors' theme choice",
+      "removal": "when heygenda-web migrates the key"
+    },
+    {
+      "path": "config/screenshots.json",
+      "match": "com\\.alondra1\\.app\\.ui\\.MarketingCaptureTest",
+      "reason": "provenance command of the Android captures; the Android Kotlin package com.alondra1.app is retained (D-021)",
+      "compatibility": "the command must run as recorded",
+      "removal": "never for installed apps"
+    },
+    {
+      "path": "build.py",
+      "match": "\\(\\?<!\\[\\.\\\\w\\]\\)alondra1\\(\\?!\\[\\.\\\\w\\]\\)|com\\.alondra1\\.app",
+      "reason": "the pre-rename screenshot guard (check_current_brand) must name the retired name to refuse it",
+      "compatibility": "stale captures fail the build",
+      "removal": "never while the guard exists"
+    },
+    {
+      "path": "tests/test_site.py",
+      "match": "\\\"Alondra1 Windows Debug build\\\"",
+      "reason": "test fixture: a capture source naming the retired name must be refused",
+      "compatibility": "proves the pre-rename screenshot guard",
+      "removal": "never while the guard exists"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "historical": true,
+      "reason": "dated history",
+      "removal": "never (history)",
+      "optional": true
+    }
+  ]
+}

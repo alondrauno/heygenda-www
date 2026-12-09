@@ -3,7 +3,7 @@ title: Getting started
 description: Your first task, your first list and My Day in a few minutes, with or without an account.
 ---
 
-Alondra1 works the moment you open it. You do not need an account to organize your own tasks: they are kept on your
+Hey Genda works the moment you open it. You do not need an account to organize your own tasks: they are kept on your
 device and work offline. Sign in only when you want your tasks on more than one device.
 
 ## 1. Get the app
@@ -36,7 +36,7 @@ yesterday's plan never piles up. **Planned** shows everything with a date, and *
 
 ## 5. Optional: sign in and sync
 
-To use your tasks on several devices, sign in with your email address. There is no password: Alondra1 sends you a
+To use your tasks on several devices, sign in with your email address. There is no password: Hey Genda sends you a
 six-digit code. Then turn on Cloud Sync. Your existing tasks are kept and merged, never replaced.
 
 Sync is part of the paid plans. In the test version there is no payment yet; ask for a test plan through

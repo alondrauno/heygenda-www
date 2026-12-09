@@ -1,11 +1,11 @@
 {
   "$comment": "Presentation contract for Plans & Pricing (AL1-SPEC-0014 §7.7). Derived from the backend billing catalog; never a promise of unconfirmed quotas. Status per cell: yes, no, partial, tbc (to be confirmed). Update it when the catalog changes.",
   "source": {
-    "catalog": "alondra1-backend internal/billing/billing.go Catalog @ 2b3d3ce (policy version 3, decision D-005)",
-    "planning": "alondra1-backend internal/planning/store.go default allowances (provisional; admin-adjustable)",
-    "sharing": "alondra1-backend internal/sharedlists @ 383c1f0; clients: windows 7906524, android 7b1b70a, web 8369b34",
+    "catalog": "heygenda-backend internal/billing/billing.go Catalog @ 4eeb501 (policy version 4, pricing 2026-12-08, decision D-026)",
+    "planning": "heygenda-backend internal/planning/store.go default allowances (provisional; admin-adjustable)",
+    "sharing": "heygenda-backend internal/sharedlists @ 383c1f0; clients: windows 7906524, android 7b1b70a, web 8369b34",
     "attachments": "todo.attachments entitlement (Personal, Friends & Family); web 768832a gates Free accounts",
-    "checked": "2026-11-29"
+    "checked": "2026-12-08"
   },
   "plans": [
     "unregistered",
@@ -208,13 +208,13 @@
         ],
         [
           "yes",
-          "5 included, up to 10 (€5 a year each extra)"
+          "5 included, you count as one"
         ]
       ]
     },
     {
       "id": "price",
-      "label": "Price, yearly, VAT included",
+      "label": "Price, VAT included",
       "cells": [
         [
           "yes",
@@ -226,33 +226,11 @@
         ],
         [
           "yes",
-          "€10"
+          "€30 a year or €5 a month"
         ],
         [
           "yes",
-          "€25"
-        ]
-      ]
-    },
-    {
-      "id": "intro",
-      "label": "Introductory first month",
-      "cells": [
-        [
-          "no",
-          "—"
-        ],
-        [
-          "no",
-          "—"
-        ],
-        [
-          "yes",
-          "€1"
-        ],
-        [
-          "yes",
-          "€1"
+          "€60 a year or €10 a month"
         ]
       ]
     },

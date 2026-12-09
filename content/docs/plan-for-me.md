@@ -19,4 +19,4 @@ camping trip".
 - It needs an account. Your plan sets how many plans you can make; see **Settings → Usage & limits**.
 - Only your description and the chosen time frame are sent to the AI service, not your other tasks.
 - Suggestions can be wrong or incomplete. Check them before you save.
-- If the service is busy or your allowance is used up, Alondra1 says so; everything else keeps working.
+- If the service is busy or your allowance is used up, Hey Genda says so; everything else keeps working.

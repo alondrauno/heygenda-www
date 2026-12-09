@@ -32,8 +32,15 @@ jobs:
           echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
       - name: Content and page tests
         run: python -I -m unittest discover -s tests -t . -v
+      - name: Discovery page records (fails on invalid records; warns when a review is due)
+        run: python -I tools/resources_check.py --stale
       - name: Build (dev and prod variants)
         run: python -I build.py --out dist
+      # Hey Genda rename (AL1-SPEC-0017 §21.1): source and both built variants carry no unauthorised legacy names.
+      - name: Legacy-branding scan (source, dist/dev, dist/prod)
+        run: |
+          python -I scripts/legacy_brand_scan.py --self-test
+          python -I scripts/legacy_brand_scan.py --artifact dist
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
@@ -131,24 +138,27 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the image
-        run: docker build -t alondra1-landing:ci .
+        run: docker build -t heygenda-landing:ci .
       # The self-hosted runner keeps Docker state between jobs: remove this job's own leftovers first.
       - name: Remove leftovers of an earlier run
         run: docker rm -f landing-prod landing-dev 2> /dev/null || true
       - name: Smoke test both variants (read-only, as deployed)
         run: |
-          run() { docker run -d --name "landing-$1" -e ALONDRA1_ENVIRONMENT="$1" -p "127.0.0.1:$2:8080" --read-only \
-            --tmpfs /tmp --tmpfs /etc/nginx/conf.d:uid=101,gid=101 --cap-drop ALL --security-opt no-new-privileges:true alondra1-landing:ci; }
+          run() { docker run -d --name "landing-$1" -e HEYGENDA_ENVIRONMENT="$1" -p "127.0.0.1:$2:8080" --read-only \
+            --tmpfs /tmp --tmpfs /etc/nginx/conf.d:uid=101,gid=101 --cap-drop ALL --security-opt no-new-privileges:true heygenda-landing:ci; }
           run prod 8080; run dev 8081
           for port in 8080 8081; do for i in $(seq 1 20); do curl -fsS "http://127.0.0.1:$port/healthz" && break; sleep 1; done; done
           test "$(curl -fsS http://127.0.0.1:8080/healthz)" = "ok"
           curl -fsS http://127.0.0.1:8080/ | grep -q 'Your everyday tasks,'
           curl -fsS http://127.0.0.1:8080/ | grep -q 'data-theme-choice="dark"'
-          curl -fsS http://127.0.0.1:8080/ | grep -q '<link rel="canonical" href="https://alondra1.com/">'
-          curl -fsS http://127.0.0.1:8081/ | grep -q '<link rel="canonical" href="https://alondra1.dev/">'
+          curl -fsS http://127.0.0.1:8080/ | grep -q '<link rel="canonical" href="https://heygenda.com/">'
+          curl -fsS http://127.0.0.1:8081/ | grep -q '<link rel="canonical" href="https://heygenda.dev/">'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/missing)" = 404
           prod="$(curl -fsSI http://127.0.0.1:8080/)"; dev="$(curl -fsSI http://127.0.0.1:8081/)"
-          echo "$prod" | grep -qi '^content-security-policy:'
+          echo "$prod" | grep -qi '^content-security-policy:.*script-src .self. https://\*\.googletagmanager\.com'
+          echo "$dev" | grep -qi '^content-security-policy:'
+          ! echo "$dev" | grep -qi '^content-security-policy:.*google'
+          ! curl -fsS http://127.0.0.1:8081/ | grep -q 'data-gtm-id'
           echo "$prod" | grep -qi '^x-content-type-options: nosniff'
           ! echo "$prod" | grep -qi '^server: nginx/'
           ! echo "$prod" | grep -qi '^x-robots-tag:'
@@ -156,11 +166,11 @@ jobs:
           curl -fsS http://127.0.0.1:8081/robots.txt | grep -q 'Disallow: /'
           css="$(curl -fsS http://127.0.0.1:8080/ | grep -o '/assets/styles\.[0-9a-f]*\.css')"
           curl -fsSI "http://127.0.0.1:8080${css}" | grep -qi 'immutable'
-          test "$(docker inspect -f '{{.Config.User}}' alondra1-landing:ci)" != "root"
+          test "$(docker inspect -f '{{.Config.User}}' heygenda-landing:ci)" != "root"
       - name: Refuse to start without an environment
         run: |
-          ! docker run --rm alondra1-landing:ci
-          ! docker run --rm -e ALONDRA1_ENVIRONMENT=staging alondra1-landing:ci
+          ! docker run --rm heygenda-landing:ci
+          ! docker run --rm -e HEYGENDA_ENVIRONMENT=staging heygenda-landing:ci
       - name: Container logs
         if: always()
         run: docker logs landing-prod || true; docker logs landing-dev || true

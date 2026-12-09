@@ -3,12 +3,12 @@ id: a12
 slug: ai-for-everyday-planning
 title: Using AI for everyday planning, sensibly
 description: What an AI planner is good at, where it goes wrong, and how Plan for me keeps you in control.
-category: using-alondra1
+category: using-heygenda
 tags: [plan-for-me, ai]
 status: review
 publishedAt: 2026-11-29
 updatedAt: 2026-11-29
-author: Alondra1
+author: Hey Genda
 relatedArticleIds: [a01, a04]
 templateIds: [summer-vacation, weekly-meal-plan]
 ---
@@ -28,7 +28,7 @@ camping trip", "get ready to move flat": it can turn a goal into a first draft o
 - It can be generic, or miss something important to you.
 - It can simply be wrong. Treat the result as a draft, not an answer.
 
-## How Plan for me works in Alondra1
+## How Plan for me works in Hey Genda
 
 You describe your goal and optionally a time frame. Plan for me suggests a list, and you see it as a preview: rename,
 reorder, remove or add tasks. **Nothing is saved until you choose Save.** Then the tasks are ordinary tasks in your
@@ -45,7 +45,7 @@ a useful one. Mention who, when and any constraints.
 ## When not to use it
 
 For lists you make often, a template is faster and always the same: see [task templates](/templates/). For your daily
-plan, your own judgment is better: see [how to plan your day](/articles/plan-your-day-with-a-to-do-list/).
+plan, your own judgment is better: see [how to plan your day](/articles/ai-daily-planner/).
 
 ## Try the example
 

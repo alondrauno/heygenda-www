@@ -1,4 +1,4 @@
-"""UI quality gate for the public website (AL1-SPEC-0014 §10; alondra1-strategy quality/UI-QUALITY-GATE.md).
+"""UI quality gate for the public website (AL1-SPEC-0014 §10; heygenda-strategy quality/UI-QUALITY-GATE.md).
 
     python -I tools/quality_gate.py              # run every required check on the staged snapshot, write the report
     python -I tools/quality_gate.py --check      # pre-commit: a passing report for exactly the staged tree?
@@ -121,7 +121,7 @@ def gate() -> int:
                    "command": "CI job ui-visual (pinned Playwright container)", "seconds": 0})
     status = "passed" if all(c["status"] == "passed" for c in checks if c["required"]) else "failed"
     report = {
-        "repository": "alondra1-www", "spec": "AL1-SPEC-0014", "tree": tree, "head": git("rev-parse", "HEAD", check=False),
+        "repository": "heygenda-www", "spec": "AL1-SPEC-0014", "tree": tree, "head": git("rev-parse", "HEAD", check=False),
         "designSystem": design_version(), "configHash": config_hash(), "environment": "local",
         "runner": {"os": platform.platform(), "python": platform.python_version(),
                    "node": subprocess.run([NODE, "--version"], capture_output=True, text=True).stdout.strip(),

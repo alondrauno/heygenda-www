@@ -1,11 +1,11 @@
 name: Dev feedback
-description: A problem or an idea from the Alondra1 Dev (test) version.
+description: A problem or an idea from the Hey Genda Dev (test) version.
 labels: [dev-feedback]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for testing Alondra1. **This page is public.** Do not include personal data, email addresses,
+        Thank you for testing Hey Genda. **This page is public.** Do not include personal data, email addresses,
         sign-in codes, or screenshots that show private tasks, notes or mail.
   - type: dropdown
     id: app

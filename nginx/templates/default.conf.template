@@ -1,11 +1,11 @@
-# Alondra1 landing: static files on :8080 behind the Cloudflare Tunnel connector (TLS and www -> apex at the edge).
-# Rendered at container start from this template (nginx envsubst): ALONDRA1_ENVIRONMENT selects the variant built for
-# dev or prod; 05-alondra1-environment.sh refuses anything else.
+# Hey Genda landing: static files on :8080 behind the Cloudflare Tunnel connector (TLS and www -> apex at the edge).
+# Rendered at container start from this template (nginx envsubst): HEYGENDA_ENVIRONMENT selects the variant built for
+# dev or prod; 05-heygenda-environment.sh refuses anything else.
 server {
   listen 8080;
   listen [::]:8080;
   server_name _;
-  root /usr/share/nginx/html/${ALONDRA1_ENVIRONMENT};
+  root /usr/share/nginx/html/${HEYGENDA_ENVIRONMENT};
   index index.html;
 
   server_tokens off;
@@ -19,7 +19,7 @@ server {
   gzip_types text/css application/javascript image/svg+xml application/xml text/plain;
 
   include /etc/nginx/snippets/security-headers.inc;
-  include /etc/nginx/snippets/env-${ALONDRA1_ENVIRONMENT}.inc;
+  include /etc/nginx/snippets/env-${HEYGENDA_ENVIRONMENT}.inc;
 
   location = /healthz {
     access_log off;
@@ -30,14 +30,14 @@ server {
   # Fingerprinted CSS/JS: safe to cache forever.
   location /assets/ {
     include /etc/nginx/snippets/security-headers.inc;
-    include /etc/nginx/snippets/env-${ALONDRA1_ENVIRONMENT}.inc;
+    include /etc/nginx/snippets/env-${HEYGENDA_ENVIRONMENT}.inc;
     add_header Cache-Control "public, max-age=31536000, immutable" always;
     try_files $uri =404;
   }
 
   location /images/ {
     include /etc/nginx/snippets/security-headers.inc;
-    include /etc/nginx/snippets/env-${ALONDRA1_ENVIRONMENT}.inc;
+    include /etc/nginx/snippets/env-${HEYGENDA_ENVIRONMENT}.inc;
     add_header Cache-Control "public, max-age=604800" always;
     try_files $uri =404;
   }
@@ -47,9 +47,20 @@ server {
     return 301 /downloads/;
   }
 
+  # Renamed articles (front matter previousSlugs, AL1-SPEC-0021 §3 slugs): one rule per old slug, kept in step with the
+  # content by tests/test_site.py ArticleRedirects.
+  location ~ ^/articles/plan-a-birthday-party/?$ { return 301 /articles/party-planning-checklist/; }
+  location ~ ^/articles/plan-a-vacation/?$ { return 301 /articles/shared-trip-planning-checklist/; }
+  location ~ ^/articles/household-chores-list/?$ { return 301 /articles/shared-family-todo-list/; }
+  location ~ ^/articles/exam-preparation-plan/?$ { return 301 /articles/exam-study-plan/; }
+  location ~ ^/articles/plan-your-day-with-a-to-do-list/?$ { return 301 /articles/ai-daily-planner/; }
+
+  # The prompt library moved to the product's name, Plan for me (GAP-102): build.py IDEAS_OLD_PATHS, test PlanForMeIdeas.
+  location ~ ^/magic-list(/ideas)?/?$ { return 301 /plan-for-me/ideas/; }
+
   location / {
     include /etc/nginx/snippets/security-headers.inc;
-    include /etc/nginx/snippets/env-${ALONDRA1_ENVIRONMENT}.inc;
+    include /etc/nginx/snippets/env-${HEYGENDA_ENVIRONMENT}.inc;
     add_header Cache-Control "no-cache" always;
     try_files $uri $uri/ =404;
   }

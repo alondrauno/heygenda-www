@@ -1,11 +1,11 @@
-"""Build the Alondra1 public website into static folders, one per environment.
+"""Build the Hey Genda public website into static folders, one per environment.
 
 Standard library only. Content data: config/site.json (plans, platforms, links, per-environment overlays),
 config/use-cases.json, config/templates.json, config/features.json (availability manifest), config/screenshots.json,
 config/legal.json, and Markdown in content/ (articles, pages, docs; see sitegen.py). One image carries both variants
-and nginx serves the one named by ALONDRA1_ENVIRONMENT, so prod runs exactly the image that passed in dev.
-Environment variables (SITE_URL, LOGIN_URL, REGISTER_URL, PRIVACY_URL, TERMS_URL, CONTACT_URL, GTM_ID) still override
-values for local builds.
+and nginx serves the one named by HEYGENDA_ENVIRONMENT, so prod runs exactly the image that passed in dev.
+Environment variables (SITE_URL, LOGIN_URL, REGISTER_URL, PRIVACY_URL, TERMS_URL, CONTACT_URL) still override values for
+local builds. Google Tag Manager is never taken from the environment: only the prod variant carries it (config/site.json).
 
     python build.py                    # -> dist/dev and dist/prod
     python build.py --env prod         # -> dist/ (one variant)
@@ -29,6 +29,7 @@ from pathlib import Path
 # `python -I build.py` (CI, Dockerfile) leaves the script's folder off sys.path; the sibling module is part of this build.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sitegen  # noqa: E402
+import resources  # noqa: E402
 from sitegen import ContentError
 
 ROOT = Path(__file__).resolve().parent
@@ -36,29 +37,54 @@ CONFIG = ROOT / "config" / "site.json"
 LEGAL = ROOT / "config" / "legal.json"
 USE_CASES = ROOT / "config" / "use-cases.json"
 SCREENSHOTS = ROOT / "config" / "screenshots.json"
+ARTICLE_SHOTS = ROOT / "config" / "article-shots.json"
+FEATURE_SHOTS = ROOT / "config" / "feature-shots.json"
+# Feature pages beyond /features/ (AL1-SPEC-0010 §4.1): path -> content/pages/<slug>.md. A page with status review is
+# built on dev only, like an article in review, until the owner publishes it.
+FEATURE_PAGES = {"/features/shared-lists/": "shared-lists"}
 LEGAL_DIR = ROOT / "src" / "legal"
 # slug -> (page title, meta description). Each is built to /<slug>/index.html from src/legal/<slug>.html.
+# Routes and contents follow AL1-SPEC-0023 §11.2; existing URLs (/privacy/, /terms/, /contact/) are kept.
 LEGAL_PAGES = {
-    "privacy": ("Privacy policy", "What personal data Alondra1 processes, why, where, for how long, and your rights."),
-    "terms": ("Terms of use", "The terms for using the Alondra1 apps, website and cloud."),
-    "contact": ("Contact", "How to reach Alondra1, and the legal notice."),
+    "legal": ("Legal notice", "Who operates Hey Genda: Internal Sea B.V., its address, registration and contact details."),
+    "privacy": ("Privacy policy", "What personal data Hey Genda processes, why, where, for how long, and your rights."),
+    "terms": ("Terms of service", "The terms for using the Hey Genda apps, website and cloud, and for paid plans."),
+    "cookies": ("Cookie policy", "Which cookies and similar technologies the Hey Genda website and Web app use, and your choices."),
+    "contact": ("Contact", "How to reach Hey Genda support, business enquiries and the privacy contact."),
 }
-LEGAL_FIELDS = ("operatorName", "operatorAddress", "contactEmail", "privacyEmail", "representative", "registerEntry",
-                "vatId", "supervisoryAuthority", "governingLaw", "emailProvider", "effectiveDate")
+# One version-controlled record of the public operator details (§11.6). A value with a [PLACEHOLDER] keeps the prod
+# variant from publishing the legal pages and analytics, and fails the release gate (python build.py --release-gate).
+LEGAL_FIELDS = ("operatorName", "operatorAddress", "kvkNumber", "vatId", "phone", "supportEmail", "privacyEmail",
+                "helloEmail", "noreplyEmail", "dataProtectionAuthority", "governingLaw", "emailProvider",
+                "termsVersion", "privacyVersion", "effectiveDate", "legalReview")
 PLACEHOLDER = re.compile(r"\[[A-Z][^\]]*\]")
 TEMPLATE = ROOT / "src" / "index.html"
 PAGE_TEMPLATE = ROOT / "src" / "page.html"
 PARTIALS = ROOT / "src" / "partials"
 STATIC = ROOT / "src"  # styles.css, main.js
 PUBLIC = ROOT / "public"  # copied as-is
-# Pinned copy of the design-system tokens (alondra1-strategy design-system/tokens, AL1-SPEC-0014 §4.2).
+# Pinned copy of the design-system tokens (heygenda-strategy design-system/tokens, AL1-SPEC-0014 §4.2).
 DESIGN = ROOT / "design"
 DATASET = ROOT / "config" / "screenshot-dataset.json"
 
-# The four consumer plans (readiness spec §8, decision D-014). Approved planned prices; Enterprise is never public.
+# The four consumer plans (readiness spec §8, decision D-014). Approved planned prices (D-026, AL1-SPEC-0023 §3) come
+# from the backend's billing catalog (config/billing-catalog.json, checked by tools/catalog_check.py): PLAN_PRICES is
+# the annual price, PLAN_MONTHLY the monthly one; Enterprise is never public.
 PLAN_IDS = ("unregistered", "free", "personal", "family")
-PLAN_PRICES = {"unregistered": "€0", "free": "€0", "personal": "€10", "family": "€25"}
 PAID_PLAN_IDS = ("personal", "family")
+CATALOG = json.loads((ROOT / "config" / "billing-catalog.json").read_text(encoding="utf-8"))
+
+
+def _cents(value: int) -> str:
+    return f"€{value // 100}" if value % 100 == 0 else f"€{value / 100:.2f}"
+
+
+if CATALOG.get("currency") != "EUR" or set(CATALOG.get("plans", {})) != set(PAID_PLAN_IDS):
+    raise SystemExit("config/billing-catalog.json: EUR prices for exactly the paid plans personal and family")
+PLAN_PRICES = {"unregistered": "€0", "free": "€0", **{p: _cents(CATALOG["plans"][p]["year"]) for p in PAID_PLAN_IDS}}
+PLAN_MONTHLY = {p: _cents(CATALOG["plans"][p]["month"]) for p in PAID_PLAN_IDS}
+# Payments are deferred (D-006): while the catalog says checkout is unavailable, every paid plan says so.
+NOT_FOR_SALE = re.compile(r"nothing can be bought|payments are not open", re.I)
 PAID_ONLY_WORDS = re.compile(r"\b(sync|cloud files?|files? in the cloud|cloud storage)\b", re.I)
 PLATFORM_IDS = ("windows", "macos", "android", "ios", "tablet", "web")
 ENVIRONMENTS = ("dev", "prod")
@@ -73,6 +99,8 @@ LINK_ENV = {
     "privacy": "PRIVACY_URL",
     "terms": "TERMS_URL",
     "contact": "CONTACT_URL",
+    "legal": "LEGAL_URL",
+    "cookies": "COOKIES_URL",
     "account": "ACCOUNT_URL",  # account management (devices, deletion); sign-in itself is "login"
 }
 
@@ -124,18 +152,28 @@ def load_config(path: Path = CONFIG, env: dict[str, str] | None = None, environm
     for key, var in LINK_ENV.items():
         if env.get(var) is not None and env.get(var) != "":
             config["links"][key] = env[var].strip()
-    # Google Tag Manager: from the environment (prod only) or GTM_ID; never in a noindex (dev) variant.
-    config["gtmId"] = (env.get("GTM_ID") or gtm_default).strip()
-    if config["noindex"]:
-        config["gtmId"] = ""
+    # Google Tag Manager (and with it Google Analytics) is a production-only switch: environments.prod.gtmId. Dev
+    # (alondra1.dev, heygenda.dev), local builds and any noindex variant never carry it, whatever the environment
+    # variables say; a container id configured for another environment is refused rather than ignored.
+    if gtm_default and environment != "prod":
+        raise ConfigError(f"environments.{environment}.gtmId: Google Tag Manager is for the prod variant only")
+    config["gtmId"] = gtm_default.strip() if environment == "prod" and not config["noindex"] else ""
     config["useCases"] = load_use_cases()
     config["screenshots"] = load_screenshots()
     config["entitlements"] = json.loads(ENTITLEMENTS.read_text(encoding="utf-8"))
     try:
         config["templates"] = sitegen.load_templates()
         config["features"] = sitegen.load_features()
+        config["prompts"] = sitegen.load_prompts({t["id"] for t in config["templates"]}, sitegen.article_ids())
     except ContentError as error:
         raise ConfigError(str(error)) from None
+    config["articleShots"] = load_article_shots({p["id"] for p in config["prompts"]}, {t["id"] for t in config["templates"]})
+    config["featureShots"] = load_feature_shots()
+    # References are checked against every template; prod builds only the published ones (a template in review goes
+    # with its article in review).
+    config["templateIds"] = {t["id"] for t in config["templates"]}
+    if environment == "prod":
+        config["templates"] = [t for t in config["templates"] if t.get("status", "published") == "published"]
     validate(config)
     return config
 
@@ -188,6 +226,26 @@ SHOT_FIELDS = ("files", "webp", "width", "height", "sha256", "wallpaper", "wallp
                "source", "command", "viewport")
 
 
+# Product pictures show the product as customers get it (AL1-SPEC-0017): "Hey Genda", never the former name or a
+# development build's DEV badge. A capture recorded before the rename, from a former host or build name, or from a
+# development flavor or environment is refused, so stale pictures fail the build instead of reaching the website.
+REBRAND_DATE = "2026-12-05"
+PRE_REBRAND_SOURCE = re.compile(r"alondra1\.dev|(?<![.\w])alondra1(?![.\w])|\bdev flavor\b|testDev\w*|HeyGendaEnvironment=dev|\(Dev\b",
+                                re.IGNORECASE)  # the Android package name com.alondra1.app is not a brand
+
+
+def check_current_brand(where: str, entry: dict) -> None:
+    """Refuses a capture made before the rename or from a pre-rename or development build (see REBRAND_DATE)."""
+    captured = str(entry.get("captured", ""))
+    if captured < REBRAND_DATE:
+        raise ConfigError(f"{where}: captured {captured or '?'} is before the rename to Hey Genda ({REBRAND_DATE}); "
+                          "recapture it from a current build")
+    found = PRE_REBRAND_SOURCE.search(f"{entry.get('source', '')} {entry.get('command', '')}")
+    if found:
+        raise ConfigError(f"{where}: source names {found.group(0)!r} (a former name or a development build with the "
+                          "DEV badge); recapture it as customers see Hey Genda")
+
+
 def design_tokens() -> dict:
     return {name: json.loads((DESIGN / "tokens" / f"{name}.json").read_text(encoding="utf-8"))
             for name in ("colors", "typography", "spacing", "components")}
@@ -217,6 +275,7 @@ def load_screenshots(path: Path | None = None) -> dict:
                     raise ConfigError(f"screenshots.{sid}.{theme}: {key} is required (manifest, §9)")
             if entry["wallpaper"] != "mountains" or entry["wallpaperSha256"] != wallpaper:
                 raise ConfigError(f"screenshots.{sid}.{theme}: the approved mountain wallpaper is required")
+            check_current_brand(f"screenshots.{sid}.{theme}", entry)
             for name in list(entry["files"].values()) + list(entry["webp"].values()):
                 if not (PUBLIC / "images" / name).is_file():
                     raise ConfigError(f"screenshots.{sid}.{theme}: missing public/images/{name}")
@@ -225,6 +284,77 @@ def load_screenshots(path: Path | None = None) -> dict:
                 raise ConfigError(f"screenshots.{sid}.{theme}: {widest} does not match its recorded sha256")
         if (themes["light"]["width"], themes["light"]["height"]) != (themes["dark"]["width"], themes["dark"]["height"]):
             raise ConfigError(f"screenshots.{sid}: light and dark captures must have the same size")
+    return shots
+
+
+ARTICLE_SHOT_KINDS = ("prompt", "result", "list")
+ARTICLE_SHOT_FIELDS = ("captured", "source", "viewport", "command")
+
+
+def _check_article_shot(where: str, shot: dict, alt: bool = True, folder: str = "articles") -> None:
+    if alt and not shot.get("alt"):
+        raise ConfigError(f"{where}: alt is required")
+    themes = shot.get("themes", {})
+    if tuple(sorted(themes)) != tuple(sorted(THEMES)):
+        raise ConfigError(f"{where}: needs exactly a light and a dark capture (paired, §9)")
+    for theme, entry in themes.items():
+        if entry.get("wallpaper") != "mountains" or not entry.get("captureSha256"):
+            raise ConfigError(f"{where}.{theme}: the mountain wallpaper and the original's sha256 are required")
+        if not entry.get("files") or not entry.get("webp") or not entry.get("width") or not entry.get("height"):
+            raise ConfigError(f"{where}.{theme}: files, webp, width and height are required")
+        for name in list(entry["files"].values()) + list(entry["webp"].values()):
+            if not re.fullmatch(rf"{folder}/[a-z0-9-]+\.(png|webp)", name) or not (PUBLIC / "images" / name).is_file():
+                raise ConfigError(f"{where}.{theme}: missing or misnamed public/images/{name}")
+    if (themes["light"]["width"], themes["light"]["height"]) != (themes["dark"]["width"], themes["dark"]["height"]):
+        raise ConfigError(f"{where}: light and dark captures must have the same size")
+
+
+def load_article_shots(prompt_ids: set[str], template_ids: set[str], path: Path | None = None) -> dict:
+    """Real captures of a website prompt in Plan for me, the plan the AI returned and the saved list, plus template
+    import previews (AL1-SPEC-0021 §9). Only for known prompts and templates, with their provenance and AI call count."""
+    path = path or ARTICLE_SHOTS
+    if not path.is_file():
+        return {"prompts": {}, "templates": {}}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for pid, entry in data.get("prompts", {}).items():
+        where = f"article-shots.prompts.{pid}"
+        if pid not in prompt_ids:
+            raise ConfigError(f"{where}: unknown prompt")
+        for key in ARTICLE_SHOT_FIELDS + ("provider", "prompt", "title"):
+            if not entry.get(key):
+                raise ConfigError(f"{where}: {key} is required (provenance)")
+        check_current_brand(where, entry)
+        if not isinstance(entry.get("generateCalls"), int) or not entry.get("tasks"):
+            raise ConfigError(f"{where}: generateCalls and the returned tasks are required")
+        if tuple(sorted(entry.get("shots", {}))) != tuple(sorted(ARTICLE_SHOT_KINDS)):
+            raise ConfigError(f"{where}: needs the {', '.join(ARTICLE_SHOT_KINDS)} captures")
+        for kind in ARTICLE_SHOT_KINDS:
+            _check_article_shot(f"{where}.{kind}", entry["shots"][kind])
+    for tid, entry in data.get("templates", {}).items():
+        where = f"article-shots.templates.{tid}"
+        if tid not in template_ids:
+            raise ConfigError(f"{where}: unknown template")
+        for key in ARTICLE_SHOT_FIELDS:
+            if not entry.get(key):
+                raise ConfigError(f"{where}: {key} is required (provenance)")
+        check_current_brand(where, entry)
+        _check_article_shot(where, entry, alt=False)
+    return {"prompts": data.get("prompts", {}), "templates": data.get("templates", {})}
+
+
+def load_feature_shots(path: Path | None = None) -> dict:
+    """Real captures for the feature pages (AL1-SPEC-0010 §4.1), with their provenance, in light and dark."""
+    path = path or FEATURE_SHOTS
+    if not path.is_file():
+        return {}
+    shots = json.loads(path.read_text(encoding="utf-8"))["shots"]
+    for sid, entry in shots.items():
+        where = f"feature-shots.{sid}"
+        for key in ARTICLE_SHOT_FIELDS + ("alt",):
+            if not entry.get(key):
+                raise ConfigError(f"{where}: {key} is required (provenance)")
+        check_current_brand(where, entry)
+        _check_article_shot(where, entry, folder="features")
     return shots
 
 
@@ -261,18 +391,18 @@ def validate(config: dict) -> None:
             raise ConfigError("demo.path must be a plain path segment (no scheme, host or query: never an open redirect)")
         if environment != "local" and not config.get("webAppUrl", "").startswith("https://"):
             raise ConfigError("demo.enabled needs an https webAppUrl for the environment")
-    if environment == "dev" and not config["siteUrl"].endswith("alondra1.dev"):
+    if environment == "dev" and not config["siteUrl"].endswith("heygenda.dev"):
         raise ConfigError("the dev variant must use a dev hostname")
 
     def is_dev_name(value: str) -> bool:
-        return "alondra1.dev" in value or "dev.alondra1.com" in value  # dev zone, and the former dev names
+        return any(n in value for n in ("heygenda.dev", "alondra1.dev", "dev.heygenda.com"))  # dev zone, former dev names
 
     if environment == "prod" and (
             is_dev_name(config["siteUrl"]) or is_dev_name(config.get("webAppUrl", ""))
             or any(is_dev_name(value) for value in config["links"].values())):
         raise ConfigError("the prod variant must not contain a dev hostname")
     if config.get("gtmId") and not re.fullmatch(r"GTM-[A-Z0-9]{4,12}", config["gtmId"]):
-        raise ConfigError(f"GTM_ID must look like GTM-XXXXXXX, got {config['gtmId']!r}")
+        raise ConfigError(f"environments.prod.gtmId must look like GTM-XXXXXXX, got {config['gtmId']!r}")
 
     validate_plans(config)
 
@@ -314,7 +444,17 @@ def validate_plans(config: dict) -> None:
         if plan["price"] != PLAN_PRICES[plan["id"]]:
             raise ConfigError(f"plan {plan['id']!r}: price must be the approved {PLAN_PRICES[plan['id']]}")
         if plan["id"] in PAID_PLAN_IDS and plan.get("period") != "per year":
-            raise ConfigError(f"plan {plan['id']!r}: paid plans are billed per year")
+            raise ConfigError(f"plan {plan['id']!r}: price is the annual price, period 'per year'")
+        if plan["id"] in PAID_PLAN_IDS and plan.get("monthlyPrice") != PLAN_MONTHLY[plan["id"]]:
+            raise ConfigError(f"plan {plan['id']!r}: monthlyPrice must be the approved {PLAN_MONTHLY[plan['id']]}")
+        if plan["id"] not in PAID_PLAN_IDS and plan.get("monthlyPrice"):
+            raise ConfigError(f"plan {plan['id']!r}: only paid plans have a monthly price")
+        if plan["id"] in PAID_PLAN_IDS and not CATALOG["checkout_available"] and not NOT_FOR_SALE.search(plan.get("availability", "")):
+            raise ConfigError(f"plan {plan['id']!r}: checkout is not available (billing catalog), say nothing can be bought yet")
+        if plan["id"] == "family" and f"{CATALOG['plans']['family']['included_seats']} people included" not in plan.get("extra", ""):
+            raise ConfigError("plan 'family': the people included must match the billing catalog")
+        if re.search(r"introductory|€1\b|trial", json.dumps(plan, ensure_ascii=False), re.I):
+            raise ConfigError(f"plan {plan['id']!r}: no introductory offer or trial is authorized (D-026)")
         if plan["ctaKind"] not in ("get-app", "sign-in", "demo"):
             raise ConfigError(f"plan {plan['id']!r}: ctaKind must be get-app, sign-in or demo (never a checkout)")
         if plan["id"] not in PAID_PLAN_IDS:
@@ -336,8 +476,10 @@ def validate_plans(config: dict) -> None:
     # Free accounts never get files on tasks; without an account they stay on the device (shared lists spec §3.9).
     if rows.get("cloud-files", [[""]] * 4)[1][0] != "no" or rows["cloud-files"][0][0] not in ("no", "partial"):
         raise ConfigError("entitlements: no files on tasks for Free, device-only at most without an account (T18)")
-    if [cell[1] for cell in rows.get("price", [])] != [PLAN_PRICES[p] for p in PLAN_IDS]:
+    if [cell[1] for cell in rows.get("price", [])] != [price_pair_text(p) for p in PLAN_IDS]:
         raise ConfigError("entitlements: the price row must match the approved prices")
+    if "intro" in rows:
+        raise ConfigError("entitlements: no introductory offer is authorized (D-026)")
     for plan in plans:
         for key in ("for", "excludes", "availability"):
             if not plan.get(key):
@@ -510,7 +652,7 @@ def hero_shot(config: dict) -> str:
     if "android-myday" not in config["screenshots"]:
         return ""
     return (f'<figure class="device" data-shot="android-myday">{shot_pair(config, "android-myday", SHOT_SIZES["android"])}'
-            f'<figcaption class="visually-hidden">The Alondra1 Android app, My Day (test version)</figcaption></figure>')
+            f'<figcaption class="visually-hidden">The Hey Genda Android app, My Day (test version)</figcaption></figure>')
 
 
 def _srcset(files: dict) -> str:
@@ -524,14 +666,21 @@ def shot_pair(config: dict, sid: str, sizes: str) -> str:
     """The light and the dark capture of one screen. Only the effective theme's set is downloaded (T31): the real
     sources sit in data- attributes and main.js loads the active set (and the other one when the visitor switches);
     without JavaScript the light capture is shown. width/height reserve the space, so nothing shifts."""
-    shot = config["screenshots"][sid]
+    return shot_pictures(config["screenshots"][sid], sizes)
+
+
+def shot_pictures(shot: dict, sizes: str, alt: str = "", lazy: bool = False) -> str:
+    """shot_pair for any manifest entry with themes (light/dark: files, webp, width, height) and an alt text."""
+    if alt:
+        shot = {**shot, "alt": alt}
+    lazy_attr = ' loading="lazy"' if lazy else ""
     out = []
     for theme in THEMES:
         entry = shot["themes"][theme]
         files = entry["files"]
         widest = files[max(files, key=int)]
         img = (f'<img src="{PLACEHOLDER_IMG}" data-src="/images/{esc(widest)}" data-srcset="{_srcset(files)}" sizes="{sizes}" '
-               f'alt="{esc(shot["alt"])}" width="{entry["width"]}" height="{entry["height"]}" decoding="async" '
+               f'alt="{esc(shot["alt"])}" width="{entry["width"]}" height="{entry["height"]}" decoding="async"{lazy_attr} '
                f'data-theme-shot="{theme}">')
         out.append(f'<picture class="shot--{theme}"><source type="image/webp" data-srcset="{_srcset(entry["webp"])}" '
                    f'sizes="{sizes}">{img}</picture>')
@@ -605,15 +754,15 @@ FEATURE_ROWS = (
      "My Day is your list for today and starts fresh every morning. Planned, Upcoming and Overdue keep everything with "
      "a date in view.",
      ["My Day, Planned, Upcoming and Overdue", "Due dates, times and repeating tasks", "Reminders on your devices"],
-     "Alondra1 on the Web (test version), My Day."),
+     "Hey Genda on the Web (test version), My Day."),
     ("windows-lists", "A list for every part of life",
      "Groceries, trips, the household: lists with emoji and colors, grouped the way you think, with steps for bigger jobs.",
      ["Lists and groups", "Steps with progress", "Tags across lists", "Files on tasks (Personal and Friends & Family)"],
-     "Alondra1 for Windows (test version), a list."),
+     "Hey Genda for Windows (test version), a list."),
     ("android-lists", "Your lists in your pocket",
      "The same lists on your phone: tick things off in the shop, add an idea on the way, check what is due.",
      ["Quick add from My Day", "Important tasks marked with a star", "Works offline"],
-     "Alondra1 for Android (test version), a list."),
+     "Hey Genda for Android (test version), a list."),
 )
 
 
@@ -781,25 +930,71 @@ def plan_action(config: dict, plan: dict) -> str:
     return f'<div class="plan-action">{button}{note}</div>'
 
 
+def euros(text: str) -> float:
+    return float(text.lstrip("€").replace(",", "."))
+
+
+def money(value: float) -> str:
+    return f"€{value:.0f}" if value == int(value) else f"€{value:.2f}"
+
+
+def price_pair_text(plan_id: str) -> str:
+    """The compare-table price cell: annual and monthly for paid plans."""
+    if plan_id not in PAID_PLAN_IDS:
+        return PLAN_PRICES[plan_id]
+    return f"{PLAN_PRICES[plan_id]} a year or {PLAN_MONTHLY[plan_id]} a month"
+
+
+def annual_saving_percent(plan: dict) -> int:
+    """Saving of the annual price against twelve monthly payments, from the displayed prices; rounded down, so the
+    site never claims more than the real saving (AL1-SPEC-0023 §3.1)."""
+    twelve = euros(plan["monthlyPrice"]) * 12
+    return int((twelve - euros(plan["price"])) * 100 // twelve)
+
+
 def price_html(plan: dict) -> str:
-    period = f'<span class="plan-period">{esc(plan["period"])}</span>' if plan.get("period") else ""
-    return f'<p class="plan-price">{esc(plan["price"])}{period}</p>'
+    """Annual by default; the monthly variant is revealed by the cadence toggle (main.js). The actual amount billed and
+    its frequency are always shown next to a monthly equivalent."""
+    if not plan.get("monthlyPrice"):
+        period = f'<span class="plan-period">{esc(plan["period"])}</span>' if plan.get("period") else ""
+        return f'<p class="plan-price">{esc(plan["price"])}{period}</p>'
+    annual, monthly = plan["price"], plan["monthlyPrice"]
+    equivalent = money(euros(annual) / 12)
+    saving = annual_saving_percent(plan)
+    return (f'<div class="plan-prices">'
+            f'<p class="plan-price" data-cadence="year">{esc(annual)}<span class="plan-period">per year</span></p>'
+            f'<p class="plan-billing" data-cadence="year">{esc(equivalent)} a month, billed {esc(annual)} once a year. '
+            f'Save {saving}% against monthly.</p>'
+            f'<p class="plan-price" data-cadence="month" hidden>{esc(monthly)}<span class="plan-period">per month</span></p>'
+            f'<p class="plan-billing" data-cadence="month" hidden>Billed {esc(monthly)} every month. '
+            f'{esc(money(euros(monthly) * 12))} over a year.</p></div>')
+
+
+def cadence_toggle(config: dict) -> str:
+    """Annual / monthly switch for the plan cards. Without JavaScript the annual prices stay visible."""
+    paid = [p for p in config["plans"] if p.get("monthlyPrice")]
+    saving = min(annual_saving_percent(p) for p in paid) if paid else 0
+    return (f'<div class="cadence-toggle" role="group" aria-label="Billing period">'
+            f'<button type="button" data-cadence-choice="year" aria-pressed="true">Annual'
+            f'<span class="cadence-save">save {saving}%</span></button>'
+            f'<button type="button" data-cadence-choice="month" aria-pressed="false">Monthly</button></div>')
 
 
 def plan_cards(config: dict, heading: str = "h3") -> str:
     """Four equal plan cards: who it is for, what it includes, what it does not, availability and an honest action."""
     out = []
+    sub = f"h{int(heading[1]) + 1}"  # the hidden list headings sit one level below the plan name (WCAG heading order)
     for p in config["plans"]:
         inc = "".join(f'<li>{icon("check", "icon", 20)}<span>{esc(x)}</span></li>' for x in p["includes"])
         exc = "".join(f'<li>{icon("close", "icon", 20)}<span>{esc(x)}</span></li>' for x in p.get("excludes", []))
-        exc_html = f'<div><h4 class="visually-hidden">Not included</h4><ul class="check-list check-list--no">{exc}</ul></div>' if exc else ""
+        exc_html = f'<div><{sub} class="visually-hidden">Not included</{sub}><ul class="check-list check-list--no">{exc}</ul></div>' if exc else ""
         featured = " plan--featured" if p.get("featured") else ""
         extra = f'<span class="status">{esc(p["badge"])}</span>' if p.get("badge") else ""
         out.append(f"""<li><article class="plan card{featured}" data-plan="{esc(p["id"])}">
   <{heading} class="plan-name">{esc(p["name"])}{extra}</{heading}>
   {price_html(p)}
   <p class="plan-for">{esc(p["for"])}</p>
-  <div class="plan-lists"><div><h4 class="visually-hidden">Included</h4><ul class="check-list">{inc}</ul></div>{exc_html}</div>
+  <div class="plan-lists"><div><{sub} class="visually-hidden">Included</{sub}><ul class="check-list">{inc}</ul></div>{exc_html}</div>
   {plan_action(config, p)}
 </article></li>""")
     return "\n".join(out)
@@ -807,6 +1002,16 @@ def plan_cards(config: dict, heading: str = "h3") -> str:
 
 def price_notice(config: dict) -> str:
     return (f'<p class="price-notice" role="note">{icon("clock", "icon icon--sm", 18)}<span>{esc(config["priceNotice"])}</span></p>')
+
+
+def retirement_callout() -> str:
+    """The homepage's contextual link to the Microsoft To Do retirement guide (AL1-SPEC-0018 §2)."""
+    return """<section class="section section--compact" aria-labelledby="todo-retire-title">
+      <div class="container"><div class="callout callout--resource">
+        <h2 class="callout-title" id="todo-retire-title">Using Microsoft To Do?</h2>
+        <p>Microsoft To Do is retiring, also for personal accounts. <a href="/microsoft-to-do-alternatives/" data-cta="resource" data-section="home-retirement">Compare alternatives for personal users</a>.</p>
+      </div></div>
+    </section>"""
 
 
 def articles_preview(articles: list[dict]) -> str:
@@ -848,7 +1053,7 @@ def accordion(items: list[tuple[str, str]], prefix: str) -> str:
     return f'<div class="accordion" data-accordion>{"".join(out)}</div>'
 
 
-FAQ_HOME = ("Do I need an account?", "Does Alondra1 work offline?", "What do the plans cost?", "What is Plan for me?",
+FAQ_HOME = ("Do I need an account?", "Does Hey Genda work offline?", "What do the plans cost?", "What is Plan for me?",
             "Can I share lists?", "Which devices can I use?")
 
 
@@ -870,22 +1075,30 @@ def faq_preview(pages: dict) -> str:
 # Chrome: header, footer, banners, analytics
 # ---------------------------------------------------------------------------------------------------------------
 
+# The to-do discovery pages (AL1-SPEC-0018), in the footer's Resources group and the articles index.
+RESOURCE_NAV = (("microsoft-to-do-alternatives", "Microsoft To Do alternatives"), ("best-todo-apps", "Best to-do apps"),
+                ("new-todo-apps", "New to-do apps"), ("open-source-todo-apps", "Open-source to-do apps"))
+
+
 def footer_groups(config: dict) -> str:
     links = config["links"]
     product = [("/features/", "Features"), ("/pricing/", "Plans & Pricing"), ("/downloads/", "Downloads"),
                ("/demo/", "Try the demo"), ("/whats-new/", "What's new")]
     resources = [("/articles/", "Articles"), ("/templates/", "Task templates"), ("/getting-started/", "Getting started"),
-                 ("/docs/", "Documentation"), ("/faq/", "FAQ")]
-    company = [("/about/", "About Alondra1")]
+                 ("/docs/", "Documentation"), ("/faq/", "FAQ")] + [(f"/{slug}/", label) for slug, label in RESOURCE_NAV]
+    company = [("/about/", "About Hey Genda")]
     if links["contact"]:
         company.append((links["contact"], "Contact"))
     company.append(("/feedback/", "Feedback"))
-    for key, label in (("privacy", "Privacy"), ("terms", "Terms")):
-        if links[key]:
-            company.append((links[key], label))
+    # Compact Legal column on every public page (AL1-SPEC-0023 §11.2); links appear once the pages are published.
+    legal = [(links[key], label) for key, label in (("legal", "Legal notice"), ("privacy", "Privacy policy"),
+                                                    ("terms", "Terms of service"), ("cookies", "Cookie policy"))
+             if links.get(key)]
+    groups = [("product", "Product", product), ("resources", "Resources", resources), ("company", "Company", company)]
+    if legal:
+        groups.append(("legal", "Legal", legal))
     out = []
-    for gid, title, items in (("product", "Product", product), ("resources", "Resources", resources),
-                              ("company", "Company", company)):
+    for gid, title, items in groups:
         lis = "".join(f'<li><a {link_attrs(url)}>{esc(label)}</a></li>' for url, label in items)
         out.append(f'<nav class="footer-group" aria-labelledby="footer-{gid}"><h2 class="footer-title" id="footer-{gid}">'
                    f'{title}</h2><ul>{lis}</ul></nav>')
@@ -909,7 +1122,7 @@ def chrome(config: dict, page: str, year: int) -> dict[str, str]:
     current = {k: (' aria-current="page"' if page == k else "") for k in ("features", "pricing", "downloads")}
     values = {
         "BRAND_HREF": "#top" if home else "/",
-        "BRAND_FOOTER_LABEL": "Alondra1, back to top" if home else "Alondra1 home",
+        "BRAND_FOOTER_LABEL": "Hey Genda, back to top" if home else "Hey Genda home",
         "CURRENT_FEATURES": current["features"],
         "CURRENT_PRICING": current["pricing"],
         "CURRENT_DOWNLOADS": current["downloads"],
@@ -919,7 +1132,9 @@ def chrome(config: dict, page: str, year: int) -> dict[str, str]:
         "AUTH_MENU": auth_links(config, "menu"),
         "FOOTER_GROUPS": footer_groups(config),
         "COOKIE_SETTINGS": cookie_settings(config),
+        "ENV_NOTE": env_note(config),
         "YEAR": str(year),
+        "COPYRIGHT_OWNER": f'{esc(config["operatorName"])} · Hey Genda' if config.get("operatorName") else "Hey Genda",
         "ICON_MENU": icon("menu"),
         "ICON_CLOSE": icon("close"),
     }
@@ -995,12 +1210,11 @@ def cookie_settings(config: dict) -> str:
     return '<button class="footer-button" type="button" data-consent-settings hidden>Cookie settings</button>'
 
 
-def env_banner(config: dict) -> str:
-    """Dev is the development and test version: one compact notice on every page, linking to the details."""
+def env_note(config: dict) -> str:
+    """Dev only: a small footer link to the test-version details (the top banner was removed, AL1-SPEC-0026 §2)."""
     if config.get("environment") != "dev":
         return ""
-    return ('<div class="env-banner" role="note"><strong>Test version.</strong> Use test data only; features and data may '
-            'change and nothing is charged. <a href="/test-information/">About the test version</a></div>')
+    return '<p class="footer-env"><a href="/test-information/">Test version: about this site</a></p>'
 
 
 def robots_meta(config: dict) -> str:
@@ -1015,7 +1229,6 @@ def page_values(config: dict, assets: dict, year: int, page: str) -> dict[str, s
         "JS": assets["js"],
         "YEAR": str(year),
         "ROBOTS_META": robots_meta(config),
-        "ENV_BANNER": env_banner(config),
         "CONSENT_BANNER": consent_banner(config),
         **chrome(config, page, year),
     }
@@ -1049,7 +1262,7 @@ def json_ld_text(data: dict) -> str:
 
 def shell(config: dict, assets: dict, year: int, *, path: str, title: str, description: str, body: str, page: str,
           trail: list[tuple[str, str]] | None = None, og_type: str = "website", json_ld: list[dict] | None = None,
-          page_class: str = "") -> str:
+          page_class: str = "", suffix: bool = True) -> str:
     trail = trail or []
     ld = list(json_ld or [])
     if len(trail) >= 2:
@@ -1057,7 +1270,7 @@ def shell(config: dict, assets: dict, year: int, *, path: str, title: str, descr
     ld_html = "".join('<script type="application/ld+json">' + json_ld_text(x) + "</script>" for x in ld)
     values = page_values(config, assets, year, page)
     values.update({
-        "TITLE": esc(f"{title} | Alondra1"), "OG_TITLE": esc(title), "DESCRIPTION": esc(description),
+        "TITLE": esc(f"{title} | Hey Genda" if suffix else title), "OG_TITLE": esc(title), "DESCRIPTION": esc(description),
         "PATH": esc(path), "OG_TYPE": og_type, "JSON_LD": ld_html, "BREADCRUMBS": breadcrumbs(trail),
         "BODY": body, "PAGE_ID": esc(page), "PAGE_CLASS": esc(("page " + page_class).strip()),
     })
@@ -1098,8 +1311,10 @@ def render_home(config: dict, assets: dict, year: int, pages: dict, articles: li
         "MAGIC_LISTS": magic_lists(config),
         "FRIENDS_FAMILY": friends_family(config),
         "PLAN_CARDS": plan_cards(config),
+        "CADENCE_TOGGLE": cadence_toggle(config),
         "PRICE_NOTICE": price_notice(config),
         "ARTICLES": articles_preview(articles),
+        "RETIREMENT_CALLOUT": retirement_callout(),
         "FAQ_PREVIEW": faq_preview(pages),
     })
     return tidy(fill(TEMPLATE.read_text(encoding="utf-8"), values))
@@ -1166,7 +1381,7 @@ def render_downloads(config: dict, assets: dict, year: int) -> str:
     planned = ('<ul class="platform-planned"><li><span class="platform-icon">' + icon("laptop", "icon", 20) +
                '</span><span><strong>Mac</strong> In development. No download yet.</span></li><li><span class="platform-icon">'
                + icon("phone", "icon", 20) + '</span><span><strong>iPhone</strong> In development. No download yet.</span></li></ul>')
-    body = f"""{page_head("Downloads", "Your plans. On every device.", "Choose how you want to use Alondra1.")}
+    body = f"""{page_head("Downloads", "Your plans. On every device.", "Choose how you want to use Hey Genda.")}
     <section class="section section--flush" aria-label="Platforms">
       <div class="container">
         {warning}
@@ -1177,19 +1392,21 @@ def render_downloads(config: dict, assets: dict, year: int) -> str:
         <p class="fine-print">{icon("lock", "icon icon--sm", 18)} Each device keeps its own tasks. Sync between devices is part of the paid plans.</p>
       </div>
     </section>"""
-    return shell(config, assets, year, path="/downloads/", title="Download Alondra1 for Windows and Android",
-                 description="Get Alondra1 for Windows and Android, or open it in your browser.", body=body,
+    return shell(config, assets, year, path="/downloads/", title="Download Hey Genda for Windows and Android",
+                 description="Get Hey Genda for Windows and Android, or open it in your browser.", body=body,
                  page="downloads", trail=[("Home", "/"), ("Downloads", "/downloads/")], page_class="downloads-page")
 
 
 AVAIL_TEXT = {"available": "Available", "partial": "Partly", "planned": "Planned", "unavailable": "—",
               "blocked": "Blocked", "not-offered": "—"}
-FEATURE_GROUPS = (("todo", "To-do", "The heart of Alondra1, on every platform."),
-                  ("account", "With an account", "Sign in for sync, Plan for me and, soon, sharing."),
+FEATURE_GROUPS = (("todo", "To-do", "The heart of Hey Genda, on every platform."),
+                  ("account", "With an account", "Sign in for sync, Plan for me and shared lists."),
                   ("desktop-extras", "Desktop extras", "Included in the Windows app for people who want everything in one window. Not part of the mobile and Web apps."))
 
 
-def render_features(config: dict, assets: dict, year: int) -> str:
+def render_features(config: dict, assets: dict, year: int, more: dict[str, str] | None = None) -> str:
+    """more: feature id -> path of its own page, when that page is built in this variant."""
+    more = more or {}
     plats = (("windows", "Windows"), ("android", "Android"), ("web", "Web"), ("macos", "Mac"), ("ios", "iPhone"))
     sections = []
     for gid, title, intro in FEATURE_GROUPS:
@@ -1198,6 +1415,8 @@ def render_features(config: dict, assets: dict, year: int) -> str:
         for f in (x for x in config["features"] if x["group"] == key):
             cells = "".join(f'<td class="avail avail--{f["platforms"][p]}">{AVAIL_TEXT[f["platforms"][p]]}</td>' for p, _ in plats)
             note = f'<span class="feature-note">{esc(f["note"])}</span>' if f.get("note") else ""
+            if f["id"] in more:
+                note += f'<span class="feature-note"><a href="{esc(more[f["id"]])}">More about shared lists</a></span>'
             rows.append(f'<tr id="feature-{esc(f["id"])}"><th scope="row"><strong>{esc(f["name"])}</strong>'
                         f'<span class="feature-summary">{esc(f["summary"])}</span>{note}</th>{cells}</tr>')
         head = "".join(f'<th scope="col">{label}</th>' for _p, label in plats)
@@ -1215,7 +1434,7 @@ def render_features(config: dict, assets: dict, year: int) -> str:
               '<strong>Partly</strong>: with the limit noted. <strong>Planned</strong>: being built or tested, not yet '
               'available to install. <strong>Blocked</strong>: waiting for a decision. Mac and iPhone apps are in development.</p>')
     body = (page_head("Features", "Everything for your everyday tasks",
-                      "What Alondra1 does, and on which platforms it works today.")
+                      "What Hey Genda does, and on which platforms it works today.")
             + f'<div class="container">{legend}</div>' + "\n".join(sections))
     return shell(config, assets, year, path="/features/", title="Features",
                  description="My Day, lists, repeating tasks, reminders, tags and Plan for me, with availability per platform.",
@@ -1231,10 +1450,11 @@ def render_pricing(config: dict, assets: dict, year: int) -> str:
     rows = "".join(f'<tr id="compare-{esc(r["id"])}"><th scope="row">{esc(r["label"])}</th>'
                    + "".join(f'<td class="{ENT_CLASS[st]}">{esc(text)}</td>' for st, text in r["cells"]) + "</tr>"
                    for r in ent["rows"])
-    body = f"""{page_head("Plans & Pricing", "Free on your devices. Sync when you want it.",
-                          "Four simple plans. Prices are yearly and include VAT.")}
+    body = f"""{page_head("Plans & Pricing", "Plan your day. See your month. Get things done together.",
+                          "Four simple plans. Pay monthly or yearly; prices include VAT.")}
     <section class="section section--flush" aria-label="Plans">
       <div class="container">
+        {cadence_toggle(config)}
         <ul class="card-grid card-grid--4 plans">{plan_cards(config, "h2")}</ul>
         {price_notice(config)}
       </div>
@@ -1250,7 +1470,7 @@ def render_pricing(config: dict, assets: dict, year: int) -> str:
           Contacts) are free in the Windows app on every plan. Paying for Friends &amp; Family never gives anyone access to
           another member's own tasks.</p>
         <h2 class="subhead">Without an account or with a free one?</h2>
-        <p class="prose-p">Without an account, Alondra1 keeps your tasks on the device you use; nothing is sent anywhere.
+        <p class="prose-p">Without an account, Hey Genda keeps your tasks on the device you use; nothing is sent anywhere.
           A free account (sign in with an email code, no password) adds shared lists with family and friends. Your own
           tasks still stay on each device until you choose a plan with sync.</p>
         <h2 class="subhead">Cancelling and your data</h2>
@@ -1260,11 +1480,11 @@ def render_pricing(config: dict, assets: dict, year: int) -> str:
       </div>
     </section>"""
     return shell(config, assets, year, path="/pricing/", title="Plans and pricing",
-                 description="Unregistered and Free at €0, Personal at €10 a year, Friends & Family at €25 a year for five people.",
+                 description="Unregistered and Free at €0, Personal at €5 a month or €30 a year, Friends & Family at €10 a month or €60 a year for five people.",
                  body=body, page="pricing", trail=[("Home", "/"), ("Plans & Pricing", "/pricing/")])
 
 
-def template_card(config: dict, t: dict, detail: bool = False) -> str:
+def template_card(config: dict, t: dict, detail: bool = False, article_id: str = "", level: str = "h3") -> str:
     cat = sitegen.TEMPLATE_CATEGORIES[t["category"]]
     tasks = []
     for task in t["tasks"]:
@@ -1274,22 +1494,31 @@ def template_card(config: dict, t: dict, detail: bool = False) -> str:
                      f'{icon("check", "uc-tick", 14)}</span><span class="uc-task-title">{esc(task["title"])}</span></label>{subs_html}</li>')
     scenario = t.get("demoScenario")
     url = scenario_url(config, scenario) if scenario else ""
-    use = (f'<a class="button button--primary button--sm" {link_attrs(url)} data-cta="template-use" data-template="{esc(t["id"])}">'
-           f'Use this list in the demo</a>') if url else ""
+    # The Web app previews the template and adds it as a new private list only after confirmation (heygenda-web
+    # src/ui/TemplateImport.tsx); no AI and nothing shared.
+    app = config.get("webAppUrl", "")
+    # ?from=<article id>: the Web app remembers which article it came from, only with usage statistics on (§11).
+    add_url = (f"{app.rstrip('/')}/todo/template/{t['id']}" + (f"?from={article_id}" if article_id else "")) if app else ""
+    article_attr = f' data-template-article="{esc(article_id)}"' if article_id else ""
+    add = (f'<a class="button button--primary button--sm" {link_attrs(add_url)} data-template-import="{esc(t["id"])}"{article_attr}>'
+           f'Add to Hey Genda</a>') if add_url else ""
+    use = (f'<a class="button button--secondary button--sm" {link_attrs(url)} data-cta="template-use" data-template="{esc(t["id"])}">'
+           f'Try it in the demo</a>') if url else ""
     copy = (f'<button class="button button--secondary button--sm" type="button" data-copy-template="{esc(t["id"])}" hidden>'
             f'{icon("copy", "icon icon--sm", 16)}Copy checklist</button>')
     reset = '<button class="button button--ghost button--sm" type="button" data-template-reset hidden>Reset</button>'
-    title_tag = "h1" if detail else "h3"
+    review = ' <span class="badge badge--review">In review</span>' if t.get("status") == "review" else ""
+    title_tag = "h1" if detail else level
     title = esc(t["title"]) if detail else f'<a href="/templates/{esc(t["id"])}/">{esc(t["title"])}</a>'
     plain = esc("\n".join(["- [ ] " + x["title"] for x in t["tasks"]]))
     return f"""<article class="tpl-card" data-template-card="{esc(t["id"])}" data-category="{esc(t["category"])}" data-search="{esc((t["title"] + " " + t["description"] + " " + cat + " " + " ".join(x["title"] for x in t["tasks"])).lower())}">
-  <p class="tpl-category">{esc(cat)}</p>
+  <p class="tpl-category">{esc(cat)}{review}</p>
   <{title_tag} class="tpl-title">{title}</{title_tag}>
   <p class="tpl-desc">{esc(t["description"])}</p>
-  <details class="tpl-preview"{" open" if detail else ""}><summary>Preview {len(t["tasks"])} tasks</summary>
+  <details class="tpl-preview"{" open" if detail or article_id else ""}><summary>Preview {len(t["tasks"])} tasks</summary>
     <ul class="uc-tasks tpl-tasks">{"".join(tasks)}</ul>
   </details>
-  <div class="tpl-actions">{use}{copy}{reset}</div>
+  <div class="tpl-actions">{add}{use}{copy}{reset}</div>
   <pre class="visually-hidden" data-template-text>{plain}</pre>
 </article>"""
 
@@ -1298,9 +1527,11 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
     cats = sorted({t["category"] for t in config["templates"]}, key=list(sitegen.TEMPLATE_CATEGORIES).index)
     chips = "".join(f'<button class="chip" type="button" data-filter="{esc(c)}" aria-pressed="false">'
                     f'{esc(sitegen.TEMPLATE_CATEGORIES[c])}</button>' for c in cats)
-    cards = "".join(f"<li>{template_card(config, t)}</li>" for t in config["templates"])
-    fallback = ("Templates with a demo list open in the demo. For the others, copy the checklist and paste it into "
-                "Alondra1, or recreate it in your own list. Nothing is imported without your action.")
+    cards = "".join(f"<li>{template_card(config, t, level='h2')}</li>" for t in config["templates"])
+    ideas_link = (f' Prefer to describe your own plan? <a href="{IDEAS_PATH}">See the Plan for me ideas</a>.'
+                  if ideas_built(config) else "")
+    fallback = ("Add a template to Hey Genda as a new list that only you can see: you check the tasks and confirm first. "
+                "You can also try some in the demo, or copy the checklist. Nothing is added without your confirmation.")
     body = f"""{page_head("Resources", "Task templates", "Ready-made checklists for everyday plans. Preview them, tick a few tasks, and use them as a starting point.")}
     <section class="section section--flush" aria-label="Templates">
       <div class="container">
@@ -1311,7 +1542,7 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
         </div>
         <p class="results-count" aria-live="polite" data-template-count></p>
         <ul class="tpl-grid">{cards}</ul>
-        <p class="fine-print">{esc(fallback)}</p>
+        <p class="fine-print">{esc(fallback)}{ideas_link}</p>
       </div>
     </section>"""
     pages = [("/templates/", shell(config, assets, year, path="/templates/", title="Task templates",
@@ -1325,6 +1556,126 @@ def render_templates(config: dict, assets: dict, year: int) -> list[tuple[str, s
                                   body=body, page="templates",
                                   trail=[("Home", "/"), ("Task templates", "/templates/"), (t["title"], path)])))
     return pages
+
+
+# The prompt library. Its old address (/magic-list/ideas/) answers with a 301 from nginx: the user-facing name is "Plan
+# for me" (owner decision 2026-12-06, GAP-102). Analytics event names such as magic_list_cta_click stay as they are.
+IDEAS_PATH = "/plan-for-me/ideas/"
+IDEAS_OLD_PATHS = ("/magic-list/ideas/", "/magic-list/")
+
+
+def ideas_built(config: dict) -> bool:
+    """The prompt library is on DEV and local builds only until the owner approves publication (AL1-SPEC-0021)."""
+    return config.get("environment") != "prod"
+IDEAS_NOTE = "Example prepared in advance. Your results may differ."
+
+
+def prompt_card(config: dict, p: dict, articles: list[dict], in_article: str = "") -> str:
+    """One Plan for me prompt (AL1-SPEC-0021 §6): the exact text to copy, an example result prepared in advance, and a
+    way into the app. Opening the page or the app never generates anything; the visitor pastes and asks."""
+    cat = sitegen.PROMPT_CATEGORIES[p["category"]]
+    by_id = {a["id"]: a for a in articles}
+    templates = {t["id"]: t for t in config["templates"]}
+    links = []
+    article = by_id.get(p.get("articleId", ""))
+    if article and article["slug"] != in_article:
+        links.append(f'<a href="/articles/{esc(article["slug"])}/">Read the guide: {esc(article["title"])}</a>')
+    if p.get("templateId"):
+        links.append(f'<a href="/templates/{esc(p["templateId"])}/">Template: {esc(templates[p["templateId"]]["title"])}</a>')
+    links_html = f'<ul class="prompt-links">{"".join(f"<li>{x}</li>" for x in links)}</ul>' if links else ""
+    article_id = by_id[p["articleId"]]["id"] if article else ""
+    # The Web app opens Plan for me with this allow-listed id's text filled in (heygenda-web src/domain/promptIdeas.ts);
+    # it never generates on opening, and sign-in returns to the same idea.
+    app = config.get("webAppUrl", "")
+    host = next((a["id"] for a in articles if a["slug"] == in_article), "") if in_article else ""
+    url = (f"{app.rstrip('/')}/todo/plan/{p['id']}" + (f"?from={host}" if host else "")) if app else ""
+    cta = (f'<a class="button button--primary button--sm" {link_attrs(url)} data-prompt-cta>Open in Plan for me</a>') if url else ""
+    hint = ('<p class="prompt-hint">Opens <strong>Plan for me</strong> in Hey Genda with this prompt filled in. Change the '
+            'details, then ask: nothing is generated until you do, and nothing is saved until you choose.</p>') if url and in_article else ""
+    sample = "".join(f"<li>{esc(s)}</li>" for s in p["sample"])
+    head = (f'<p class="prompt-label">{icon("sparkles", "icon icon--sm", 16)} Try it with Plan for me</p>' if in_article
+            else f'<p class="tpl-category">{esc(cat)}</p><h2 class="tpl-title">{esc(p["title"])}</h2>')
+    search = (p["title"] + " " + p["text"] + " " + cat + " " + " ".join(p["sample"])).lower()
+    return f"""<article class="tpl-card prompt-card" data-prompt-card="{esc(p["id"])}" data-prompt-article="{esc(article_id)}" data-category="{esc(p["category"])}" data-search="{esc(search)}">
+  {head}
+  <blockquote class="prompt-text"><p data-prompt-text>{esc(p["text"])}</p></blockquote>
+  <div class="tpl-actions"><button class="button button--secondary button--sm" type="button" data-copy-prompt hidden>{icon("copy", "icon icon--sm", 16)}Copy prompt</button>{cta}</div>
+  <p class="prompt-status" role="status" aria-live="polite" data-prompt-status></p>
+  {hint}
+  <details class="tpl-preview"{" open" if in_article else ""}><summary>Example result</summary>
+    <p class="prompt-example-note">{IDEAS_NOTE}</p>
+    <p class="prompt-sample-title">{esc(p["sampleTitle"])}</p>
+    <ul class="prompt-sample">{sample}</ul>
+  </details>
+  {links_html}
+</article>"""
+
+
+REAL_NOTE = "Example from Hey Genda; your results may differ."
+ARTICLE_SHOT_SIZES = "(min-width: 900px) 820px, 92vw"
+
+
+def article_hero(real: dict | None) -> str:
+    """§4 item 1: the article's hero is the list Plan for me really made from the article's prompt (real capture)."""
+    if not real:
+        return ""
+    shot = real["shots"]["list"]
+    return (f'<figure class="shot article-shot article-hero" data-shot="plan-list"><div class="screen">'
+            f'{shot_pictures(shot, ARTICLE_SHOT_SIZES)}</div>'
+            f'<figcaption class="shot-caption">The list Plan for me made from the prompt in this guide, saved in the Web '
+            f'app. {REAL_NOTE}</figcaption></figure>')
+
+
+def article_steps(real: dict | None) -> str:
+    """§9: the prompt entered in Plan for me and the plan it returned, captured from the real app (one generation)."""
+    if not real:
+        return ""
+    steps = (("prompt", "1. The prompt above, opened in Plan for me."),
+             ("result", f"2. The plan it suggested: {len(real['tasks'])} tasks to edit, untick or reorder before saving."))
+    figs = "".join(f'<figure class="shot article-shot" data-shot="plan-{kind}"><div class="screen">'
+                   f'{shot_pictures(real["shots"][kind], ARTICLE_SHOT_SIZES, lazy=True)}</div>'
+                   f'<figcaption class="shot-caption">{esc(caption)}</figcaption></figure>' for kind, caption in steps)
+    return (f'<section class="article-shots" aria-label="This prompt in Hey Genda"><p class="prompt-example-note">'
+            f'{REAL_NOTE} Captured in the Web app (test version) on {human_date(_dt.date.fromisoformat(real["captured"]))}.'
+            f'</p>{figs}</section>')
+
+
+def template_shot(config: dict, t: dict) -> str:
+    """The template's import preview in the Web app (real capture), when one exists."""
+    shot = config["articleShots"]["templates"].get(t["id"])
+    if not shot:
+        return ""
+    alt = (f"Adding the “{t['title']}” template in the Hey Genda Web app: the list name and its "
+           f"{len(t['tasks'])} tasks, before anything is saved.")
+    return (f'<figure class="shot article-shot" data-shot="template-import"><div class="screen">'
+            f'{shot_pictures(shot, ARTICLE_SHOT_SIZES, alt=alt, lazy=True)}</div>'
+            f'<figcaption class="shot-caption">“Add to Hey Genda” opens this preview in the Web app; nothing is saved '
+            f'until you choose Add as a new list.</figcaption></figure>')
+
+
+def render_prompt_library(config: dict, assets: dict, year: int, articles: list[dict]) -> str:
+    cats = [c for c in sitegen.PROMPT_CATEGORIES if any(p["category"] == c for p in config["prompts"])]
+    chips = "".join(f'<button class="chip" type="button" data-filter="{esc(c)}" aria-pressed="false">'
+                    f'{esc(sitegen.PROMPT_CATEGORIES[c])}</button>' for c in cats)
+    cards = "".join(f"<li>{prompt_card(config, p, articles)}</li>" for p in config["prompts"])
+    body = f"""{page_head("Resources", "Plan for me ideas", "Tell Hey Genda what you want to achieve and get a list you can edit. Open a prompt in Plan for me, or copy it, change the details and ask. Nothing is generated until you do.")}
+    <section class="section section--flush" aria-label="Prompt ideas">
+      <div class="container">
+        <div class="filter-bar" hidden data-prompt-filters>
+          <label class="search-field">{icon("search", "icon icon--sm", 18)}<span class="visually-hidden">Search prompts</span>
+            <input type="search" placeholder="Search prompts" data-prompt-search></label>
+          <div class="chips" role="group" aria-label="Filter by category"><button class="chip" type="button" data-filter="" aria-pressed="true">All</button>{chips}</div>
+        </div>
+        <p class="results-count" aria-live="polite" data-prompt-count></p>
+        <p class="empty-state" hidden data-prompt-empty>No prompts match. Try another word or <a href="/templates/">browse the templates</a>.</p>
+        <ul class="tpl-grid">{cards}</ul>
+        <p class="fine-print">Plan for me needs a signed-in account with a plan that includes it. The examples were prepared in
+          advance: this page never sends your text anywhere. Prefer a ready list? <a href="/templates/">Use a template</a>.</p>
+      </div>
+    </section>"""
+    return shell(config, assets, year, path=IDEAS_PATH, title="Plan for me ideas: prompts you can copy",
+                 description="Copyable prompts for parties, trips, family weeks, exams, moving and goals, with example lists.",
+                 body=body, page="ideas", trail=[("Home", "/"), ("Plan for me ideas", IDEAS_PATH)])
 
 
 def article_card(a: dict) -> str:
@@ -1347,19 +1698,22 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
     cats = [c for c in sitegen.ARTICLE_CATEGORIES if any(a["category"] == c for a in articles)]
     cat_links = "".join(f'<li><a class="chip" href="/articles/category/{esc(c)}/">{esc(sitegen.ARTICLE_CATEGORIES[c])}</a></li>'
                         for c in cats)
+    ideas_link = f'<a href="{IDEAS_PATH}">Plan for me ideas: prompts you can copy</a> · ' if ideas_built(config) else ""
     cat_nav = f'<nav aria-label="Article categories"><ul class="chips chips--links">{cat_links}</ul></nav>' if cats else ""
     listing_html = "".join(f"<li>{card(a)}</li>" for a in articles) or '<li class="empty">No articles yet.</li>'
     search = (f'<div class="filter-bar" hidden data-article-filters><label class="search-field">{icon("search", "icon icon--sm", 18)}'
               '<span class="visually-hidden">Search articles</span><input type="search" placeholder="Search articles" '
               'data-article-search></label></div><p class="results-count" aria-live="polite" data-article-count></p>')
-    body = f"""{page_head("Resources", "Articles", "Practical guides for everyday planning: lists, trips, home, study and getting more from Alondra1.")}
+    body = f"""{page_head("Resources", "Articles", "Practical guides for everyday planning: lists, trips, home, study and getting more from Hey Genda.")}
     <section class="section section--flush" aria-label="Articles">
       <div class="container">
         {review_note}
         {cat_nav}
         {search}
         <ul class="article-grid">{listing_html}</ul>
-        <p class="fine-print"><a href="/articles/feed.xml">RSS feed</a></p>
+        <p class="fine-print">{ideas_link}<a href="/articles/feed.xml">RSS feed</a></p>
+        <h2 class="resource-index-title" id="compare-apps">Compare to-do apps</h2>
+        <ul class="related-guides">{"".join(f'<li><a href="/{s}/">{esc(label)}</a></li>' for s, label in RESOURCE_NAV)}</ul>
       </div>
     </section>"""
     out = [("/articles/", shell(config, assets, year, path="/articles/", title="Articles",
@@ -1372,10 +1726,11 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
         body = f"""{page_head("Articles", name)}
     <section class="section section--flush"><div class="container"><ul class="article-grid">{items}</ul>
     <p class="section-more"><a href="/articles/">All articles</a></p></div></section>"""
-        out.append((path, shell(config, assets, year, path=path, title=f"{name} articles", description=f"Alondra1 articles about {name.lower()}.",
+        out.append((path, shell(config, assets, year, path=path, title=f"{name} articles", description=f"Hey Genda articles about {name.lower()}.",
                                 body=body, page="articles", trail=[("Home", "/"), ("Articles", "/articles/"), (name, path)])))
     by_id = {a["id"]: a for a in articles}
     templates = {t["id"]: t for t in config["templates"]}
+    prompts = {p["id"]: p for p in config["prompts"]}
     for a in articles:
         path = f"/articles/{a['slug']}/"
         related = [by_id[r] for r in a["related"] if r in by_id]
@@ -1390,21 +1745,32 @@ def render_articles(config: dict, assets: dict, year: int, articles: list[dict])
         updated = (f' · Updated <time datetime="{a["updated"].isoformat()}">{human_date(a["updated"])}</time>'
                    if a["updated"] != a["published"] else "")
         cat = sitegen.ARTICLE_CATEGORIES[a["category"]]
+        prose = a["html"]
+        real = config["articleShots"]["prompts"].get(a["prompt"]) if a["prompt"] else None
+        if a["prompt"]:
+            card = prompt_card(config, prompts[a["prompt"]], articles, in_article=a["slug"])
+            prose = prose.replace(f"<p>{sitegen.PROMPT_MARKER}</p>", f'</div>{card}{article_steps(real)}<div class="prose">', 1)
+        if a["templates"]:
+            # §4 items 6 and 9: the ready-made checklist next to the personalised prompt, addable as it is.
+            first = templates[a["templates"][0]]
+            tpl = template_card(config, first, article_id=a["id"]) + template_shot(config, first)
+            prose = prose.replace(f"<p>{sitegen.TEMPLATE_MARKER}</p>", f'</div><div class="article-template">{tpl}</div><div class="prose">', 1)
         body = f"""<article class="prose-article container container--narrow" data-article-view="{esc(a["slug"])}">
       <header class="article-head">
         <p class="article-meta"><a href="/articles/category/{esc(a["category"])}/">{esc(cat)}</a> · <time datetime="{a["published"].isoformat()}">{human_date(a["published"])}</time>{updated} · {max(1, round(a["words"] / 220))} min read</p>
         <h1>{esc(a["title"])}</h1>
         <p class="lede">{esc(a["description"])}</p>
         {badge}
+        {article_hero(real)}
       </header>
       {toc(a["headings"])}
-      <div class="prose">{a["html"]}</div>
+      <div class="prose">{prose}</div>
       <footer class="article-foot">{tpl_html}{rel_html}</footer>
     </article>"""
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a["description"],
               "datePublished": a["published"].isoformat(), "dateModified": a["updated"].isoformat(),
               "author": {"@type": "Organization", "name": a["author"]},
-              "publisher": {"@type": "Organization", "name": "Alondra1", "logo": {"@type": "ImageObject", "url": config["siteUrl"] + "/images/alondra1-logo-256.png"}},
+              "publisher": {"@type": "Organization", "name": "Hey Genda", "logo": {"@type": "ImageObject", "url": config["siteUrl"] + "/images/heygenda-logo-256.png"}},
               "mainEntityOfPage": config["siteUrl"] + path}
         out.append((path, shell(config, assets, year, path=path, title=a["title"], description=a["description"], body=body,
                                 page="articles", og_type="article", json_ld=[ld],
@@ -1425,7 +1791,7 @@ def feed_xml(config: dict, articles: list[dict]) -> str:
     <description>{esc(a["description"])}</description>
   </item>""")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n'
-            f"  <title>Alondra1 articles</title>\n  <link>{site}/articles/</link>\n"
+            f"  <title>Hey Genda articles</title>\n  <link>{site}/articles/</link>\n"
             "  <description>Guides for everyday planning with a to-do list.</description>\n  <language>en</language>\n"
             + "\n".join(items) + "\n</channel>\n</rss>\n")
 
@@ -1434,6 +1800,55 @@ def search_index(articles: list[dict]) -> str:
     return json.dumps([{"title": a["title"], "url": f"/articles/{a['slug']}/", "category": a["category"],
                         "description": a["description"], "tags": a["tags"], "text": a["text"][:4000]}
                        for a in articles], ensure_ascii=False)
+
+
+def render_shared_lists(config: dict, assets: dict, year: int, page: dict, articles: list[dict]) -> str:
+    """/features/shared-lists/ (AL1-SPEC-0010 §4.1): what is built and verified, with a real capture, the platforms that
+    have it (from config/features.json) and the use cases that have a guide in this variant."""
+    feature = next(f for f in config["features"] if f["id"] == "shared-lists")
+    names = {"windows": "Windows", "android": "Android", "web": "the Web", "macos": "Mac", "ios": "iPhone"}
+    have = [names[p] for p in ("windows", "android", "web", "macos", "ios") if feature["platforms"][p] == "available"]
+    if not have:
+        raise ConfigError("the shared lists page needs at least one platform where shared lists are available")
+    shot = config["featureShots"].get("shared-together")
+    figure = ""
+    if shot:
+        figure = (f'<figure class="shot article-shot" data-shot="shared-together"><div class="screen">'
+                  f'{shot_pictures(shot, ARTICLE_SHOT_SIZES)}</div><figcaption class="shot-caption">A shared list in the '
+                  f'Web app (test version): two people, one tick for everybody. Captured on '
+                  f'{human_date(_dt.date.fromisoformat(shot["captured"]))} with sample accounts.</figcaption></figure>')
+    by_slug = {a["slug"]: a for a in articles}
+    guides = [(slug, text) for slug, text in SHARED_LIST_USE_CASES if slug in by_slug]
+    cases = "".join(f'<li><a href="/articles/{esc(slug)}/">{esc(by_slug[slug]["title"])}</a>: {esc(text)}</li>'
+                    for slug, text in guides)
+    use_cases = (f'<div class="prose"><h2 id="use-cases">Use cases</h2><p>Guides with a shared list at work:</p>'
+                 f'<ul>{cases}</ul></div>') if guides else ""
+    cta = ('<p class="cta-row"><a class="button button--primary" href="/downloads/" data-cta="get-app" '
+           'data-section="shared-lists">Get Hey Genda</a> <a class="button button--secondary" href="/features/" '
+           'data-cta="features" data-section="shared-lists">All features</a></p>')
+    body = f"""{page_head("Features", page["title"], esc(page["description"]))}
+    <div class="container container--narrow content-page">
+      {figure}
+      <p data-platforms="{esc(",".join(have))}"><strong>Available in the test versions on {esc(listing(have))}.</strong></p>
+      {toc(page["headings"])}
+      <div class="prose">{page["html"]}</div>
+      {use_cases}
+      {cta}
+    </div>"""
+    return shell(config, assets, year, path="/features/shared-lists/", title=page["title"],
+                 description=page["description"], body=body, page="shared-lists",
+                 trail=[("Home", "/"), ("Features", "/features/"), (page["title"], "/features/shared-lists/")])
+
+
+# Guides that show shared lists at work (AL1-SPEC-0010 §4.2), linked only where the article is built in this variant.
+SHARED_LIST_USE_CASES = (
+    ("family-shopping-list", "one grocery list for the household, ticked off together."),
+    ("shared-family-todo-list", "chores and errands assigned to the person who does them."),
+    ("shared-homework-planner", "a tutor publishes homework; each learner has their own progress."),
+    ("personal-trainer-workout-planner", "a weekly workout for each client, with a repeat and their own ticks."),
+    ("shared-trip-planning-checklist", "bookings and packing for a trip, split between the travellers."),
+    ("party-planning-checklist", "who brings what, so nothing is bought twice."),
+)
 
 
 def render_content_page(config: dict, assets: dict, year: int, page: dict, path: str, eyebrow: str, crumb: str,
@@ -1474,6 +1889,68 @@ def render_docs(config: dict, assets: dict, year: int, docs: dict) -> list[tuple
     return out
 
 
+def resource_cta(config: dict, page_id: str, placement: str) -> str:
+    """Calls to action on the discovery pages: the demo where it runs, otherwise the demo page, plus downloads and plans."""
+    demo = demo_url(config) or "/demo/"
+    attrs = f'data-section="{esc(placement)}" data-resource="{esc(page_id)}"'
+    return (f'<div class="resource-cta card"><p class="resource-cta-title">Try Hey Genda, our own to-do app</p>'
+            '<p>Start without an account. No Microsoft account, work account or Microsoft 365 subscription is needed.</p>'
+            f'<p class="cta-row"><a class="button button--primary" {link_attrs(demo)} data-cta="demo" {attrs}>Try the demo</a> '
+            f'<a class="button button--secondary" href="/downloads/" data-cta="downloads" {attrs}>Downloads</a> '
+            f'<a class="button button--secondary" href="/pricing/" data-cta="pricing" {attrs}>Plans &amp; pricing</a></p></div>')
+
+
+def resource_heygenda(config: dict, records: dict, page: dict) -> str:
+    """The publisher's own product, with real screenshots and the same fields as every other tool."""
+    t = records["tools"]["heygenda"]
+    shot = ""
+    if "web-myday" in config["screenshots"]:
+        shot = (f'<figure class="resource-shot">{shot_pair(config, "web-myday", SHOT_SIZES["web"])}'
+                '<figcaption>The Hey Genda Web app (test version), My Day.</figcaption></figure>')
+    return resources.profile(t, page) + shot + resource_cta(config, page["id"], "heygenda")
+
+
+def render_resources(config: dict, assets: dict, year: int, records: dict, pages: list[dict]) -> list[tuple[str, str]]:
+    out = []
+    for page in pages:
+        path = f"/{page['slug']}/"
+        body_html = resources.render_body(page, records, pages, resource_heygenda(config, records, page),
+                                          lambda placement, pid=page["id"]: resource_cta(config, pid, placement))
+        updated = (f' · Updated <time datetime="{page["updated"].isoformat()}">{human_date(page["updated"])}</time>'
+                   if page["updated"] != page["published"] else "")
+        hero_cta = (f'<p class="cta-row"><a class="button button--primary" href="#{esc(page.get("primaryAnchor", "comparison"))}" '
+                    f'data-cta="resource-jump" data-section="hero" data-resource="{esc(page["id"])}">{esc(page.get("primaryCta", "See the comparison"))}</a> '
+                    f'<a class="button button--secondary" {link_attrs(demo_url(config) or "/demo/")} data-cta="demo" data-section="hero" '
+                    f'data-resource="{esc(page["id"])}">Try Hey Genda</a></p>')
+        body = f"""<article class="resource-page" data-resource-view="{esc(page["id"])}">
+      <header class="page-head container">
+        <p class="eyebrow">{esc(page["eyebrow"])}</p>
+        <h1>{esc(page["h1"])}</h1>
+        <p class="section-intro">{esc(page["lede"])}</p>
+        <p class="article-meta">By Hey Genda · <time datetime="{page["published"].isoformat()}">{human_date(page["published"])}</time>{updated}</p>
+        {hero_cta}
+      </header>
+      <div class="container container--narrow content-page">
+        {toc(page["headings"])}
+        <div class="prose">{body_html}</div>
+      </div>
+    </article>"""
+        site = config["siteUrl"]
+        ld = [{"@context": "https://schema.org", "@type": "Article", "headline": page["h1"], "description": page["description"],
+               "datePublished": page["published"].isoformat(), "dateModified": page["updated"].isoformat(),
+               "author": {"@type": "Organization", "name": "Hey Genda"},
+               "publisher": {"@type": "Organization", "name": "Hey Genda",
+                             "logo": {"@type": "ImageObject", "url": site + "/images/heygenda-logo-256.png"}},
+               "mainEntityOfPage": site + path},
+              resources.item_list_ld(page, records, site)]
+        out.append((path, shell(config, assets, year, path=path, title=page["titleTag"], description=page["description"],
+                                body=body, page="resource", og_type="article", json_ld=ld,
+                                # Titles stay within 70 characters: a long spec title is used without the site suffix.
+                                suffix=len(page["titleTag"]) + len(" | Hey Genda") <= 70,
+                                trail=[("Home", "/"), ("Articles", "/articles/"), (page["navTitle"], path)])))
+    return out
+
+
 def render_demo(config: dict, assets: dict, year: int) -> str:
     url = demo_url(config)
     if url:
@@ -1483,7 +1960,7 @@ def render_demo(config: dict, assets: dict, year: int) -> str:
                   "email, nothing to install.")
     else:
         action = '<p class="callout">The demo is not available on this site yet. You can <a href="/downloads/">get the app</a> instead.</p>'
-        status = "The demo runs in the test version of Alondra1."
+        status = "The demo runs in the test version of Hey Genda."
     body = f"""{page_head("Product", "Try the demo", esc(status))}
     <div class="container container--narrow content-page">
       {action}
@@ -1498,7 +1975,7 @@ def render_demo(config: dict, assets: dict, year: int) -> str:
         <li>Your demo changes are never moved into a real account. Reset starts again with fresh sample data.</li></ul>
       </div>
     </div>"""
-    return shell(config, assets, year, path="/demo/", title="Try the demo", description="Try the real Alondra1 Web app with sample lists. No account needed.",
+    return shell(config, assets, year, path="/demo/", title="Try the demo", description="Try the real Hey Genda Web app with sample lists. No account needed.",
                  body=body, page="demo", trail=[("Home", "/"), ("Try the demo", "/demo/")])
 
 
@@ -1507,7 +1984,7 @@ def render_feedback(config: dict, assets: dict, year: int) -> str:
     if url:
         action = (f'<p class="cta-row"><a class="button button--primary" {link_attrs(url)} data-cta="feedback">'
                   'Report a problem or share an idea</a></p>')
-        where = "Reports go to the public issue list of the Alondra1 website on GitHub. A GitHub account is needed."
+        where = "Reports go to the public issue list of the Hey Genda website on GitHub. A GitHub account is needed."
     else:
         action = '<p class="callout">A feedback channel for this site is not set up yet.</p>'
         where = "Feedback will be collected here once the channel is ready."
@@ -1523,7 +2000,7 @@ def render_feedback(config: dict, assets: dict, year: int) -> str:
         <li>For the Windows and Android apps, Settings → About has a Copy diagnostics button that contains no personal data.</li></ul>
       </div>
     </div>"""
-    return shell(config, assets, year, path="/feedback/", title="Feedback", description="Report a problem or share an idea about Alondra1.",
+    return shell(config, assets, year, path="/feedback/", title="Feedback", description="Report a problem or share an idea about Hey Genda.",
                  body=body, page="feedback", trail=[("Home", "/"), ("Feedback", "/feedback/")])
 
 
@@ -1531,7 +2008,7 @@ def render_test_information(config: dict, assets: dict, year: int) -> str:
     """Dev only: the details behind the compact test-version notice (readiness spec §15)."""
     manage = config["links"].get("account", "")
     account = f'<a {link_attrs(manage)}>account page</a>' if manage else "account page"
-    body = f"""{page_head("Test version", "About the test version", "This is where Alondra1 is built and tested. It is not a finished commercial service.")}
+    body = f"""{page_head("Test version", "About the test version", "This is where Hey Genda is built and tested. It is not a finished commercial service.")}
     <div class="container container--narrow content-page"><div class="prose">
       <h2 id="test-data">Use test data</h2>
       <p>Features and stored data may change. Do not store sensitive information.</p>
@@ -1542,14 +2019,14 @@ def render_test_information(config: dict, assets: dict, year: int) -> str:
       <p>Sign-in codes in the test version may not reach real mailboxes yet. If no code arrives, mention it in your
       feedback.</p>
       <h2 id="where-data-is-stored">Where data is stored</h2>
-      <p>Without sync, tasks stay on your device. Synced data is stored on the Alondra1 test server in Germany and kept
+      <p>Without sync, tasks stay on your device. Synced data is stored on the Hey Genda test server in Germany and kept
       across updates. The database is backed up on that server and backups are deleted after 35 days. You can delete your
       account on the {account}; the data in the apps on your devices stays there.</p>
       <h2 id="indexing">Not for search engines</h2>
       <p>This test site asks search engines not to index it. That is not an access restriction.</p>
     </div></div>"""
     return shell(config, assets, year, path="/test-information/", title="About the test version",
-                 description="What to expect from the Alondra1 test version: test data, no payments, sign-in emails, storage.",
+                 description="What to expect from the Hey Genda test version: test data, no payments, sign-in emails, storage.",
                  body=body, page="test-information", trail=[("Home", "/"), ("About the test version", "/test-information/")])
 
 
@@ -1582,12 +2059,15 @@ def render_legal(slug: str, config: dict, legal: dict, assets: dict, year: int, 
         key = match.group(1)
         if key not in legal:
             raise KeyError(f"legal page {slug}: unknown field {{{{{key}}}}}")
+        if key == "phone":  # one unbroken number
+            return esc(legal[key]).replace(" ", "&nbsp;")
         return esc(legal[key])
 
+    legal = {**legal, "phoneHref": re.sub(r"[^+0-9]", "", legal["phone"])}
     body_html = re.sub(r"\{\{([a-z][A-Za-z]*)\}\}", field, (LEGAL_DIR / f"{slug}.html").read_text(encoding="utf-8"))
     title, description = LEGAL_PAGES[slug]
-    notice = ('<p class="legal-draft" role="note"><strong>Draft.</strong> Details shown [in brackets] are not filled in '
-              'yet, and the text still needs legal review. This page is not published on alondra1.com until then.</p>'
+    notice = ('<p class="legal-draft" role="note"><strong>Draft.</strong> Details shown [in brackets] are not confirmed '
+              'yet, and the text still needs legal review. This page is not published on heygenda.com until then.</p>'
               if draft else "")
     body = f'<div class="legal container">{notice}{body_html}</div>'
     return shell(config, assets, year, path=f"/{slug}/", title=title, description=description, body=body, page=slug,
@@ -1600,7 +2080,7 @@ def render_legal(slug: str, config: dict, legal: dict, assets: dict, year: int, 
 
 def render_404(config: dict, assets: dict, year: int) -> str:
     """The error page in the shared shell (header, footer, themes); never indexed, no canonical URL."""
-    body = ('<section class="not-found"><div><img src="/images/alondra1-logo-256.png" alt="" width="96" height="96">'
+    body = ('<section class="not-found"><div><img src="/images/heygenda-logo-256.png" alt="" width="96" height="96">'
             '<h1>Page not found</h1><p>This page does not exist. Everything is one click away from the home page.</p>'
             '<a class="button button--primary" href="/">Go to the home page</a></div></section>')
     page = shell(config, assets, year, path="/404.html", title="Page not found", description="This page does not exist.",
@@ -1611,10 +2091,38 @@ def render_404(config: dict, assets: dict, year: int) -> str:
     return page
 
 
+_IMAGE_URL = re.compile(r"/images/[A-Za-z0-9._/-]+\.(?:png|webp|jpe?g|svg|gif|ico)(?![A-Za-z0-9?])")
+_image_versions: dict[str, str] = {}
+
+
+def version_images(text: str) -> str:
+    """Add ?v=<content hash> to every /images/ URL of an existing public file.
+
+    Images are cached for a week (nginx, Cloudflare, browsers); a changed image gets a new URL, so nobody keeps seeing
+    the old one (2026-12-07: the renamed og-image.png stayed cached under its old URL).
+    """
+    def add(m: re.Match) -> str:
+        url = m.group(0)
+        if url not in _image_versions:
+            f = PUBLIC / url.lstrip("/")
+            _image_versions[url] = hashlib.sha256(f.read_bytes()).hexdigest()[:10] if f.is_file() else ""
+        v = _image_versions[url]
+        return f"{url}?v={v}" if v else url
+    return _IMAGE_URL.sub(add, text)
+
+
 def write(out: Path, path: str, text: str) -> None:
     target = out / path.strip("/") / "index.html" if path.endswith("/") else out / path.lstrip("/")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8", newline="\n")
+    target.write_text(version_images(text), encoding="utf-8", newline="\n")
+
+
+def feature_page_built(page: dict, environment: str | None) -> bool:
+    """A feature page in review is built on dev and locally, never on prod (owner's editorial review)."""
+    status = page.get("status", "published")
+    if status not in ("review", "published"):
+        raise ConfigError(f"content/pages/{page['slug']}.md: status must be review or published")
+    return status == "published" or environment != "prod"
 
 
 def build(out: Path, env: dict[str, str] | None = None, year: int | None = None, environment: str | None = None,
@@ -1622,6 +2130,8 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
     config = load_config(env=env, environment=environment)
     legal = load_legal(legal_path)
     missing = legal_placeholders(legal)
+    if not PLACEHOLDER.search(legal["operatorName"]):
+        config["operatorName"] = legal["operatorName"]
     # Drafts are shown on dev and in local builds. Prod publishes the pages only when every detail is filled in, and
     # without a published privacy policy it does not load analytics at all.
     publish_legal = not missing or environment != "prod"
@@ -1634,11 +2144,20 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
         print(f"note: prod analytics off until config/legal.json is complete (missing: {', '.join(missing)})", file=sys.stderr)
     today = today or _dt.date.today()
     try:
-        articles = sitegen.load_articles(environment or "local", today, {t["id"] for t in config["templates"]})
+        articles = sitegen.load_articles(environment or "local", today, config["templateIds"],
+                                         prompt_ids={p["id"] for p in config["prompts"]})
         pages = sitegen.load_pages(sitegen.CONTENT / "pages")
         docs = sitegen.load_pages(sitegen.CONTENT / "docs")
+        resource_records = resources.load_tools()
+        resource_pages = resources.load_pages(resource_records, today)
     except ContentError as error:
         raise ConfigError(str(error)) from None
+    built_templates = {t["id"] for t in config["templates"]}
+    prompt_templates = {p["id"]: p.get("templateId") for p in config["prompts"]}
+    for a in articles:
+        needed = set(a["templates"]) | ({prompt_templates[a["prompt"]]} if prompt_templates.get(a["prompt"]) else set())
+        if needed - built_templates:
+            raise ConfigError(f"{a['slug']}: links to templates in review ({', '.join(sorted(needed - built_templates))})")
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(PUBLIC, out)
@@ -1649,20 +2168,27 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
     routes: list[tuple[str, str]] = [
         ("/", render_home(config, assets, year, pages, articles)),
         ("/downloads/", render_downloads(config, assets, year)),
-        ("/features/", render_features(config, assets, year)),
+        ("/features/", render_features(config, assets, year, {
+            "shared-lists": path for path, slug in FEATURE_PAGES.items() if feature_page_built(pages[slug], environment)})),
         ("/pricing/", render_pricing(config, assets, year)),
         ("/demo/", render_demo(config, assets, year)),
         ("/feedback/", render_feedback(config, assets, year)),
         ("/getting-started/", render_content_page(config, assets, year, pages["getting-started"], "/getting-started/",
                                                   "Resources", "Getting started", "getting-started")),
         ("/faq/", render_content_page(config, assets, year, pages["faq"], "/faq/", "Resources", "FAQ", "faq")),
-        ("/about/", render_content_page(config, assets, year, pages["about"], "/about/", "Company", "About Alondra1", "about")),
+        ("/about/", render_content_page(config, assets, year, pages["about"], "/about/", "Company", "About Hey Genda", "about")),
         ("/whats-new/", render_content_page(config, assets, year, pages["whats-new"], "/whats-new/", "Product",
                                             "What's new", "whats-new")),
     ]
+    for path, slug in FEATURE_PAGES.items():
+        if feature_page_built(pages[slug], environment):
+            routes.append((path, render_shared_lists(config, assets, year, pages[slug], articles)))
     routes += render_templates(config, assets, year)
     routes += render_articles(config, assets, year, articles)
+    if ideas_built(config):
+        routes.append((IDEAS_PATH, render_prompt_library(config, assets, year, articles)))
     routes += render_docs(config, assets, year, docs)
+    routes += render_resources(config, assets, year, resource_records, resource_pages)
     if environment != "prod":
         routes.append(("/test-information/", render_test_information(config, assets, year)))
     if publish_legal:
@@ -1686,7 +2212,7 @@ def build(out: Path, env: dict[str, str] | None = None, year: int | None = None,
         (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                                          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                          + urls + "</urlset>\n", encoding="utf-8", newline="\n")
-    (out / "404.html").write_text(render_404(config, assets, year), encoding="utf-8", newline="\n")
+    (out / "404.html").write_text(version_images(render_404(config, assets, year)), encoding="utf-8", newline="\n")
     config["routes"] = [path for path, _ in routes]
     if not login_url(config):
         print("note: login URL not configured; Sign in buttons are hidden", file=sys.stderr)
@@ -1722,7 +2248,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
     parser.add_argument("--env", choices=ENVIRONMENTS, help="build one variant into --out (default: every variant)")
+    parser.add_argument("--release-gate", action="store_true",
+                        help="exit 1 unless config/legal.json is complete for production (AL1-SPEC-0023 §11.6)")
     args = parser.parse_args(argv)
+    if args.release_gate:
+        missing = legal_placeholders(load_legal())
+        if missing:
+            print(f"release gate: legal details not confirmed: {', '.join(missing)}", file=sys.stderr)
+            return 1
+        print("release gate: legal details complete")
+        return 0
     try:
         if args.env:
             build(args.out, environment=args.env)

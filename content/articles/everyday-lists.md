@@ -8,7 +8,7 @@ tags: [lists, ideas]
 status: review
 publishedAt: 2026-11-29
 updatedAt: 2026-11-29
-author: Alondra1
+author: Hey Genda
 relatedArticleIds: [a03, a01]
 templateIds: [weekly-groceries, household-chores, packing-list]
 ---

@@ -1,0 +1,1414 @@
+{
+  "$comment": "Real captures of the Hey Genda Web app on Dev (tools/capture/plan.cjs, tools/article_shots.cjs): the website's prompt in Plan for me, the plan the live AI provider returned, the saved list, and the template import preview. Synthetic accounts, one generation per prompt. AL1-SPEC-0021 §4 item 1, §9.",
+  "prompts": {
+    "party-15-guests": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Help me organize a birthday party for 15 friends at home next Saturday. Include guests, food, drinks, decorations and preparation.",
+      "title": "Birthday Party Planning",
+      "tasks": [
+        "Invite guests",
+        "Plan food menu",
+        "Plan drinks",
+        "Purchase supplies",
+        "Set up decorations and arrange party area",
+        "Prepare food and drinks",
+        "Clean and prepare party space"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Help me organize a birthday party for 15 friends at home next Saturday. Include guests, food, drinks, decorations and preparation.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-party-15-guests-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-party-15-guests-prompt-light-720.webp",
+                "1440": "articles/plan-party-15-guests-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "9679d1985f1ccb2a6a00c6d55dc1a7f3514d8b5a59fec3ec237fa1521e8ddd65",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-party-15-guests-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-party-15-guests-prompt-dark-720.webp",
+                "1440": "articles/plan-party-15-guests-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "8dc52673f0a265e9eb34828802399db43528f60d88eb352763df23ea6054001d",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “Birthday Party Planning” with 7 tasks, starting with Invite guests, Plan food menu, Plan drinks and Purchase supplies.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-party-15-guests-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-party-15-guests-result-light-720.webp",
+                "1440": "articles/plan-party-15-guests-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "e68ed35777cbafa4210e3289525dec1f8c3577c2e310fe77612c05918b5a9712",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-party-15-guests-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-party-15-guests-result-dark-720.webp",
+                "1440": "articles/plan-party-15-guests-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "ee0ce3fd5f5a119e427b82b905d5ef16cc586dd2847dfaef38a0d785cc9c5998",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “Birthday Party Planning” in the Hey Genda Web app, with 7 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-party-15-guests-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-party-15-guests-list-light-720.webp",
+                "1440": "articles/plan-party-15-guests-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "69ed73e03338949c6884a4a5f2bcf0cc6f2f9e352f8306712d68c36a6e7b3e29",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-party-15-guests-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-party-15-guests-list-dark-720.webp",
+                "1440": "articles/plan-party-15-guests-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "c42b908e0eb62dcd21c8a557b1c6a51e1df8c733d14edf6eff95f8832ccc7e1c",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    },
+    "family-holiday-italy": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Create a checklist for a seven-day family holiday in Italy, including preparation, bookings, packing and departure day.",
+      "title": "Seven-Day Family Holiday in Italy Checklist",
+      "tasks": [
+        "Plan itinerary and bookings",
+        "Make travel and accommodation bookings",
+        "Organize travel documents and finances",
+        "Pack luggage",
+        "Prepare for departure day"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Create a checklist for a seven-day family holiday in Italy, including preparation, bookings, packing and departure day.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-family-holiday-italy-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-holiday-italy-prompt-light-720.webp",
+                "1440": "articles/plan-family-holiday-italy-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "be92eb0289c14057112ca937e433d6b3bad1b4f4b6f860748131cfc7faa9600d",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-family-holiday-italy-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-holiday-italy-prompt-dark-720.webp",
+                "1440": "articles/plan-family-holiday-italy-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "3a0bdbf1c786dab36d8906d2a2f9b70159f48d56f40062586c82ec00ebfa991c",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “Seven-Day Family Holiday in Italy Checklist” with 5 tasks, starting with Plan itinerary and bookings, Make travel and accommodation bookings, Organize travel documents and finances and Pack luggage.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-family-holiday-italy-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-holiday-italy-result-light-720.webp",
+                "1440": "articles/plan-family-holiday-italy-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "096687c2b70ab9b97dd8217353d7cdc860bc454b19ed439bc5962f999ffa60f4",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-family-holiday-italy-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-holiday-italy-result-dark-720.webp",
+                "1440": "articles/plan-family-holiday-italy-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "33513d7e96e49ee7933524ae78f7f576fd33d0ad2cf6451a937de71886ff8bdc",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “Seven-Day Family Holiday in Italy Checklist” in the Hey Genda Web app, with 5 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-family-holiday-italy-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-holiday-italy-list-light-720.webp",
+                "1440": "articles/plan-family-holiday-italy-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "5c357b4d4266a1abe7cf2432ddec84c86afdf9690a2e0d1f2d787be3015831e3",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-family-holiday-italy-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-holiday-italy-list-dark-720.webp",
+                "1440": "articles/plan-family-holiday-italy-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "4a158c62cc320d333d58547c04e5a409d04d29ed9d66e17fe8bb892320395dbe",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    },
+    "yearly-goals-2027": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Help me learn Spanish, read 24 books and exercise regularly over the next 12 months. Break each goal into quarterly milestones and weekly actions.",
+      "title": "12-Month Plan for Spanish Learning, Reading 24 Books, and Regular Exercise",
+      "tasks": [
+        "Quarter 1 Spanish: Build foundational skills with basic vocabulary, grammar, and regular practice sessions",
+        "Weekly Spanish learning routine (4 times a week, 2 hours per session)",
+        "Quarter 1 Reading: Read 6 books across different genres",
+        "Weekly reading routine",
+        "Weekly exercise plan",
+        "Quarter 1 Exercise: Establish baseline routine and track improvements",
+        "Quarter 2 Spanish: Intermediate learning with practical applications",
+        "Quarter 3 Spanish: Advanced conversational skills and immersion",
+        "Quarter 4 Spanish: Fluency preparation and cultural understanding",
+        "Quarterly reading milestones for Quarters 2, 3, and 4",
+        "Quarterly review and adjustment of reading and exercise plans"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Help me learn Spanish, read 24 books and exercise regularly over the next 12 months. Break each goal into quarterly milestones and weekly actions.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-yearly-goals-2027-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-yearly-goals-2027-prompt-light-720.webp",
+                "1440": "articles/plan-yearly-goals-2027-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "aaa200c421478d667cad80d9637b92b1e1323c44aa9ef06b6807c2aa908a5dc4",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-yearly-goals-2027-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-yearly-goals-2027-prompt-dark-720.webp",
+                "1440": "articles/plan-yearly-goals-2027-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "6df89a51a5d9f6518b090f33e850f924512720e206db92f0f0d7488410121079",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “12-Month Plan for Spanish Learning, Reading 24 Books, and Regular Exercise” with 11 tasks, starting with Quarter 1 Spanish: Build foundational skills with basic vocabulary, grammar, and regular practice sessions, Weekly Spanish learning routine (4 times a week, 2 hours per session), Quarter 1 Reading: Read 6 books across different genres and Weekly reading routine.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-yearly-goals-2027-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-yearly-goals-2027-result-light-720.webp",
+                "1440": "articles/plan-yearly-goals-2027-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "aaf6f0eb93355f6bc854256127a19886d208a731a09956cfca12b6983c4023f1",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-yearly-goals-2027-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-yearly-goals-2027-result-dark-720.webp",
+                "1440": "articles/plan-yearly-goals-2027-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "a4f780151e79e89ef57ffbcbbaa47b12a76ea6cd4e9b0043eb6df665ced71c3d",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “12-Month Plan for Spanish Learning, Reading 24 Books, and Regular Exercise” in the Hey Genda Web app, with 11 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-yearly-goals-2027-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-yearly-goals-2027-list-light-720.webp",
+                "1440": "articles/plan-yearly-goals-2027-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "35c21bf87d3885b5754d0da77ce66b0f17abfa1b036d31f9cdee5a92db455333",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-yearly-goals-2027-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-yearly-goals-2027-list-dark-720.webp",
+                "1440": "articles/plan-yearly-goals-2027-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "367a4014e15b0a8d7fcd83f4baa2f5e65c99549d2028fb2100a6a8f41d0da31a",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    },
+    "family-household-week": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Create a weekly household checklist for a family of four, including groceries, cleaning, appointments and recurring chores.",
+      "title": "Weekly Household Checklist for a Family of Four",
+      "tasks": [
+        "Prepare grocery shopping list",
+        "Weekly grocery shopping",
+        "General cleaning of the house",
+        "Recurring household chores",
+        "Manage appointments and family schedules",
+        "Meal planning and preparation"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Create a weekly household checklist for a family of four, including groceries, cleaning, appointments and recurring chores.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-family-household-week-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-household-week-prompt-light-720.webp",
+                "1440": "articles/plan-family-household-week-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "1ee6c4ebce8585ed72d45f18a4bb13e95dee05ed5923797b3c044a3bdbddf762",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-family-household-week-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-household-week-prompt-dark-720.webp",
+                "1440": "articles/plan-family-household-week-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "3e254dd19c0085bf0dc0b22a29513bf6a5d17695686e15148ffd27efaa191ddb",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “Weekly Household Checklist for a Family of Four” with 6 tasks, starting with Prepare grocery shopping list, Weekly grocery shopping, General cleaning of the house and Recurring household chores.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-family-household-week-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-household-week-result-light-720.webp",
+                "1440": "articles/plan-family-household-week-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "32e6d86b54c9729cca22636c29fcad55ef51d76eb262dc09c2558fdad71c5302",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-family-household-week-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-household-week-result-dark-720.webp",
+                "1440": "articles/plan-family-household-week-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "4a96515a9477dbe1e1d6c1e6961c51d8caa66f0ed65406867f88b3c3ddb081c1",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “Weekly Household Checklist for a Family of Four” in the Hey Genda Web app, with 6 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-family-household-week-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-household-week-list-light-720.webp",
+                "1440": "articles/plan-family-household-week-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "9a231e40f88c3f7434fc433e63f6772db2c51b6a36dda362e3cab8dc04b583e0",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-family-household-week-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-family-household-week-list-dark-720.webp",
+                "1440": "articles/plan-family-household-week-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "335fcf7e5a4a69929e9aeec75041f55f9feed58bed7267b6742aabdee91fa3ca",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    },
+    "exam-revision-four-weeks": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Create a four-week revision checklist for mathematics and history exams, with practice sessions, review days and rest breaks.",
+      "title": "Four-week revision checklist for mathematics and history exams",
+      "tasks": [
+        "Initial setup and planning for revision",
+        "Mathematics practice session 1",
+        "History study session 1",
+        "Rest and light review day",
+        "Mathematics practice session 2",
+        "History study session 2",
+        "Rest day",
+        "Integrated practice session",
+        "Mathematics review and practice tests",
+        "History review and practice essays"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Create a four-week revision checklist for mathematics and history exams, with practice sessions, review days and rest breaks.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-exam-revision-four-weeks-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-exam-revision-four-weeks-prompt-light-720.webp",
+                "1440": "articles/plan-exam-revision-four-weeks-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "d679c5593219f79bb3344e011f5450f1ca0fb25a500ab077cf55a8f539f5adac",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-exam-revision-four-weeks-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-exam-revision-four-weeks-prompt-dark-720.webp",
+                "1440": "articles/plan-exam-revision-four-weeks-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "f41077fd04eee89540366756f37ab1e5e8c59066812d4f8160b26d1d6e3237f4",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “Four-week revision checklist for mathematics and history exams” with 10 tasks, starting with Initial setup and planning for revision, Mathematics practice session 1, History study session 1 and Rest and light review day.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-exam-revision-four-weeks-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-exam-revision-four-weeks-result-light-720.webp",
+                "1440": "articles/plan-exam-revision-four-weeks-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "3fa2db8e03a730c67f1fff13caf668988ef9be887d91909400d0665ddbfdf330",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-exam-revision-four-weeks-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-exam-revision-four-weeks-result-dark-720.webp",
+                "1440": "articles/plan-exam-revision-four-weeks-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "782c3975379a4cd2d23517dddce3a31e37425568b5f94485a509e02fbc2e9533",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “Four-week revision checklist for mathematics and history exams” in the Hey Genda Web app, with 10 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-exam-revision-four-weeks-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-exam-revision-four-weeks-list-light-720.webp",
+                "1440": "articles/plan-exam-revision-four-weeks-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "d0081ce4becede4c2158faec8a5086a5f957bc50429661b5a414992f36c5b5ac",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-exam-revision-four-weeks-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-exam-revision-four-weeks-list-dark-720.webp",
+                "1440": "articles/plan-exam-revision-four-weeks-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "49d321261550b3abf5c3b66c9bc8f815b998a44670dd2f9ff9165717fa3a8f9f",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    },
+    "moving-eight-weeks": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Create an eight-week checklist for moving to a new apartment, including packing, utilities, address changes, cleaning and moving day.",
+      "title": "Eight-week moving checklist",
+      "tasks": [
+        "Week 1: Initial preparation and sorting",
+        "Week 2: Notifications and utility arrangements",
+        "Week 3-4: Early packing and labeling",
+        "Week 5-6: Packing remaining items and cleaning",
+        "Week 7: Moving day preparation",
+        "Week 8: Moving day and initial settling in"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Create an eight-week checklist for moving to a new apartment, including packing, utilities, address changes, cleaning and moving day.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-moving-eight-weeks-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-moving-eight-weeks-prompt-light-720.webp",
+                "1440": "articles/plan-moving-eight-weeks-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "a4c9e79f6fe99a06c0f100c1a0262e57bbc022cb7553c9d5c4ec820606c6f88a",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-moving-eight-weeks-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-moving-eight-weeks-prompt-dark-720.webp",
+                "1440": "articles/plan-moving-eight-weeks-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "b28880db6cb28f74ef6ab584ea0963bb5f5d8539120755303c3d40a0efb18fed",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “Eight-week moving checklist” with 6 tasks, starting with Week 1: Initial preparation and sorting, Week 2: Notifications and utility arrangements, Week 3-4: Early packing and labeling and Week 5-6: Packing remaining items and cleaning.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-moving-eight-weeks-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-moving-eight-weeks-result-light-720.webp",
+                "1440": "articles/plan-moving-eight-weeks-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "ff393d0f104571f977532be62802a0f19febbf1d84a905c91db9784a29279c76",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-moving-eight-weeks-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-moving-eight-weeks-result-dark-720.webp",
+                "1440": "articles/plan-moving-eight-weeks-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "fe6a1d0ab3be48b8589ceb6fd96498479379522b1bb8ae88c7d5bbdda1467626",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “Eight-week moving checklist” in the Hey Genda Web app, with 6 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-moving-eight-weeks-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-moving-eight-weeks-list-light-720.webp",
+                "1440": "articles/plan-moving-eight-weeks-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "c472722360f14f0bbd181b44b412c3a57aa913820db593dc161be91a86e9333a",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-moving-eight-weeks-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-moving-eight-weeks-list-dark-720.webp",
+                "1440": "articles/plan-moving-eight-weeks-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "dcba46b202b78c8dc0f6a6d99897bcfb883dd68fb3b05171c761eb8ee3353215",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    },
+    "realistic-day": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Help me list what I need to do today around work, grocery shopping, exercise and family time. Keep the list realistic and include breaks.",
+      "title": "Balanced daily agenda for work, shopping, exercise, and family time",
+      "tasks": [
+        "Work on key tasks and communications",
+        "Go grocery shopping",
+        "Exercise session",
+        "Family time",
+        "Scheduled breaks"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Help me list what I need to do today around work, grocery shopping, exercise and family time. Keep the list realistic and include breaks.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-realistic-day-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-realistic-day-prompt-light-720.webp",
+                "1440": "articles/plan-realistic-day-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "0efb86dbc9fa06ad2d03d80d9757301e9200e7a5a6902d23e2fa061a008a11ee",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-realistic-day-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-realistic-day-prompt-dark-720.webp",
+                "1440": "articles/plan-realistic-day-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "d908727f85546701ac76fb995b9131f9f9d7924876d721b14af1974247feb86d",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “Balanced daily agenda for work, shopping, exercise, and family time” with 5 tasks, starting with Work on key tasks and communications, Go grocery shopping, Exercise session and Family time.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-realistic-day-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-realistic-day-result-light-720.webp",
+                "1440": "articles/plan-realistic-day-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "9afd06ed20ee886ad5c9ba0106c1b30828f4f60618e4a5d6c12a2e73ca208072",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-realistic-day-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-realistic-day-result-dark-720.webp",
+                "1440": "articles/plan-realistic-day-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "c7253bd30b76fa28e7e0762586bafa17501368bffc24ccf43acec86b2f26a5ba",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “Balanced daily agenda for work, shopping, exercise, and family time” in the Hey Genda Web app, with 5 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-realistic-day-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-realistic-day-list-light-720.webp",
+                "1440": "articles/plan-realistic-day-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "8aced75c0598bddb6f7800c6881b72c9e0ea9c68ab5f9b521b78a68a5c63acb8",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-realistic-day-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-realistic-day-list-dark-720.webp",
+                "1440": "articles/plan-realistic-day-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "5c6c41b7e24cfec8c42795da17ed8f5f228becff9f11fe23ac327b8086e518d1",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    },
+    "beginner-workout-four-weeks": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Create a four-week beginner workout checklist with three sessions per week, rest days and a weekly progress review. Keep exercises editable so I can tailor them to my client.",
+      "title": "Four-Week Beginner Workout Plan with Editable Sessions, Rest Days, and Progress Reviews",
+      "tasks": [
+        "Create editable workout sessions for all four weeks",
+        "Plan workout and rest days weekly schedule",
+        "Set up weekly progress review sessions",
+        "Develop editable exercise checklist templates for each session",
+        "Assemble comprehensive four-week workout checklist and schedule"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Create a four-week beginner workout checklist with three sessions per week, rest days and a weekly progress review. Keep exercises editable so I can tailor them to my client.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-beginner-workout-four-weeks-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-beginner-workout-four-weeks-prompt-light-720.webp",
+                "1440": "articles/plan-beginner-workout-four-weeks-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "2e78758bd5e4bea126a79bc08d2f97e085ee6cd65f0453b35f5cd2a8659af4b6",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-beginner-workout-four-weeks-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-beginner-workout-four-weeks-prompt-dark-720.webp",
+                "1440": "articles/plan-beginner-workout-four-weeks-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "2ae3635a6e78d0327d4c94c09d5cf78a46d0f61036dc0b3f0f31039a6e2ee87d",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “Four-Week Beginner Workout Plan with Editable Sessions, Rest Days, and Progress Reviews” with 5 tasks, starting with Create editable workout sessions for all four weeks, Plan workout and rest days weekly schedule, Set up weekly progress review sessions and Develop editable exercise checklist templates for each session.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-beginner-workout-four-weeks-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-beginner-workout-four-weeks-result-light-720.webp",
+                "1440": "articles/plan-beginner-workout-four-weeks-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "5b83f7e774c3ef1e4a637bd70706f3a503a12ca7525003385c1eb4c3c1defa50",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-beginner-workout-four-weeks-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-beginner-workout-four-weeks-result-dark-720.webp",
+                "1440": "articles/plan-beginner-workout-four-weeks-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "704ff73a3ba039040fdd120cd9e37ae261f966cee56782bd54f04a7fdd6c9498",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “Four-Week Beginner Workout Plan with Editable Sessions, Rest Days, and Progress Reviews” in the Hey Genda Web app, with 5 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-beginner-workout-four-weeks-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-beginner-workout-four-weeks-list-light-720.webp",
+                "1440": "articles/plan-beginner-workout-four-weeks-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "30e8aec64a8ea7ac5730afaa5a6e097adf3d1736d9a8fd655fe41b56b0becdd8",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-beginner-workout-four-weeks-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-beginner-workout-four-weeks-list-dark-720.webp",
+                "1440": "articles/plan-beginner-workout-four-weeks-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "4a4814d9f0d0cb16cda94f9dd6916670891c4f530402bf78cc56af73fa8633ff",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    },
+    "algebra-homework-week": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Create a Monday-to-Friday homework checklist for a beginner algebra class, with practice, revision and a Friday review.",
+      "title": "Beginner Algebra Weekly Homework Checklist (Monday to Friday)",
+      "tasks": [
+        "Monday: Learn and practice new algebra concepts",
+        "Tuesday: Practice solving linear equations",
+        "Wednesday: Practice inequalities",
+        "Thursday: Revision and reinforcement",
+        "Friday: Weekly review and self-assessment"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Create a Monday-to-Friday homework checklist for a beginner algebra class, with practice, revision and a Friday review.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-algebra-homework-week-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-algebra-homework-week-prompt-light-720.webp",
+                "1440": "articles/plan-algebra-homework-week-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "0ea53c38d4c835357f99e82eaf8365985c7d7d674cf4fc58e837885aae1831b0",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-algebra-homework-week-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-algebra-homework-week-prompt-dark-720.webp",
+                "1440": "articles/plan-algebra-homework-week-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "3c6e858bd82418fdfa7d81f0861675d2ba3c630fa67a959da4f42b35e7b30db7",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “Beginner Algebra Weekly Homework Checklist (Monday to Friday)” with 5 tasks, starting with Monday: Learn and practice new algebra concepts, Tuesday: Practice solving linear equations, Wednesday: Practice inequalities and Thursday: Revision and reinforcement.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-algebra-homework-week-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-algebra-homework-week-result-light-720.webp",
+                "1440": "articles/plan-algebra-homework-week-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "5788b1ce31c207a392848fcd99f241b621799ba5c76dff88f9e873f44672d8d6",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-algebra-homework-week-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-algebra-homework-week-result-dark-720.webp",
+                "1440": "articles/plan-algebra-homework-week-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "ebc6fd76b0022ee871761ba544d6a632734727e968bbac939263141a973df5e6",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “Beginner Algebra Weekly Homework Checklist (Monday to Friday)” in the Hey Genda Web app, with 5 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-algebra-homework-week-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-algebra-homework-week-list-light-720.webp",
+                "1440": "articles/plan-algebra-homework-week-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "7d0ddf15aee7e78eed23147684c871694fe3933406d04d2ada66c339083fb9dc",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-algebra-homework-week-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-algebra-homework-week-list-dark-720.webp",
+                "1440": "articles/plan-algebra-homework-week-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "385c3d32d34296eac020dacb338f7ed9784366f47ecaaec78453b300f8bb4fda",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    },
+    "freelance-client-onboarding": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
+      "generateCalls": 1,
+      "prompt": "Create a checklist for onboarding a new freelance design client, including preparation, kickoff, deliverables and follow-up.",
+      "title": "Freelance Design Client Onboarding Checklist",
+      "tasks": [
+        "Preparation Phase",
+        "Kickoff Meeting",
+        "Design Deliverables",
+        "Communication and Feedback Process",
+        "Project Completion and Follow-Up"
+      ],
+      "shots": {
+        "prompt": {
+          "alt": "Plan for me in the Hey Genda Web app with the prompt filled in: “Create a checklist for onboarding a new freelance design client, including preparation, kickoff, deliverables and follow-up.”",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-prompt-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-prompt-light-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-prompt-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "1ee9590ac010ccdd176d3c90dba5d691d4c850b5dcef2d5a406889565c2c3bbc",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-prompt-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-prompt-dark-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-prompt-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "fc207965c4fb17c3564b906ae49c7e129a417ef2e5ccf5909a9de49c8cdc0d81",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "result": {
+          "alt": "The plan Hey Genda suggested, before saving: “Freelance Design Client Onboarding Checklist” with 5 tasks, starting with Preparation Phase, Kickoff Meeting, Design Deliverables and Communication and Feedback Process.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-result-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-result-light-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-result-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "e6b1b274ed583e79e3592de1b10aa4895a751d020beaeef0d3aa187047b7b713",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-result-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-result-dark-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-result-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "e15f383a1bca9ce41ea5ed85327596fafaca3ce91830174eacbf1d91e71fd9c9",
+              "wallpaper": "mountains"
+            }
+          }
+        },
+        "list": {
+          "alt": "The saved list “Freelance Design Client Onboarding Checklist” in the Hey Genda Web app, with 5 tasks.",
+          "themes": {
+            "light": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-list-light-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-list-light-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-list-light-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "9b1ea29f335ee045f6af187e7189f6497547f5a0cff319763866ae9b602fdd96",
+              "wallpaper": "mountains"
+            },
+            "dark": {
+              "files": {
+                "720": "articles/plan-freelance-client-onboarding-list-dark-720.png"
+              },
+              "webp": {
+                "720": "articles/plan-freelance-client-onboarding-list-dark-720.webp",
+                "1440": "articles/plan-freelance-client-onboarding-list-dark-1440.webp"
+              },
+              "width": 1440,
+              "height": 1080,
+              "captureSha256": "7957d274221b6c100537faf015865beb36549bdc353df0a8176097b04b3180f6",
+              "wallpaper": "mountains"
+            }
+          }
+        }
+      }
+    }
+  },
+  "templates": {
+    "birthday-party": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "articles/template-birthday-party-light-720.png"
+          },
+          "webp": {
+            "720": "articles/template-birthday-party-light-720.webp",
+            "1440": "articles/template-birthday-party-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "93ce647fff966ea1371b6b5cdc98ed5dd7dbaaea6b69d95ddbd7f42b0ffdb3e5",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "articles/template-birthday-party-dark-720.png"
+          },
+          "webp": {
+            "720": "articles/template-birthday-party-dark-720.webp",
+            "1440": "articles/template-birthday-party-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "3bedd0406e793d0aa430a2ee8ec58bc456a2ccb888a264fba4a87bd847b877a4",
+          "wallpaper": "mountains"
+        }
+      }
+    },
+    "summer-vacation": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "articles/template-summer-vacation-light-720.png"
+          },
+          "webp": {
+            "720": "articles/template-summer-vacation-light-720.webp",
+            "1440": "articles/template-summer-vacation-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "74cbb8ea6c223b333cb2e4806e961a39769be4f43cdeb321f3865a15ef6df9bd",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "articles/template-summer-vacation-dark-720.png"
+          },
+          "webp": {
+            "720": "articles/template-summer-vacation-dark-720.webp",
+            "1440": "articles/template-summer-vacation-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "2f2e3ed486c8cbfa0b766887d40a6a7de7735c56a0e611881023e4ccc1d1ccc1",
+          "wallpaper": "mountains"
+        }
+      }
+    },
+    "learn-a-language": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "articles/template-learn-a-language-light-720.png"
+          },
+          "webp": {
+            "720": "articles/template-learn-a-language-light-720.webp",
+            "1440": "articles/template-learn-a-language-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "e733b4d918ee1fcd0ebe1bf28a7c522591013565557349f80534129b8ba96481",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "articles/template-learn-a-language-dark-720.png"
+          },
+          "webp": {
+            "720": "articles/template-learn-a-language-dark-720.webp",
+            "1440": "articles/template-learn-a-language-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "3da0d4484e40ecee3ba19015d7a5312eddd3dcc0477b8345d1b90ba025619e80",
+          "wallpaper": "mountains"
+        }
+      }
+    },
+    "household-chores": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "articles/template-household-chores-light-720.png"
+          },
+          "webp": {
+            "720": "articles/template-household-chores-light-720.webp",
+            "1440": "articles/template-household-chores-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "7738eb6cbd6d89f32da2c073895f6fcd123e3f6042781d198f805a2379b2dcb7",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "articles/template-household-chores-dark-720.png"
+          },
+          "webp": {
+            "720": "articles/template-household-chores-dark-720.webp",
+            "1440": "articles/template-household-chores-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "75fe554f79a413352afa64406562f4476398bdc4f9a08fcb72728cad7c2dbde4",
+          "wallpaper": "mountains"
+        }
+      }
+    },
+    "exam-preparation": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "articles/template-exam-preparation-light-720.png"
+          },
+          "webp": {
+            "720": "articles/template-exam-preparation-light-720.webp",
+            "1440": "articles/template-exam-preparation-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "b46a6f6cddb9d001b12528db1a1a9efd102f4afeeba9fba4e55db11b1be2fd34",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "articles/template-exam-preparation-dark-720.png"
+          },
+          "webp": {
+            "720": "articles/template-exam-preparation-dark-720.webp",
+            "1440": "articles/template-exam-preparation-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "da88b8014272efd87c15cbf81d09ab22e4ffd28299fd16304d01e17ec3916563",
+          "wallpaper": "mountains"
+        }
+      }
+    },
+    "moving-checklist": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "articles/template-moving-checklist-light-720.png"
+          },
+          "webp": {
+            "720": "articles/template-moving-checklist-light-720.webp",
+            "1440": "articles/template-moving-checklist-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "c7f9d9422e95607572815a693f6df928f8b3a6dcd9223133e6eaf3ac3fbe4999",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "articles/template-moving-checklist-dark-720.png"
+          },
+          "webp": {
+            "720": "articles/template-moving-checklist-dark-720.webp",
+            "1440": "articles/template-moving-checklist-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "823ff939c4a609d1d2cbeb73a23fb3128c9b7fa3eebaae6f908f8637e99faada",
+          "wallpaper": "mountains"
+        }
+      }
+    },
+    "todays-priorities": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "articles/template-todays-priorities-light-720.png"
+          },
+          "webp": {
+            "720": "articles/template-todays-priorities-light-720.webp",
+            "1440": "articles/template-todays-priorities-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "e324bd022da06c30cd1f80ae4fb9597b71b76fb788599f3f6176704856b0526b",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "articles/template-todays-priorities-dark-720.png"
+          },
+          "webp": {
+            "720": "articles/template-todays-priorities-dark-720.webp",
+            "1440": "articles/template-todays-priorities-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "dda3b7ebd33f6ef1b73da3a12911a7f292e81ba6bbc3ba2a8d843cbb3c50e653",
+          "wallpaper": "mountains"
+        }
+      }
+    },
+    "client-onboarding": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "articles/template-client-onboarding-light-720.png"
+          },
+          "webp": {
+            "720": "articles/template-client-onboarding-light-720.webp",
+            "1440": "articles/template-client-onboarding-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "3264c93f382bd7393ee76871dc89d8c0e912078070956cfaf6155899921cbecf",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "articles/template-client-onboarding-dark-720.png"
+          },
+          "webp": {
+            "720": "articles/template-client-onboarding-dark-720.webp",
+            "1440": "articles/template-client-onboarding-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "17b7fc8c6100bf388cd16e8ba735e1b90b815f0b4fa0025ce0cac563031c97dd",
+          "wallpaper": "mountains"
+        }
+      }
+    }
+  }
+}

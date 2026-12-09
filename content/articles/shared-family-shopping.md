@@ -2,13 +2,13 @@
 id: a09
 slug: family-shopping-list
 title: Running a family shopping list
-description: How households can keep one shopping list going, and what shared lists in Alondra1 will add.
+description: How households can keep one shopping list going, and what shared lists in Hey Genda will add.
 category: home
 tags: [family, shopping, sharing]
 status: review
 publishedAt: 2026-11-29
-updatedAt: 2026-11-29
-author: Alondra1
+updatedAt: 2026-12-05
+author: Hey Genda
 relatedArticleIds: [a03, a06]
 templateIds: [weekly-groceries, shared-errands]
 ---
@@ -35,15 +35,16 @@ left unticked waits for the next trip.
 
 Once a week, choose dinners together and add the ingredients. Children who chose a meal are more likely to eat it.
 
-## Where Alondra1 is today
+## Share it in Hey Genda
 
-Shared lists, where several people add to and tick off the same list, are being built for Alondra1 and are **not
-available yet**. Today, each person's lists are private to their own account. Until sharing arrives, one person can
-keep the family list and others can send additions by message.
+Choose **New shared list** in the **Together** mode for the family shopping list: everyone adds to and ticks off the
+same list, one tick for everybody, so nothing is bought twice. For errands that need an owner, the **Assigned** mode
+lets you give each task to one person.
 
-When shared lists arrive, they are planned to be free for registered users, and a Friends & Family plan is planned to
-cover private sync for up to five people, each with their own private account. Paying for the group will not give
-anyone access to the others' personal tasks.
+Sharing works with a free account for everyone who joins, and it is per list: inviting someone to the shopping list
+shows them that list and nothing else. A Friends & Family plan adds private sync for the people on it, each with their
+own private account; paying for the group does not give anyone access to the others' personal tasks. See
+[pricing](/pricing/) for details.
 
 ## Templates to start with
 

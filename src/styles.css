@@ -1,4 +1,4 @@
-/* Alondra1 public website (AL1-SPEC-0014).
+/* Hey Genda public website (AL1-SPEC-0014).
    Colors come only from the design-system tokens (design/tokens/colors.json, version in design/DESIGN_SYSTEM_VERSION):
    build.py generates the light and dark custom properties from that file and puts them before this stylesheet.
    This file uses var(--…) for every color; tests/test_site.py fails on any other color literal or gradient
@@ -91,11 +91,15 @@ strong { font-weight: 600; }
 /* ---------------------------------------------------------------- Header (one for every public page) */
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; gap: var(--s5); height: var(--header-h); }
+/* Two-tone text wordmark (D-029): "Hey" in the text token, "Genda" in the accent-text (link) token; no bird, no
+   container, glow or shadow. The header keeps its height (--header-h). */
 .brand {
-  display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0;
-  color: var(--text); font-weight: 700; font-size: 1.125rem; line-height: 1; text-decoration: none;
+  display: block; flex-shrink: 0; white-space: nowrap;
+  color: var(--text); font-weight: 600; font-style: normal; font-size: 1.5rem; line-height: 1; letter-spacing: -0.01em;
+  text-decoration: none;
 }
-.brand img { width: 32px; height: 32px; }
+.brand-hey { color: var(--text); }
+.brand-genda { color: var(--link); }
 .primary-nav { display: flex; align-items: center; gap: var(--s5); margin-left: auto; height: 100%; }
 .nav-list { display: flex; align-items: center; gap: var(--s5); height: 100%; }
 .nav-list li { display: flex; align-items: center; height: 100%; }
@@ -119,6 +123,20 @@ strong { font-weight: 600; }
 .theme-switch button:hover { color: var(--text); background: var(--hover); }
 .theme-switch button[aria-pressed="true"] { background: var(--surface); color: var(--link); box-shadow: inset 0 0 0 1px var(--border); }
 .theme-switch .icon { width: 18px; height: 18px; }
+
+/* Plans: annual / monthly cadence switch (AL1-SPEC-0023 §3.1). Annual is the default and the no-JavaScript view. */
+.cadence-toggle { display: flex; width: fit-content; margin: 0 auto var(--s6); gap: 2px; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface-subtle); }
+.no-js .cadence-toggle { display: none; }
+.cadence-toggle button {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-muted); font: inherit; font-weight: 600; cursor: pointer;
+}
+.cadence-toggle button:hover { color: var(--text); background: var(--hover); }
+.cadence-toggle button[aria-pressed="true"] { background: var(--surface); color: var(--link); box-shadow: inset 0 0 0 1px var(--border); }
+.cadence-toggle button:focus-visible { outline: 2px solid var(--focus, var(--link)); outline-offset: 2px; }
+.cadence-save { font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); }
+.plan-prices [hidden] { display: none; }
+.plan-billing { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
 .header-auth { display: flex; align-items: center; gap: var(--s4); }
 .header-auth:empty { display: none; }
 
@@ -155,10 +173,6 @@ strong { font-weight: 600; }
 @media (max-width: 380px) {
   .header-actions .button--sm { padding: 8px 12px; }
 }
-
-/* Dev variant: one compact notice. */
-.env-banner { padding: var(--s2) var(--gutter); background: var(--selected); color: var(--text); text-align: center; font-size: 0.875rem; }
-.env-banner a { color: var(--link); font-weight: 600; }
 
 /* ---------------------------------------------------------------- Sections */
 .section { padding: var(--section) 0; }
@@ -213,6 +227,18 @@ strong { font-weight: 600; }
 .hero-inner { display: grid; gap: var(--s7); align-items: center; }
 @media (min-width: 960px) { .hero-inner { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--s8); } .hero { padding-top: var(--s8); } }
 .hero h1 { font-size: clamp(2rem, 4vw + 1rem, 3.5rem); line-height: 1.15; }
+/* The approved bird (D-027 symbol-256, unchanged) above the headline (D-029). Its canvas has transparent padding: the
+   bird's pixels span x 13–243 (230 px) and y 34–222 of 256. The size and margins come from that, so the visible bird is
+   --bird-w wide, starts at the text column's left edge and sits --s5 (24 px) above the headline. */
+.hero-bird {
+  --bird-w: 80px;
+  width: calc(var(--bird-w) * 256 / 230); height: auto; max-width: none;
+  margin: calc(var(--bird-w) * -34 / 230) 0 calc(var(--s5) - var(--bird-w) * 34 / 230) calc(var(--bird-w) * -13 / 230);
+  /* Whole pixels from the bird's top to the headline, so nothing below the hero lands on a half pixel (gap 24 ± 0.5 px). */
+  margin-bottom: calc(round(nearest, var(--bird-w) * 188 / 230 + var(--s5), 1px) - var(--bird-w) * 222 / 230);
+}
+@media (min-width: 600px) { .hero-bird { --bird-w: 96px; } }
+@media (min-width: 960px) { .hero-bird { --bird-w: 112px; } }
 .hero-inner > * { min-width: 0; }
 @media (max-width: 479px) { .hero .nowrap { white-space: normal; } }
 .lede { margin-top: var(--s4); max-width: 34rem; color: var(--text-muted); font-size: 1.125rem; }
@@ -411,12 +437,13 @@ strong { font-weight: 600; }
 /* ---------------------------------------------------------------- Footer */
 .site-footer { margin-top: var(--section); padding: var(--s7) 0 var(--s6); background: var(--surface); border-top: 1px solid var(--border); }
 .footer-grid { display: grid; gap: var(--s6); }
-@media (min-width: 640px) { .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .footer-brand { grid-column: 1 / -1; } }
-@media (min-width: 1024px) { .footer-grid { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); } .footer-brand { grid-column: auto; } }
+@media (min-width: 640px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .footer-brand { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .footer-grid { grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); } .footer-brand { grid-column: auto; } }
 .footer-brand { display: grid; gap: var(--s3); align-content: start; }
-.brand--footer { font-size: 1rem; }
-.brand--footer img { width: 28px; height: 28px; }
+.brand--footer { justify-self: start; font-size: 1.25rem; }
 .footer-tagline, .copyright { color: var(--text-muted); font-size: 0.9375rem; max-width: 22rem; }
+.footer-env { font-size: 0.875rem; }
 .footer-title { font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: var(--s3); }
 .footer-group ul { display: grid; gap: var(--s2); }
 .footer-group a { color: var(--text); text-decoration: none; }
@@ -532,6 +559,24 @@ strong { font-weight: 600; }
 .tpl-preview summary { cursor: pointer; font-weight: 600; color: var(--link); min-height: 44px; display: flex; align-items: center; }
 .tpl-tasks { margin-top: var(--s3); }
 .tpl-subtasks { margin: 4px 0 0 34px; color: var(--text-muted); font-size: 0.875rem; list-style: disc; padding-left: 1em; }
+/* Plan for me prompt ideas (AL1-SPEC-0021 §6): the exact prompt, copy, the way into the app, an example result. */
+.prompt-label { display: flex; align-items: center; gap: var(--s2); font-weight: 600; color: var(--text); }
+.prompt-text { margin: 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--brand); border-radius: var(--radius-sm); background: var(--surface-subtle); color: var(--text); }
+.prompt-text p { margin: 0; overflow-wrap: anywhere; }
+.prompt-status { margin: 0; color: var(--success); font-size: 0.875rem; }
+.prompt-hint, .prompt-example-note { margin: 0; color: var(--text-muted); font-size: 0.875rem; }
+.prompt-sample-title { margin: var(--s3) 0 var(--s1); font-weight: 600; }
+.prompt-sample { margin: 0; padding-left: 1.25em; list-style: disc; }
+.prompt-links { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; }
+.prose-article .prompt-card { height: auto; margin: var(--s6) 0; }
+.prose-article .article-template { margin: var(--s6) 0; }
+.prose-article .article-template .tpl-card { height: auto; }
+/* Real Plan for me captures in articles (AL1-SPEC-0021 §4 item 1, §9). */
+.article-shot { margin: var(--s5) 0 0; }
+.article-hero { margin-top: var(--s5); }
+.article-shots { margin: var(--s6) 0; }
+.article-shots .article-shot:first-of-type { margin-top: var(--s3); }
+.empty-state { padding: var(--s5); border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted); }
 .tpl-actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: auto; padding-top: var(--s3); }
 .tpl-detail { padding-bottom: var(--section); }
 .tpl-detail .tpl-card { border: 0; padding: var(--s5) 0; background: none; }
@@ -566,6 +611,7 @@ strong { font-weight: 600; }
 .legal-meta { color: var(--text-muted); }
 .legal-contact { font-size: 1.25rem; font-weight: 600; }
 .legal-details { display: grid; grid-template-columns: max-content 1fr; gap: var(--s2) var(--s4); }
+@media (max-width: 560px) { .legal-details { grid-template-columns: minmax(0, 1fr); gap: 0; } .legal-details dd { margin-bottom: var(--s3); } }
 .legal-details dt { color: var(--text-muted); }
 .legal-details dd { margin: 0; overflow-wrap: anywhere; }
 .legal-draft { background: var(--selected); border-radius: var(--radius-md); padding: var(--s3) var(--s4); margin-bottom: var(--s5); }
@@ -579,3 +625,41 @@ strong { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* To-do discovery pages (AL1-SPEC-0018): comparison table, tool profiles, sources and calls to action. */
+.resource-page .fine-print { display: block; text-align: left; }
+.comparison caption { caption-side: top; padding: 12px 14px; text-align: left; font-weight: 600; }
+.comparison table { font-size: 0.875rem; }
+.comparison th[scope="row"] { min-width: 7rem; }
+.comparison td { min-width: 8rem; }
+.comparison th, .comparison td { padding: 10px 12px; }
+.comparison:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tool-own { display: block; font-size: 0.8125rem; font-weight: 600; }
+.tool-profile { margin-top: var(--s5); padding: var(--s5); }
+.prose .tool-profile ul { gap: var(--s1); }
+.tool-profile--own { border-color: var(--brand); }
+.prose .tool-name { margin-top: 0; }
+.tool-disclosure { padding: var(--s3) var(--s4); border-radius: var(--radius-md); background: var(--selected); font-size: 0.9375rem; }
+.tool-facts { display: grid; gap: var(--s2); margin-top: var(--s4); font-size: 0.9375rem; }
+.tool-facts > div { display: grid; gap: var(--s1); }
+.tool-facts dt { font-weight: 600; }
+.tool-facts dd { margin: 0; color: var(--text-muted); }
+@media (min-width: 768px) { .tool-facts > div { grid-template-columns: 12rem minmax(0, 1fr); gap: var(--s3); } }
+.tool-columns { display: grid; gap: var(--s4); margin-top: var(--s4); }
+@media (min-width: 768px) { .tool-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.prose .tool-sub { font-size: 1rem; margin-top: 0; }
+.tool-links { margin-top: var(--s4); font-weight: 600; }
+.fact-box { padding: var(--s5); }
+.resource-cta { margin-top: var(--s6); padding: var(--s5); }
+.resource-cta-title { font-weight: 600; font-size: 1.1875rem; }
+.resource-cta .cta-row { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+.resource-page .page-head .cta-row { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+.resource-shot { margin-top: var(--s5); }
+.resource-shot img { width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--border); }
+.resource-shot figcaption { margin-top: var(--s2); color: var(--text-muted); font-size: 0.875rem; }
+.source-list, .excluded-list, .related-guides { overflow-wrap: anywhere; }
+.resource-index-title { font-size: 1.375rem; margin: var(--s7) 0 var(--s3); }
+.related-guides { display: grid; gap: var(--s2); }
+.callout--resource { margin-bottom: 0; }
+.callout-title { font-size: 1.1875rem; margin-bottom: var(--s2); }
+.resource-page .page-head .article-meta { margin-top: var(--s3); color: var(--text-muted); font-size: 0.875rem; }

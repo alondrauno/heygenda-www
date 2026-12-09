@@ -1,6 +1,6 @@
-# Instructions for agents and contributors (alondra1-www)
+# Instructions for agents and contributors (heygenda-www)
 
-Rules for UI work on the public website (AL1-SPEC-0014 §14). Full policies: alondra1-strategy
+Rules for UI work on the public website (AL1-SPEC-0014 §14). Full policies: heygenda-strategy
 `design-system/` (pinned here as `design/`, version in `design/DESIGN_SYSTEM_VERSION`) and `quality/UI-QUALITY-GATE.md`.
 
 1. Read the pinned design system and the requirement you implement before changing anything; capture the before state.

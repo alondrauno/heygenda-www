@@ -1,4 +1,4 @@
-// Alondra1 public site: theme, menus, footer year, the use-case gallery, FAQ accordion, templates and article search.
+// Hey Genda public site: theme, menus, footer year, the use-case gallery, FAQ accordion, templates and article search.
 // Analytics (if enabled) is loaded separately by build.py. Loaded synchronously in <head> so the theme is applied
 // before the first paint (inline scripts are blocked by the CSP).
 (function () {
@@ -45,6 +45,19 @@
   }
   // Another tab changed the choice.
   window.addEventListener("storage", function (event) { if (event.key === THEME_KEY) applyTheme(storedTheme()); });
+  // Plans: annual / monthly cadence (AL1-SPEC-0023 §3.1). Annual is the default; no reload, no stored choice.
+  document.addEventListener("click", function (event) {
+    var button = event.target && event.target.closest ? event.target.closest("[data-cadence-choice]") : null;
+    if (!button) return;
+    var cadence = button.getAttribute("data-cadence-choice");
+    var choices = document.querySelectorAll("[data-cadence-choice]");
+    for (var i = 0; i < choices.length; i++) choices[i].setAttribute("aria-pressed", String(choices[i].getAttribute("data-cadence-choice") === cadence));
+    var prices = document.querySelectorAll("[data-cadence]");
+    for (var j = 0; j < prices.length; j++) {
+      if (prices[j].getAttribute("data-cadence") === cadence) prices[j].removeAttribute("hidden");
+      else prices[j].setAttribute("hidden", "");
+    }
+  });
 
   // The Downloads section moved to /downloads/. Fragments never reach the server, so links to the old home page
   // anchor (/#download, /#downloads) are handed over here; without JavaScript the anchor shows a link instead.
@@ -125,6 +138,7 @@
     setUpDownloads();
     setUpTemplates();
     setUpArticles();
+    setUpPrompts();
     setUpClickEvents();
   });
 
@@ -382,6 +396,52 @@
     });
   }
 
+  // Plan for me prompt ideas (AL1-SPEC-0021 §6): copy the exact text, search and filter the library. Nothing is sent
+  // anywhere: the events carry the prompt and article ids only, never the text.
+  function setUpPrompts() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll("[data-prompt-card]"));
+    if (!cards.length) return;
+    var ids = function (card) {
+      return { prompt_id: card.getAttribute("data-prompt-card"), article_id: card.getAttribute("data-prompt-article") || "" };
+    };
+    cards.forEach(function (card) {
+      var copy = card.querySelector("[data-copy-prompt]");
+      var status = card.querySelector("[data-prompt-status]");
+      if (copy && navigator.clipboard) {
+        copy.hidden = false;
+        copy.addEventListener("click", function () {
+          navigator.clipboard.writeText(card.querySelector("[data-prompt-text]").textContent).then(function () {
+            status.textContent = "Prompt copied. Paste it into Plan for me.";
+            track("prompt_copy", ids(card));
+          }, function () {
+            status.textContent = "Copying is blocked here: select the prompt and copy it.";
+          });
+        });
+      }
+      var cta = card.querySelector("[data-prompt-cta]");
+      if (cta) cta.addEventListener("click", function () { track("magic_list_cta_click", ids(card)); });
+    });
+    var bar = document.querySelector("[data-prompt-filters]");
+    var search = document.querySelector("[data-prompt-search]");
+    if (!bar || !search) return;
+    bar.hidden = false;
+    var count = document.querySelector("[data-prompt-count]");
+    var empty = document.querySelector("[data-prompt-empty]");
+    var category = "";
+    var apply = function () {
+      var shown = filterCards(cards, search.value.trim().toLowerCase(), category, count, "prompts");
+      if (empty) empty.hidden = shown !== 0;
+    };
+    search.addEventListener("input", apply);
+    bar.addEventListener("click", function (event) {
+      var chip = event.target.closest && event.target.closest("[data-filter]");
+      if (!chip) return;
+      category = chip.getAttribute("data-filter");
+      bar.querySelectorAll("[data-filter]").forEach(function (c) { c.setAttribute("aria-pressed", String(c === chip)); });
+      apply();
+    });
+  }
+
   // Articles: search the listed articles (published ones only are built); record which article is read.
   function setUpArticles() {
     var view = document.querySelector("[data-article-view]");
@@ -400,8 +460,27 @@
   // Clicks on calls to action: which one and where, never more. A click is not a completed download or install.
   function setUpClickEvents() {
     document.addEventListener("click", function (event) {
+      var out = event.target.closest && event.target.closest("[data-outbound-tool]");
+      if (out) {
+        // To-do discovery pages (AL1-SPEC-0018 §10): which tool and where, never the address itself.
+        track("comparison_outbound_click", { tool_id: out.getAttribute("data-outbound-tool"),
+          page_id: out.getAttribute("data-resource") || "", section_id: out.getAttribute("data-section") || "" });
+        return;
+      }
+      var imp = event.target.closest && event.target.closest("[data-template-import]");
+      if (imp) {
+        var props = { template_id: imp.getAttribute("data-template-import") };
+        if (imp.hasAttribute("data-template-article")) props.article_id = imp.getAttribute("data-template-article");
+        track("template_import_click", props);
+        return;
+      }
       var el = event.target.closest && event.target.closest("[data-cta], [data-platform-cta], [data-acquire]");
       if (!el) return;
+      if (el.hasAttribute("data-resource")) {
+        track("resource_cta_clicked", { cta_id: el.getAttribute("data-cta"), page_id: el.getAttribute("data-resource"),
+          section_id: el.getAttribute("data-section") || "" });
+        return;
+      }
       if (el.getAttribute("data-cta") === "template-use") {
         track("template_use", { template_id: el.getAttribute("data-template") });
         return;

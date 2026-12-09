@@ -2,13 +2,13 @@
 id: a14
 slug: local-first-vs-cloud
 title: "Local-first or cloud: where should your tasks live?"
-description: The trade-offs between keeping tasks on your device and syncing them, and how Alondra1 combines both.
-category: using-alondra1
+description: The trade-offs between keeping tasks on your device and syncing them, and how Hey Genda combines both.
+category: using-heygenda
 tags: [local-first, sync, privacy]
 status: review
 publishedAt: 2026-11-29
 updatedAt: 2026-11-29
-author: Alondra1
+author: Hey Genda
 relatedArticleIds: [a13, a15]
 templateIds: [todays-priorities]
 ---
@@ -31,18 +31,18 @@ in step.
 - **A copy is kept elsewhere.** If your phone is lost, your tasks are not.
 - **Sharing needs a server.** Lists that several people edit have to meet somewhere.
 
-## How Alondra1 combines them
+## How Hey Genda combines them
 
-Alondra1 is local-first on every platform. Your tasks are always on your device and every change is saved there
-first. If you sign in and turn on Cloud Sync, changes are sent to the Alondra1 service in the background and other
+Hey Genda is local-first on every platform. Your tasks are always on your device and every change is saved there
+first. If you sign in and turn on Cloud Sync, changes are sent to the Hey Genda service in the background and other
 devices catch up.
 
-If two devices change the same task while offline, Alondra1 does not quietly pick one: it keeps both, and you choose.
+If two devices change the same task while offline, Hey Genda does not quietly pick one: it keeps both, and you choose.
 If the service is unavailable, you keep working and nothing is lost.
 
 ## What it costs
 
-Local use is free. Sync is part of the paid plans, planned at €10 a year for one person and €25 a year for a group of
+Local use is free. Sync is part of the paid plans, planned at €5 a month or €30 a year for one person and €10 a month or €60 a year for a group of
 five. Payments are not open yet.
 
 ## Choosing

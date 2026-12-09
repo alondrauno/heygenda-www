@@ -1,29 +1,33 @@
 {
-  "$comment": "Single source of truth for plans, platforms, and links. The image contains one variant per environment (environments.dev, environments.prod), selected at container start (ALONDRA1_ENVIRONMENT). Only publish facts the product owner has confirmed: a platform is 'available' only with a verified downloadUrl, a plan CTA is enabled only with a verified ctaUrl and an approved price, and the Web app link only once it is verified (webApp.enabled).",
-  "siteUrl": "https://alondra1.com",
+  "$comment": "Single source of truth for plans, platforms, and links. The image contains one variant per environment (environments.dev, environments.prod), selected at container start (HEYGENDA_ENVIRONMENT). Only publish facts the product owner has confirmed: a platform is 'available' only with a verified downloadUrl, a plan CTA is enabled only with a verified ctaUrl and an approved price, and the Web app link only once it is verified (webApp.enabled).",
+  "siteUrl": "https://heygenda.com",
   "links": {
     "login": "",
     "register": "",
     "privacy": "",
     "terms": "",
     "contact": "",
+    "legal": "",
+    "cookies": "",
     "account": ""
   },
   "environments": {
     "dev": {
-      "siteUrl": "https://alondra1.dev",
+      "siteUrl": "https://heygenda.dev",
       "noindex": true,
       "gtmId": "",
       "links": {
-        "login": "https://app.alondra1.dev/auth",
-        "register": "https://app.alondra1.dev/auth",
+        "login": "https://app.heygenda.dev/auth",
+        "register": "https://app.heygenda.dev/auth",
         "privacy": "",
         "terms": "",
         "contact": "",
-        "account": "https://api.alondra1.dev/account/"
+        "legal": "",
+        "cookies": "",
+        "account": "https://api.heygenda.dev/account/"
       },
-      "webAppUrl": "https://app.alondra1.dev/",
-      "feedbackUrl": "https://github.com/alondrauno/alondra1-www/issues/new/choose",
+      "webAppUrl": "https://app.heygenda.dev/",
+      "feedbackUrl": "https://github.com/alondrauno/heygenda-www/issues/new/choose",
       "webApp": {
         "enabled": true
       },
@@ -34,40 +38,42 @@
       "platforms": {
         "web": {
           "status": "available",
-          "downloadUrl": "https://app.alondra1.dev/",
+          "downloadUrl": "https://app.heygenda.dev/",
           "channel": "Dev version"
         },
         "windows": {
           "status": "available",
-          "downloadUrl": "https://github.com/alondrauno/alondra1-windows/releases/download/dev-latest/Alondra1-dev-setup.exe",
+          "downloadUrl": "https://github.com/alondrauno/heygenda-windows/releases/download/dev-latest/HeyGenda-dev-setup.exe",
           "note": "Test build, not code-signed: Windows may ask you to confirm before it installs.",
           "channel": "Dev build: a test version, updated with every change",
-          "checksumUrl": "https://github.com/alondrauno/alondra1-windows/releases/download/dev-latest/Alondra1-dev-setup.exe.sha256",
-          "releaseUrl": "https://github.com/alondrauno/alondra1-windows/releases/tag/dev-latest"
+          "checksumUrl": "https://github.com/alondrauno/heygenda-windows/releases/download/dev-latest/HeyGenda-dev-setup.exe.sha256",
+          "releaseUrl": "https://github.com/alondrauno/heygenda-windows/releases/tag/dev-latest"
         },
         "android": {
           "status": "available",
-          "downloadUrl": "https://github.com/alondrauno/alondra1-android/releases/download/dev-latest/Alondra1-dev.apk",
+          "downloadUrl": "https://github.com/alondrauno/heygenda-android/releases/download/dev-latest/HeyGenda-dev.apk",
           "note": "Test build (APK): Android asks you to allow installing apps from your browser.",
           "channel": "Dev build: a test version, updated with every change",
-          "checksumUrl": "https://github.com/alondrauno/alondra1-android/releases/download/dev-latest/Alondra1-dev.apk.sha256",
-          "releaseUrl": "https://github.com/alondrauno/alondra1-android/releases/tag/dev-latest"
+          "checksumUrl": "https://github.com/alondrauno/heygenda-android/releases/download/dev-latest/HeyGenda-dev.apk.sha256",
+          "releaseUrl": "https://github.com/alondrauno/heygenda-android/releases/tag/dev-latest"
         }
       }
     },
     "prod": {
-      "siteUrl": "https://alondra1.com",
+      "siteUrl": "https://heygenda.com",
       "noindex": false,
-      "gtmId": "GTM-T6TDXTK3",
+      "gtmId": "GTM-PWVSNPPG",
       "links": {
-        "login": "https://api.alondra1.com/account/",
-        "register": "https://api.alondra1.com/account/",
+        "login": "https://api.heygenda.com/account/",
+        "register": "https://api.heygenda.com/account/",
         "privacy": "",
         "terms": "",
         "contact": "",
-        "account": "https://api.alondra1.com/account/"
+        "legal": "",
+        "cookies": "",
+        "account": "https://api.heygenda.com/account/"
       },
-      "webAppUrl": "https://app.alondra1.com/"
+      "webAppUrl": "https://app.heygenda.com/"
     }
   },
   "webApp": {
@@ -125,8 +131,9 @@
     {
       "id": "personal",
       "name": "Personal",
-      "price": "€10",
+      "price": "€30",
       "period": "per year",
+      "monthlyPrice": "€5",
       "summary": "Your tasks on all your devices.",
       "includes": [
         "Everything in Free",
@@ -146,13 +153,14 @@
     {
       "id": "family",
       "name": "Friends & Family",
-      "price": "€25",
+      "price": "€60",
       "period": "per year",
+      "monthlyPrice": "€10",
       "summary": "Five people, one subscription.",
-      "extra": "5 people included; up to 10 at €5 a year for each extra person.",
+      "extra": "5 people included, you count as one.",
       "includes": [
         "Everything in Personal, for each person",
-        "5 people included, up to 10",
+        "5 people included, you count as one",
         "Private accounts: nobody sees another member's own tasks"
       ],
       "ctaKind": "demo",
@@ -223,5 +231,5 @@
       ]
     }
   ],
-  "priceNotice": "Planned prices, yearly, VAT included, with an introductory first month for €1 on the paid plans. Payments are not open yet: in the test version nothing can be bought and nothing is charged."
+  "priceNotice": "Planned prices, VAT included: Personal €5 a month or €30 a year, Friends & Family €10 a month or €60 a year. Payments are not open yet: in the test version nothing can be bought and nothing is charged."
 }

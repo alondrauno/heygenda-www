@@ -3,12 +3,12 @@ id: a15
 slug: choosing-a-personal-to-do-app
 title: How to choose a personal to-do app
 description: Questions worth asking before you commit years of lists to an app, from privacy to price.
-category: using-alondra1
+category: using-heygenda
 tags: [choosing, privacy, pricing]
 status: review
 publishedAt: 2026-11-29
-updatedAt: 2026-11-29
-author: Alondra1
+updatedAt: 2026-12-05
+author: Hey Genda
 relatedArticleIds: [a13, a14]
 templateIds: [todays-priorities]
 ---
@@ -29,7 +29,7 @@ everything is only on a server, your tasks are only as safe and private as that 
 
 ## Do you need an account?
 
-Some apps require one before you can start. Others, like Alondra1, let you start without one and add an account only
+Some apps require one before you can start. Others, like Hey Genda, let you start without one and add an account only
 for sync.
 
 ## Can you get your data out?
@@ -44,7 +44,8 @@ an installed app usually works better offline.
 ## Sharing
 
 If you plan with a partner, family or friends, check how sharing works: who can see what, and whether others need to
-pay. Shared lists are being built for Alondra1 and are not available yet.
+pay. In Hey Genda, sharing is per list and works with a free account for everyone who joins; your other lists stay
+private.
 
 ## What does it cost, really?
 
@@ -57,5 +58,5 @@ Does the app show ads or track you? What does its privacy policy say about where
 
 ## Try before you decide
 
-Use the free version for a week with your real lists. With Alondra1 you can also [try the demo](/demo/) without
+Use the free version for a week with your real lists. With Hey Genda you can also [try the demo](/demo/) without
 installing anything.

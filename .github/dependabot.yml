@@ -1,5 +1,6 @@
 version: 2
-# One pull request per week with every update across ecosystems (closing it skips those versions).
+# One pull request per week with every update across ecosystems (closing it skips those versions). New releases wait
+# 7 days (cooldown) before they are proposed, so a malicious or broken release is usually withdrawn first.
 multi-ecosystem-groups:
   all:
     schedule: { interval: weekly }
@@ -8,7 +9,9 @@ updates:
     directory: /
     patterns: ["*"]
     multi-ecosystem-group: all
+    cooldown: { default-days: 7 }
   - package-ecosystem: docker
     directory: /
     patterns: ["*"]
     multi-ecosystem-group: all
+    cooldown: { default-days: 7 }

@@ -7,8 +7,8 @@ category: travel
 tags: [travel, groups, friends]
 status: review
 publishedAt: 2026-11-29
-updatedAt: 2026-11-29
-author: Alondra1
+updatedAt: 2026-12-05
+author: Hey Genda
 relatedArticleIds: [a04, a05]
 templateIds: [group-trip, packing-list]
 ---
@@ -40,11 +40,12 @@ with an owner. Everything personal goes on each person's own [packing list](/tem
 Decide up front how shared costs are split and who keeps track. Settling at the end of the trip is easier when
 everyone agreed beforehand.
 
-## Where Alondra1 is today
+## Share it in Hey Genda
 
-Shared lists with assignments, where everyone sees the same trip list and who does what, are being built for Alondra1
-and are **not available yet**. Today, the organizer can keep the trip list and share updates. The
-[Group trip](/templates/group-trip/) template already has the jobs that most groups need.
+Create a **New shared list** in the **Assigned** mode and invite the group by email: everyone sees the same trip list,
+each task can be assigned to one person, and comments keep the details next to the task. Everyone who joins needs a
+free account, and only that list is shared. The [Group trip](/templates/group-trip/) template has the jobs that most
+groups need, as a starting point for the shared list.
 
 ## After the trip
 

@@ -8,7 +8,7 @@ tags: [travel, packing]
 status: review
 publishedAt: 2026-11-29
 updatedAt: 2026-11-29
-author: Alondra1
+author: Hey Genda
 relatedArticleIds: [a04, a10]
 templateIds: [packing-list, summer-vacation]
 ---
@@ -58,4 +58,4 @@ a second list for winter trips.
 ## Pair it with a trip plan
 
 Packing is the last stage. For bookings, documents and the house, see
-[how to plan a vacation without the stress](/articles/plan-a-vacation/).
+[how to plan a trip together](/articles/shared-trip-planning-checklist/).

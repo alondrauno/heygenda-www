@@ -1,0 +1,103 @@
+{
+  "$comment": "Plan for me prompt ideas (AL1-SPEC-0021 §6, §7). Each prompt is shown with an example prepared in advance; the website never calls a model. articleId and templateId must exist (validated at build time). sample is the illustrative result, 3 to 12 tasks.",
+  "prompts": [
+    {
+      "id": "party-15-guests",
+      "category": "events",
+      "title": "A birthday party at home",
+      "text": "Help me organize a birthday party for 15 friends at home next Saturday. Include guests, food, drinks, decorations and preparation.",
+      "sampleTitle": "Birthday party",
+      "sample": ["Confirm the guest list", "Send the invitations", "Ask about dietary needs", "Choose the menu", "Shop for food and drinks", "Order the cake", "Make a playlist", "Decorate the living room", "Set up the tables", "Clean up on Sunday"],
+      "articleId": "a08",
+      "templateId": "birthday-party"
+    },
+    {
+      "id": "family-holiday-italy",
+      "category": "travel",
+      "title": "A week-long family holiday",
+      "text": "Create a checklist for a seven-day family holiday in Italy, including preparation, bookings, packing and departure day.",
+      "sampleTitle": "Family holiday in Italy",
+      "sample": ["Agree on dates and how much to spend", "Compare ways to travel", "Book the accommodation", "Check passports and entry requirements", "Arrange the airport transfer", "Pack clothes and chargers", "Confirm the reservations", "Ask a neighbor to check on the house", "Departure-day checklist"],
+      "articleId": "a04",
+      "templateId": "summer-vacation"
+    },
+    {
+      "id": "yearly-goals-2027",
+      "category": "personal-goals",
+      "title": "Yearly goals, broken down",
+      "text": "Help me learn Spanish, read 24 books and exercise regularly over the next 12 months. Break each goal into quarterly milestones and weekly actions.",
+      "sampleTitle": "Goals for 2027",
+      "sample": ["Write down where I am starting from", "Choose a Spanish course or app", "Practice Spanish three times a week", "Pick this month's two books", "Review reading progress at the end of the month", "Plan three exercise sessions a week", "Monthly review of all three goals", "Quarterly reset: adjust the next milestones"],
+      "articleId": "a17",
+      "templateId": "learn-a-language"
+    },
+    {
+      "id": "family-household-week",
+      "category": "family",
+      "title": "A family household week",
+      "text": "Create a weekly household checklist for a family of four, including groceries, cleaning, appointments and recurring chores.",
+      "sampleTitle": "Family week",
+      "sample": ["Plan the week's meals", "Write the shopping list", "Do the laundry", "Clean the kitchen", "Take out the recycling", "Check this week's appointments", "Prepare bags for Monday", "Sunday family check-in"],
+      "articleId": "a06",
+      "templateId": "household-chores"
+    },
+    {
+      "id": "exam-revision-four-weeks",
+      "category": "education",
+      "title": "Four weeks of exam revision",
+      "text": "Create a four-week revision checklist for mathematics and history exams, with practice sessions, review days and rest breaks.",
+      "sampleTitle": "Exam revision",
+      "sample": ["List the topics for each exam", "Collect notes and past papers", "Schedule practice sessions", "Review mistakes after each session", "Make flashcards for history dates", "Do a full mock paper", "Revise the weak areas again", "Pack exam materials the night before"],
+      "articleId": "a07",
+      "templateId": "exam-preparation"
+    },
+    {
+      "id": "moving-eight-weeks",
+      "category": "home",
+      "title": "Eight weeks to moving day",
+      "text": "Create an eight-week checklist for moving to a new apartment, including packing, utilities, address changes, cleaning and moving day.",
+      "sampleTitle": "Moving to a new apartment",
+      "sample": ["Confirm the moving date", "Book movers or a van", "Sort belongings: keep, give away, recycle", "Collect boxes", "Arrange electricity, water and internet", "Update your address where needed", "Pack room by room", "Clean the old apartment", "Pack an essentials bag", "Check the new apartment on arrival", "Unpack the essentials first"],
+      "articleId": "a16",
+      "templateId": "moving-checklist"
+    },
+    {
+      "id": "realistic-day",
+      "category": "everyday-life",
+      "title": "A realistic plan for today",
+      "text": "Help me list what I need to do today around work, grocery shopping, exercise and family time. Keep the list realistic and include breaks.",
+      "sampleTitle": "Today",
+      "sample": ["Check today's appointments", "Choose my top three priorities", "Focused time on the most important task", "Take a short break", "Grocery shopping on the way home", "30 minutes of exercise", "Family dinner", "Write tomorrow's first task"],
+      "articleId": "a01",
+      "templateId": "todays-priorities"
+    },
+    {
+      "id": "beginner-workout-four-weeks",
+      "category": "fitness",
+      "title": "A beginner workout plan to share",
+      "text": "Create a four-week beginner workout checklist with three sessions per week, rest days and a weekly progress review. Keep exercises editable so I can tailor them to my client.",
+      "sampleTitle": "Four-week beginner plan",
+      "sample": ["Prepare the equipment", "Warm up for ten minutes", "Strength exercises chosen by the trainer", "Cool down and stretch", "Log the completed session", "Rest day", "Weekly progress review", "Adjust next week's plan"],
+      "articleId": "a18"
+    },
+    {
+      "id": "algebra-homework-week",
+      "category": "education",
+      "title": "A week of homework",
+      "text": "Create a Monday-to-Friday homework checklist for a beginner algebra class, with practice, revision and a Friday review.",
+      "sampleTitle": "Algebra homework",
+      "sample": ["Monday: review variables", "Tuesday: practice simple equations", "Wednesday: check answers", "Thursday: revise the mistakes", "Friday: complete the short review", "Write down questions for the next lesson"],
+      "articleId": "a19"
+    },
+    {
+      "id": "freelance-client-onboarding",
+      "category": "freelance",
+      "title": "Onboarding a new client",
+      "text": "Create a checklist for onboarding a new freelance design client, including preparation, kickoff, deliverables and follow-up.",
+      "sampleTitle": "New client: logo redesign",
+      "sample": ["Clarify the scope and what is not included", "Confirm the agreement in writing", "Collect the brief, brand files and examples", "Schedule the kickoff call", "Set three milestones with dates", "Prepare the first concepts", "Send the concepts and ask for feedback", "Make the agreed changes", "Deliver the final files", "Check that everything agreed is done", "Follow up two weeks after delivery"],
+      "articleId": "a20",
+      "templateId": "client-onboarding"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "name": "alondra1-www-ui",
+  "name": "heygenda-www-ui",
   "private": true,
   "description": "UI quality gate for the public website (AL1-SPEC-0014 §10): browser tests against the built site.",
   "scripts": {

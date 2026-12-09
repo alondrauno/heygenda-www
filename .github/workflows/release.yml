@@ -1,7 +1,7 @@
 name: release
 
 # Every merge to main: the checks, then one immutable image (both variants; tagged with the commit SHA, never
-# "latest") with SBOM and provenance, scanned, signed by digest and attested. alondra1-infra is asked to record it for
+# "latest") with SBOM and provenance, scanned, signed by digest and attested. heygenda-infra is asked to record it for
 # dev; it verifies the signature itself, deploys dev and promotes to prod only after approval. This repository holds
 # no deployment credentials (the shared-landing deployment was removed: spec v1.1 §5.2).
 on:
@@ -19,8 +19,12 @@ jobs:
   test:
     uses: ./.github/workflows/ci.yml
 
+  semgrep:
+    # Static analysis gate (SEC-F-006): a finding stops the release before any image exists.
+    uses: ./.github/workflows/semgrep.yml
+
   image:
-    needs: test
+    needs: [test, semgrep]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -53,22 +57,22 @@ jobs:
         with:
           context: .
           push: true
-          tags: ${{ steps.meta.outputs.registry }}/alondra1-landing:sha-${{ github.sha }}
+          tags: ${{ steps.meta.outputs.registry }}/heygenda-landing:sha-${{ github.sha }}
           provenance: mode=max
           sbom: true
       - name: Scan (fail on fixable high or critical vulnerabilities)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ${{ steps.meta.outputs.registry }}/alondra1-landing@${{ steps.build.outputs.digest }}
+          image-ref: ${{ steps.meta.outputs.registry }}/heygenda-landing@${{ steps.build.outputs.digest }}
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - name: Sign by digest
-        run: cosign sign --yes "${{ steps.meta.outputs.registry }}/alondra1-landing@${{ steps.build.outputs.digest }}"
+        run: cosign sign --yes "${{ steps.meta.outputs.registry }}/heygenda-landing@${{ steps.build.outputs.digest }}"
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-name: ${{ steps.meta.outputs.registry }}/alondra1-landing
+          subject-name: ${{ steps.meta.outputs.registry }}/heygenda-landing
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 
@@ -83,7 +87,7 @@ jobs:
           app-id: ${{ vars.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           owner: ${{ vars.INFRA_REPOSITORY_OWNER }}
-          repositories: alondra1-infra
+          repositories: heygenda-infra
       - name: Dispatch release-built
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -91,8 +95,8 @@ jobs:
             {"event_type": "release-built", "client_payload": {
               "component": "www", "repo": "${{ github.repository }}", "commit": "${{ github.sha }}",
               "version": "${{ needs.image.outputs.version }}",
-              "images": {"landing": "${{ needs.image.outputs.registry }}/alondra1-landing@${{ needs.image.outputs.digest }}"},
+              "images": {"landing": "${{ needs.image.outputs.registry }}/heygenda-landing@${{ needs.image.outputs.digest }}"},
               "compose": {"path": "compose.yaml", "sha256": "${{ needs.image.outputs.compose_sha256 }}"}}}
         run: |
           curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ vars.INFRA_REPOSITORY_OWNER }}/alondra1-infra/dispatches" -d "$PAYLOAD"
+            "https://api.github.com/repos/${{ vars.INFRA_REPOSITORY_OWNER }}/heygenda-infra/dispatches" -d "$PAYLOAD"

@@ -1,14 +1,14 @@
-# Alondra1 landing on a deployed host (alondra1-infra deploys this file from the release commit, checked by SHA-256).
+# Hey Genda landing on a deployed host (heygenda-infra deploys this file from the release commit, checked by SHA-256).
 # The edge (Cloudflare Tunnel connector on the host) reaches it on 127.0.0.1:8080.
-#   ALONDRA1_LANDING_IMAGE=ghcr.io/<owner>/alondra1-landing@sha256:... ALONDRA1_ENVIRONMENT=dev docker compose up -d
-name: alondra1-landing
+#   HEYGENDA_LANDING_IMAGE=ghcr.io/<owner>/heygenda-landing@sha256:... HEYGENDA_ENVIRONMENT=dev docker compose up -d
+name: heygenda-landing
 
 services:
   landing:
-    image: ${ALONDRA1_LANDING_IMAGE:?set ALONDRA1_LANDING_IMAGE to an image digest}
+    image: ${HEYGENDA_LANDING_IMAGE:?set HEYGENDA_LANDING_IMAGE to an image digest}
     restart: unless-stopped
     environment:
-      ALONDRA1_ENVIRONMENT: ${ALONDRA1_ENVIRONMENT:?set ALONDRA1_ENVIRONMENT to dev or prod}
+      HEYGENDA_ENVIRONMENT: ${HEYGENDA_ENVIRONMENT:?set HEYGENDA_ENVIRONMENT to dev or prod}
     read_only: true
     tmpfs:
       - /tmp

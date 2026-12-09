@@ -19,7 +19,7 @@ sidebar short; this is remembered on each device.
 
 ## Delete a list
 
-When you delete a list, Alondra1 asks what to do with its tasks: move them to **Tasks** or delete them too.
+When you delete a list, Hey Genda asks what to do with its tasks: move them to **Tasks** or delete them too.
 
 ## Templates
 

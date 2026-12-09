@@ -1,1 +1,3 @@
-# prod variant: no extra headers.
+# prod variant: Google Tag Manager (GTM-PWVSNPPG) and Google Analytics 4 hosts as documented by Google, loaded only after
+# the visitor accepts analytics (src/consent.js). GTM "Custom HTML" tags would additionally need a nonce.
+add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" always;

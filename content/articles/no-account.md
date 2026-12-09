@@ -2,18 +2,18 @@
 id: a13
 slug: to-do-app-without-account
 title: Using a to-do app without an account
-description: Why Alondra1 works without signing up, what that means for your data, and when an account is worth it.
-category: using-alondra1
+description: Why Hey Genda works without signing up, what that means for your data, and when an account is worth it.
+category: using-heygenda
 tags: [privacy, offline, accounts]
 status: review
 publishedAt: 2026-11-29
 updatedAt: 2026-11-29
-author: Alondra1
+author: Hey Genda
 relatedArticleIds: [a14, a15]
 templateIds: [todays-priorities]
 ---
 
-Many apps ask for an account before you can write a single task. Alondra1 does not. Install it on Windows or Android,
+Many apps ask for an account before you can write a single task. Hey Genda does not. Install it on Windows or Android,
 or open the Web app, and start.
 
 ## What works without an account
@@ -38,7 +38,7 @@ the Web app without an account, export your tasks now and then.
 
 ## No account does not mean invisible
 
-Using Alondra1 without an account means Alondra1 holds no account data about you. It does not make you anonymous to
+Using Hey Genda without an account means Hey Genda holds no account data about you. It does not make you anonymous to
 everything: your device's operating system and app store follow their own rules. The apps themselves contain no ads
 and no tracking.
 

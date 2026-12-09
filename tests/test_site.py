@@ -1392,7 +1392,8 @@ class AnalyticsProductionOnly(unittest.TestCase):
             self.assertNotIn("unsafe-eval", csp)
         self.assertNotRegex(dev, r"google")
         self.assertIn("script-src 'self' https://*.googletagmanager.com;", prod)
-        self.assertIn("connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;", prod)
+        self.assertIn("connect-src 'self' https://api.heygenda.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;", prod)
+        self.assertIn("connect-src 'self' https://api.heygenda.dev;", dev)  # cookieless visit counts only (D-031)
 
     def test_events_wait_for_the_consented_container(self):
         main_js = (build.ROOT / "src" / "main.js").read_text(encoding="utf-8")
@@ -1601,3 +1602,41 @@ class ImageVersions(unittest.TestCase):
     def test_unknown_files_and_already_versioned_urls_are_left_alone(self):
         self.assertEqual(build.version_images("/images/does-not-exist.png"), "/images/does-not-exist.png")
         self.assertEqual(build.version_images("/images/og-image.png?v=abc"), "/images/og-image.png?v=abc")
+
+class VisitCounts(unittest.TestCase):
+    """Cookieless visit counts (D-031): on every page of both variants, to the matching API, storing nothing."""
+
+    def test_every_page_counts_to_its_own_api(self):
+        for environment, api in (("dev", "https://api.heygenda.dev/v1/web/visits"), ("prod", "https://api.heygenda.com/v1/web/visits")):
+            out, *_ = built(environment=environment)
+            for path in ("/", "/pricing/", "/features/"):
+                html = page_html(out, path)
+                self.assertRegex(html, r'<script src="/assets/visits\.[0-9a-f]+\.js" data-endpoint="' + re.escape(api) + '" defer></script>', f"{environment} {path}")
+
+    def test_the_script_stores_nothing_and_respects_privacy_signals(self):
+        js = (build.ROOT / "src" / "visits.js").read_text(encoding="utf-8")
+        code = re.sub(r"//[^\n]*", "", js)  # the header comment names what is not used
+        for forbidden in ("localStorage", "sessionStorage", "document.cookie", "indexedDB", "fingerprint", "canvas"):
+            self.assertNotIn(forbidden, code)
+        self.assertIn("navigator.sendBeacon", code)
+        self.assertIn("globalPrivacyControl", code)
+        self.assertIn("doNotTrack", code)
+        self.assertIn('type: "text/plain"', code)  # no CORS preflight
+        self.assertIn('location.hostname !== site', code)  # local previews and copies send nothing
+
+    def test_a_wrong_endpoint_is_refused(self):
+        cfg = build.load_config(environment="prod")
+        cfg["visitsUrl"] = "https://api.heygenda.dev/v1/web/visits"
+        with self.assertRaises(build.ConfigError):
+            build.validate(cfg)
+        cfg["visitsUrl"] = "https://tracker.example/collect"
+        with self.assertRaises(build.ConfigError):
+            build.validate(cfg)
+
+    def test_privacy_and_cookie_policies_describe_it(self):
+        out, *_ = built(environment="dev")
+        privacy, cookies = page_html(out, "/privacy/"), page_html(out, "/cookies/")
+        self.assertIn("Visitor counts without cookies", privacy)
+        self.assertIn("deleted the next day", privacy)
+        self.assertIn("13 months", privacy)
+        self.assertIn("Visitor counts: no cookie, nothing stored", cookies)

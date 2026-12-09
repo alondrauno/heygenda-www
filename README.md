@@ -113,18 +113,38 @@ Production uses Google Tag Manager container `GTM-PWVSNPPG` (Google Analytics 4 
 - **Decline:** nothing loads. Declining after accepting (footer → **Cookie settings**) sets consent back to denied, deletes `_ga*`/`_gid`/`_gat*`/`_gcl*` cookies, and reloads the page so the container stops.
 - The choice is kept in `localStorage` (`alondra1-consent`), not in a cookie. **Accept** and **Decline** have the same style, so refusing is as easy as agreeing. The banner is a small non-modal card that doesn't block the page.
 - Without a GTM container (dev variant, local builds) there is no banner, no Cookie settings link, no `dataLayer` and no Google code (test `AnalyticsProductionOnly`).
-- **Events:** `src/main.js` pushes the site's first-party events (`article_view`, `prompt_copy`, `magic_list_cta_click`, `template_preview`, `template_import_click` and the CTA and download events) to `dataLayer` only where `consent.js` created it (prod). They carry ids and categories only. GTM reads the queue once it loads after Accept, including events from earlier in the same page view; after Decline they never leave the browser. In GTM, create **Custom Event** triggers for these names and GA4 event tags that require `analytics_storage`. The names are internal and stay stable for reporting even where the product name differs (`magic_list_cta_click` is the Plan for me button).
+- **Events:** `src/main.js` pushes the site's first-party events (`article_view`, `prompt_copy`, `magic_list_cta_click`, `template_preview`, `template_import_click` and the CTA and download events) to `dataLayer` only where `consent.js` created it (prod). They carry ids and categories only. GTM reads the queue once it loads after Accept, including events from earlier in the same page view; after Decline they never leave the browser. The full list, with each event's parameters, is `config/analytics-events.json`; test `AnalyticsEvents` keeps it in step with `main.js`. The names are internal and stay stable for reporting even where the product name differs (`magic_list_cta_click` is the Plan for me button).
 - Browser test (T21, `tests/ui/functional.spec.ts`): the prod variant built with test operator details (`tools/analytics_fixture.py`), served with the production CSP; no request to Google and no cookie before consent, exactly one `gtm.js?id=GTM-PWVSNPPG` after Accept, none after Decline.
 - The CSP is per variant: prod allows Google's documented GTM and GA4 hosts (`nginx/snippets/env-prod.inc`); dev allows only the site itself (`env-dev.inc`). GTM *Custom HTML* tags, and tags that load scripts from other hosts, are blocked until you add those hosts to `env-prod.inc`.
 - There is no `<noscript>` fallback, so visitors without JavaScript are never tracked.
 
-### Settings inside the GTM container (Google's web UI, not in this repository)
+### Settings inside the GTM container
 
-1. **Admin → Container settings → Enable consent overview.**
-2. In the **GA4 configuration (Google tag)** and every GA4 event tag: **Advanced settings → Consent settings → Require additional consent for tag to fire → `analytics_storage`**. This is a second safety net; the page already withholds GTM until the visitor accepts.
-3. Don't add advertising tags (Google Ads, Floodlight, remarketing). The banner doesn't ask for advertising consent, so `ad_storage`, `ad_user_data`, and `ad_personalization` stay denied.
-4. In GA4: **Admin → Data collection → Granular location and device data collection** as you prefer, and keep **Google signals** off unless the privacy policy covers it.
-5. Publish the container, then check with **Preview / Tag Assistant** on `https://heygenda.com/`. Before you click Accept, the consent state should be *denied* and no GA4 tag should fire. After Accept, the page view should fire with `analytics_storage: granted`.
+The container's tags are kept here as an import file, `analytics/gtm-container.json`, generated from
+`config/analytics-events.json` by `python tools/gtm_container.py` (test `AnalyticsEvents` fails when it is stale). It
+holds one **Google tag** (GA4) on *Initialization - All Pages* and, for every website event, a **Custom Event** trigger
+and a **GA4 event** tag that sends the event's id parameters from the data layer. Every tag requires `analytics_storage`
+consent (a second safety net: the page loads GTM only after Accept). The Google tag turns off Google signals and ad
+personalization; there are no advertising tags (Google Ads, Floodlight, remarketing), because the banner asks only about
+analytics and `ad_storage`, `ad_user_data` and `ad_personalization` stay denied.
+
+Acquisition (AL1-SPEC-0011 §4) needs nothing more: GA4 counts page views and reads campaign tags (`utm_source`,
+`utm_medium`, `utm_campaign`) from the page address itself; download clicks are `download_acquisition_clicked` and
+sign-in clicks `auth_started` (a click, not a completed install or account). These figures stay in GA4; nothing reaches
+the Admin Center (D-022).
+
+Owner steps in Google's web UI, once production analytics is allowed (a complete `config/legal.json` and a prod
+release with the owner's word, D-024):
+
+1. GA4: **Admin → Data streams → Web → heygenda.com**; copy the measurement ID (`G-…`). Keep **Google signals** off.
+2. GTM `GTM-PWVSNPPG`: **Admin → Import container** → choose `analytics/gtm-container.json` → workspace **Default** →
+   **Merge** → **Rename conflicting tags, triggers and variables** → **Confirm**.
+3. **Variables → GA4 measurement ID** → replace `[GA4 MEASUREMENT ID]` with the ID from step 1 → **Save**.
+4. **Admin → Container settings → Enable consent overview** → **Save**.
+5. **Preview** on `https://heygenda.com/`: before Accept, consent is *denied* and no tag fires; after Accept the Google
+   tag and the page's events fire with `analytics_storage: granted`. Then **Submit → Publish**.
+6. GA4: **Admin → Events → Mark as key event** for `download_acquisition_clicked` and `auth_started` (they appear after
+   the first ones arrive).
 
 ## Deployment
 

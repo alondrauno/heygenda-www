@@ -14,6 +14,7 @@ COPY tests ./tests
 COPY nginx ./nginx
 COPY design ./design
 COPY tools ./tools
+COPY analytics ./analytics
 # The image is only produced when the content rules pass.
 RUN python -I -m unittest discover -s tests -t . && python -I build.py --out /dist
 

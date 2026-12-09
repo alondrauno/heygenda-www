@@ -1,7 +1,7 @@
 {
   "$comment": "Public operator details (AL1-SPEC-0023 §11.1), the one source for the legal pages, footer and contact links. Owner-supplied, not independently validated. A value in [BRACKETS] is not confirmed: while one remains, the prod variant publishes neither the legal pages nor Google Analytics, and `python build.py --release-gate` fails. Never invent the address. See docs/LAUNCH.md.",
   "operatorName": "Internal Sea B.V.",
-  "operatorAddress": "[CONFIRMED STREET ADDRESS, POSTCODE CITY, NETHERLANDS]",
+  "operatorAddress": "Mintplantsoen 44, 1339 BZ Almere, the Netherlands",
   "kvkNumber": "97239992",
   "vatId": "NL867964807B01",
   "phone": "+31 626271235",
@@ -15,5 +15,5 @@
   "termsVersion": "1.0",
   "privacyVersion": "1.0",
   "effectiveDate": "[EFFECTIVE DATE, SET WHEN PUBLISHED]",
-  "legalReview": "[PENDING LEGAL REVIEW]"
+  "legalReview": "Accepted as drafted by the owner on 2026-12-09, without external legal review"
 }

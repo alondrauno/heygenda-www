@@ -1047,7 +1047,8 @@ class ContentPages(unittest.TestCase):
         html = page_html(self.out, "/privacy/")
         self.assertNotIn("backups of the database and stored files are kept for up to 35 days", html)
         self.assertIn("database are deleted after 35 days", html)
-        self.assertIn("is being decided before launch", html)
+        self.assertIn("Backup copies of stored files (pictures and attached files) are deleted 90 days", html)
+        self.assertNotIn("is being decided before launch", html)
 
 
 class LegalPages(unittest.TestCase):

@@ -310,6 +310,43 @@ class Pricing(unittest.TestCase):
         self.assertEqual(self.pricing.count("per year</span>"), 2)
         self.assertNotRegex(self.pricing, r"€10 a year|€25|introductory|€1\b", "no stale D-005 offer (AL1-SPEC-0023 §9)")
 
+    def test_prices_come_from_the_backend_catalog(self):
+        """AL1-SPEC-0023 §3: the four price variants are the billing catalog's (pricing_version 2026-12-08, D-026)."""
+        catalog = json.loads((build.ROOT / "config" / "billing-catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(catalog["pricing_version"], "2026-12-08")
+        self.assertEqual(catalog["plans"], {
+            "personal": {"month": 500, "year": 3000, "included_seats": 1, "max_seats": 1},
+            "family": {"month": 1000, "year": 6000, "included_seats": 5, "max_seats": 5}})
+        self.assertEqual(build.PLAN_PRICES, {"unregistered": "€0", "free": "€0", "personal": "€30", "family": "€60"})
+        self.assertEqual(build.PLAN_MONTHLY, {"personal": "€5", "family": "€10"})
+        self.assertEqual(build._cents(499), "€4.99")
+
+    def test_no_sale_while_the_catalog_has_no_checkout(self):
+        self.assertFalse(build.CATALOG["checkout_available"])
+        data = config()
+        data["plans"][2]["availability"] = "Available now."
+        with self.assertRaisesRegex(build.ConfigError, "checkout is not available"):
+            build.validate_plans({**loaded(), "plans": data["plans"]})
+        data = config()
+        data["plans"][3]["extra"] = "6 people included, you count as one."
+        with self.assertRaisesRegex(build.ConfigError, "people included"):
+            build.validate_plans({**loaded(), "plans": data["plans"]})
+
+    def test_catalog_check_reads_the_backend_answer(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("catalog_check", build.ROOT / "tools" / "catalog_check.py")
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        live = {"checkout_available": False, "currency": "EUR", "policy_version": 4, "pricing_version": "2026-12-08",
+                "plans": [{"code": "free", "currency": "EUR", "prices": []},
+                          {"code": "personal", "currency": "EUR", "included_seats": 1, "max_seats": 1,
+                           "prices": [{"interval": "month", "price_cents": 500}, {"interval": "year", "price_cents": 3000}]},
+                          {"code": "family", "currency": "EUR", "included_seats": 5, "max_seats": 5,
+                           "prices": [{"interval": "month", "price_cents": 1000}, {"interval": "year", "price_cents": 6000}]}]}
+        snapshot = json.loads((build.ROOT / "config" / "billing-catalog.json").read_text(encoding="utf-8"))
+        summary = tool.summarize(live)
+        self.assertEqual(summary, {k: snapshot[k] for k in summary})
+
     def test_annual_is_the_default_with_a_monthly_toggle(self):
         for html in (self.html, self.pricing):
             toggle = html[html.index('class="cadence-toggle"'):]

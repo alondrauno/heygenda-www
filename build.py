@@ -63,12 +63,24 @@ PUBLIC = ROOT / "public"  # copied as-is
 DESIGN = ROOT / "design"
 DATASET = ROOT / "config" / "screenshot-dataset.json"
 
-# The four consumer plans (readiness spec §8, decision D-014). Approved planned prices (D-026, AL1-SPEC-0023 §3):
-# PLAN_PRICES is the annual price, PLAN_MONTHLY the monthly one; Enterprise is never public.
+# The four consumer plans (readiness spec §8, decision D-014). Approved planned prices (D-026, AL1-SPEC-0023 §3) come
+# from the backend's billing catalog (config/billing-catalog.json, checked by tools/catalog_check.py): PLAN_PRICES is
+# the annual price, PLAN_MONTHLY the monthly one; Enterprise is never public.
 PLAN_IDS = ("unregistered", "free", "personal", "family")
-PLAN_PRICES = {"unregistered": "€0", "free": "€0", "personal": "€30", "family": "€60"}
-PLAN_MONTHLY = {"personal": "€5", "family": "€10"}
 PAID_PLAN_IDS = ("personal", "family")
+CATALOG = json.loads((ROOT / "config" / "billing-catalog.json").read_text(encoding="utf-8"))
+
+
+def _cents(value: int) -> str:
+    return f"€{value // 100}" if value % 100 == 0 else f"€{value / 100:.2f}"
+
+
+if CATALOG.get("currency") != "EUR" or set(CATALOG.get("plans", {})) != set(PAID_PLAN_IDS):
+    raise SystemExit("config/billing-catalog.json: EUR prices for exactly the paid plans personal and family")
+PLAN_PRICES = {"unregistered": "€0", "free": "€0", **{p: _cents(CATALOG["plans"][p]["year"]) for p in PAID_PLAN_IDS}}
+PLAN_MONTHLY = {p: _cents(CATALOG["plans"][p]["month"]) for p in PAID_PLAN_IDS}
+# Payments are deferred (D-006): while the catalog says checkout is unavailable, every paid plan says so.
+NOT_FOR_SALE = re.compile(r"nothing can be bought|payments are not open", re.I)
 PAID_ONLY_WORDS = re.compile(r"\b(sync|cloud files?|files? in the cloud|cloud storage)\b", re.I)
 PLATFORM_IDS = ("windows", "macos", "android", "ios", "tablet", "web")
 ENVIRONMENTS = ("dev", "prod")
@@ -416,6 +428,10 @@ def validate_plans(config: dict) -> None:
             raise ConfigError(f"plan {plan['id']!r}: monthlyPrice must be the approved {PLAN_MONTHLY[plan['id']]}")
         if plan["id"] not in PAID_PLAN_IDS and plan.get("monthlyPrice"):
             raise ConfigError(f"plan {plan['id']!r}: only paid plans have a monthly price")
+        if plan["id"] in PAID_PLAN_IDS and not CATALOG["checkout_available"] and not NOT_FOR_SALE.search(plan.get("availability", "")):
+            raise ConfigError(f"plan {plan['id']!r}: checkout is not available (billing catalog), say nothing can be bought yet")
+        if plan["id"] == "family" and f"{CATALOG['plans']['family']['included_seats']} people included" not in plan.get("extra", ""):
+            raise ConfigError("plan 'family': the people included must match the billing catalog")
         if re.search(r"introductory|€1\b|trial", json.dumps(plan, ensure_ascii=False), re.I):
             raise ConfigError(f"plan {plan['id']!r}: no introductory offer or trial is authorized (D-026)")
         if plan["ctaKind"] not in ("get-app", "sign-in", "demo"):

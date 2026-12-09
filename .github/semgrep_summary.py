@@ -1,5 +1,5 @@
 """Markdown summary of a Semgrep JSON report for the job summary: counts by severity, then rule, file and line of each
-finding (at most 100). Report only: always exits 0 (security finding SEC-F-006)."""
+finding (at most 100). Always exits 0; the scan step itself fails on any finding (security finding SEC-F-006)."""
 import collections
 import json
 import pathlib

@@ -8,8 +8,8 @@ A shared list is a to-do list that several people use together: the weekly groce
 list for a trip, or homework that a tutor hands out. You keep your other lists private; only the list you share is
 shared.
 
-Shared lists are **free with an account** and work in the test versions on **Windows, Android and the Web**. The Mac
-and iPhone apps do not have them yet.
+Shared lists are **free with an account** and work in the test versions on **Windows, Android and the Web**. There are
+no Mac or iPhone apps yet.
 
 ## Three ways to share a list
 

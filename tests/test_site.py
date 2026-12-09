@@ -17,6 +17,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 import build
+import resources
 import sitegen
 
 CONFIG = json.loads(build.CONFIG.read_text(encoding="utf-8"))
@@ -499,6 +500,21 @@ class PlatformsAndDownloads(unittest.TestCase):
         bad["platforms"][2]["modules"] = ["Mail"]
         with self.assertRaises(build.ConfigError):
             build.validate(bad)
+        for index in (2, 5):  # Android and Web: To-do only (D-001, D-014)
+            bad = loaded()
+            bad["platforms"][index]["modules"] = ["To-do", "Notes"]
+            with self.assertRaises(build.ConfigError):
+                build.validate(bad)
+
+    def test_own_price_on_comparison_pages_matches_catalog(self):
+        """Hey Genda's own row on the comparison pages uses the billing catalog's price (D-026), not a stale one."""
+        records = resources.load_tools()
+        build.check_publisher_prices(records)
+        own = next(t for t in records["tools"].values() if t.get("publisher"))
+        own["paid"][0]["price"] = "10"
+        with self.assertRaises(build.ConfigError):
+            build.check_publisher_prices(records)
+        self.assertNotIn("Mail", " ".join(own["strengths"]))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -951,7 +967,7 @@ class SharedListsPage(unittest.TestCase):
         self.assertEqual(f["platforms"], {"windows": "available", "android": "available", "web": "available",
                                           "macos": "unavailable", "ios": "unavailable"})
         self.assertIn("Available in the test versions on Windows, Android and the Web.", self.text)
-        self.assertIn("The Mac and iPhone apps do not have them yet.", self.text)
+        self.assertIn("There are no Mac or iPhone apps yet.", self.text)
         self.assertNotRegex(self.text, r"(Mac|iPhone)[^.]{0,30}\b(available|works?)\b")
 
     def test_real_capture_in_both_themes(self):

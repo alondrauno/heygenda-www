@@ -2,20 +2,22 @@
   "$comment": "Real captures of the Hey Genda Web app on Dev (tools/capture/plan.cjs, tools/article_shots.cjs): the website's prompt in Plan for me, the plan the live AI provider returned, the saved list, and the template import preview. Synthetic accounts, one generation per prompt. AL1-SPEC-0021 §4 item 1, §9.",
   "prompts": {
     "party-15-guests": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
       "generateCalls": 1,
       "prompt": "Help me organize a birthday party for 15 friends at home next Saturday. Include guests, food, drinks, decorations and preparation.",
-      "title": "Birthday Party Planning for 15 Friends Next Saturday",
+      "title": "Birthday Party Planning",
       "tasks": [
-        "Manage guest invitations and confirmations",
-        "Plan and prepare party food",
-        "Arrange drinks and supplies",
-        "Prepare decorations and set up party area",
-        "Schedule party events and entertainment"
+        "Invite guests",
+        "Plan food menu",
+        "Plan drinks",
+        "Purchase supplies",
+        "Set up decorations and arrange party area",
+        "Prepare food and drinks",
+        "Clean and prepare party space"
       ],
       "shots": {
         "prompt": {
@@ -31,7 +33,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "175ba93f0bb1dd605bb222f9208dba452fd5300130e34a3ac3cb1860b64d205a",
+              "captureSha256": "9679d1985f1ccb2a6a00c6d55dc1a7f3514d8b5a59fec3ec237fa1521e8ddd65",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -44,13 +46,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "50b9a8130fff3c8e4fe66b1c8ca667a6d4003b9c64f170f5126262953dc451a7",
+              "captureSha256": "8dc52673f0a265e9eb34828802399db43528f60d88eb352763df23ea6054001d",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Birthday Party Planning for 15 Friends Next Saturday” with 5 tasks, starting with Manage guest invitations and confirmations, Plan and prepare party food, Arrange drinks and supplies and Prepare decorations and set up party area.",
+          "alt": "The plan Hey Genda suggested, before saving: “Birthday Party Planning” with 7 tasks, starting with Invite guests, Plan food menu, Plan drinks and Purchase supplies.",
           "themes": {
             "light": {
               "files": {
@@ -62,7 +64,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "44a48b039e4c638502877de5b99051258252841a95ecf25a7edfed0cac9f2e89",
+              "captureSha256": "e68ed35777cbafa4210e3289525dec1f8c3577c2e310fe77612c05918b5a9712",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -75,13 +77,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "4c994ff98a1e7e4ffe951a95282c177fe25a4e0338f38350b3cf425327f7ceb9",
+              "captureSha256": "ee0ce3fd5f5a119e427b82b905d5ef16cc586dd2847dfaef38a0d785cc9c5998",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Birthday Party Planning for 15 Friends Next Saturday” in the Hey Genda Web app, with 5 tasks.",
+          "alt": "The saved list “Birthday Party Planning” in the Hey Genda Web app, with 7 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -93,7 +95,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "19681aa1a10f3297f00ef705ce74504d753e3d6f910f58356c37f022adb8cc84",
+              "captureSha256": "69ed73e03338949c6884a4a5f2bcf0cc6f2f9e352f8306712d68c36a6e7b3e29",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -106,7 +108,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "3ae9d235147f9a1b47c76255a864095f8d2ebc6f67fe11409e6e730d0643fa96",
+              "captureSha256": "c42b908e0eb62dcd21c8a557b1c6a51e1df8c733d14edf6eff95f8832ccc7e1c",
               "wallpaper": "mountains"
             }
           }
@@ -114,20 +116,20 @@
       }
     },
     "family-holiday-italy": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
       "generateCalls": 1,
       "prompt": "Create a checklist for a seven-day family holiday in Italy, including preparation, bookings, packing and departure day.",
-      "title": "Seven-day family holiday in Italy checklist",
+      "title": "Seven-Day Family Holiday in Italy Checklist",
       "tasks": [
-        "Book travel and accommodation",
-        "Prepare travel documents and insurance",
-        "Create holiday itinerary and activity plan",
-        "Pack luggage and travel bags",
-        "Prepare and organize departure day"
+        "Plan itinerary and bookings",
+        "Make travel and accommodation bookings",
+        "Organize travel documents and finances",
+        "Pack luggage",
+        "Prepare for departure day"
       ],
       "shots": {
         "prompt": {
@@ -143,7 +145,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "27b1bbe0539589fda66ad241a51b7db8ee15f467ff702604b91362785c2fe1bf",
+              "captureSha256": "be92eb0289c14057112ca937e433d6b3bad1b4f4b6f860748131cfc7faa9600d",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -156,13 +158,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "825092e6b1f18f955fbc2e297a6c70744f89ce989712a5e94aa56196b9253c41",
+              "captureSha256": "3a0bdbf1c786dab36d8906d2a2f9b70159f48d56f40062586c82ec00ebfa991c",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Seven-day family holiday in Italy checklist” with 5 tasks, starting with Book travel and accommodation, Prepare travel documents and insurance, Create holiday itinerary and activity plan and Pack luggage and travel bags.",
+          "alt": "The plan Hey Genda suggested, before saving: “Seven-Day Family Holiday in Italy Checklist” with 5 tasks, starting with Plan itinerary and bookings, Make travel and accommodation bookings, Organize travel documents and finances and Pack luggage.",
           "themes": {
             "light": {
               "files": {
@@ -174,7 +176,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "6de218849d4badd7f25af6760799f29fd8925135f6bf5a0a8b14d198b490581e",
+              "captureSha256": "096687c2b70ab9b97dd8217353d7cdc860bc454b19ed439bc5962f999ffa60f4",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -187,13 +189,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "0378e734bb92addddda51f38c41db4c3cebeeff0ed4da8f13d6cf25c06e96f71",
+              "captureSha256": "33513d7e96e49ee7933524ae78f7f576fd33d0ad2cf6451a937de71886ff8bdc",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Seven-day family holiday in Italy checklist” in the Hey Genda Web app, with 5 tasks.",
+          "alt": "The saved list “Seven-Day Family Holiday in Italy Checklist” in the Hey Genda Web app, with 5 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -205,7 +207,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "164f231241b8a05526be54aff00bf070e0da36aeefde79ba5b44f67f38d3392c",
+              "captureSha256": "5c357b4d4266a1abe7cf2432ddec84c86afdf9690a2e0d1f2d787be3015831e3",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -218,7 +220,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "411e689b55cc484fb25ecbb90e66cf91834e21cd00a51ab23f8346734cf656d4",
+              "captureSha256": "4a158c62cc320d333d58547c04e5a409d04d29ed9d66e17fe8bb892320395dbe",
               "wallpaper": "mountains"
             }
           }
@@ -226,21 +228,26 @@
       }
     },
     "yearly-goals-2027": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
       "generateCalls": 1,
       "prompt": "Help me learn Spanish, read 24 books and exercise regularly over the next 12 months. Break each goal into quarterly milestones and weekly actions.",
-      "title": "Yearly plan to learn Spanish, read 24 books, and exercise regularly",
+      "title": "12-Month Plan for Spanish Learning, Reading 24 Books, and Regular Exercise",
       "tasks": [
-        "Learn Spanish - Quarter 1",
-        "Learn Spanish - Quarter 2",
-        "Learn Spanish - Quarter 3",
-        "Learn Spanish - Quarter 4",
-        "Read 24 books in 12 months",
-        "Exercise regularly with quarterly milestones"
+        "Quarter 1 Spanish: Build foundational skills with basic vocabulary, grammar, and regular practice sessions",
+        "Weekly Spanish learning routine (4 times a week, 2 hours per session)",
+        "Quarter 1 Reading: Read 6 books across different genres",
+        "Weekly reading routine",
+        "Weekly exercise plan",
+        "Quarter 1 Exercise: Establish baseline routine and track improvements",
+        "Quarter 2 Spanish: Intermediate learning with practical applications",
+        "Quarter 3 Spanish: Advanced conversational skills and immersion",
+        "Quarter 4 Spanish: Fluency preparation and cultural understanding",
+        "Quarterly reading milestones for Quarters 2, 3, and 4",
+        "Quarterly review and adjustment of reading and exercise plans"
       ],
       "shots": {
         "prompt": {
@@ -256,7 +263,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "cc00a8d5a2644a1ef24120152c1121653a600538c7114828bcf6875497b2df0d",
+              "captureSha256": "aaa200c421478d667cad80d9637b92b1e1323c44aa9ef06b6807c2aa908a5dc4",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -269,13 +276,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "f0d98d5e38fb36788bfc2edc378137e3fe8c4fcca81633d5f681c117f58f56c7",
+              "captureSha256": "6df89a51a5d9f6518b090f33e850f924512720e206db92f0f0d7488410121079",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Yearly plan to learn Spanish, read 24 books, and exercise regularly” with 6 tasks, starting with Learn Spanish - Quarter 1, Learn Spanish - Quarter 2, Learn Spanish - Quarter 3 and Learn Spanish - Quarter 4.",
+          "alt": "The plan Hey Genda suggested, before saving: “12-Month Plan for Spanish Learning, Reading 24 Books, and Regular Exercise” with 11 tasks, starting with Quarter 1 Spanish: Build foundational skills with basic vocabulary, grammar, and regular practice sessions, Weekly Spanish learning routine (4 times a week, 2 hours per session), Quarter 1 Reading: Read 6 books across different genres and Weekly reading routine.",
           "themes": {
             "light": {
               "files": {
@@ -287,7 +294,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "beeeb8c1eb3e80e29b84d71185239189c9a870e5656b30d2b17ee6f0725894b8",
+              "captureSha256": "aaf6f0eb93355f6bc854256127a19886d208a731a09956cfca12b6983c4023f1",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -300,13 +307,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "31caa603c0b28034defc80ba769df741523377df24b3ef939b81086b0595943c",
+              "captureSha256": "a4f780151e79e89ef57ffbcbbaa47b12a76ea6cd4e9b0043eb6df665ced71c3d",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Yearly plan to learn Spanish, read 24 books, and exercise regularly” in the Hey Genda Web app, with 6 tasks.",
+          "alt": "The saved list “12-Month Plan for Spanish Learning, Reading 24 Books, and Regular Exercise” in the Hey Genda Web app, with 11 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -318,7 +325,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "694d84a948b50aed94a1457a61ef2ae4994680e1460775a275e61baaad38d0a1",
+              "captureSha256": "35c21bf87d3885b5754d0da77ce66b0f17abfa1b036d31f9cdee5a92db455333",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -331,7 +338,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "12d4a4a6e3cf7fd97dff82625d1cabab1fdf002bbbb1969463c11fbb3b3793b2",
+              "captureSha256": "367a4014e15b0a8d7fcd83f4baa2f5e65c99549d2028fb2100a6a8f41d0da31a",
               "wallpaper": "mountains"
             }
           }
@@ -339,20 +346,21 @@
       }
     },
     "family-household-week": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
       "generateCalls": 1,
       "prompt": "Create a weekly household checklist for a family of four, including groceries, cleaning, appointments and recurring chores.",
-      "title": "Weekly Household Checklist for Family of Four",
+      "title": "Weekly Household Checklist for a Family of Four",
       "tasks": [
-        "Weekly Grocery Planning and Shopping",
-        "Weekly Deep Cleaning",
-        "Review and Manage Weekly Appointments",
-        "Complete Weekly Recurring Chores",
-        "Weekly Preparation and Organization"
+        "Prepare grocery shopping list",
+        "Weekly grocery shopping",
+        "General cleaning of the house",
+        "Recurring household chores",
+        "Manage appointments and family schedules",
+        "Meal planning and preparation"
       ],
       "shots": {
         "prompt": {
@@ -368,7 +376,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "110a42831bd03acf4be39d367f426a799cb29ff211f7fdfed8115f41a4467dd1",
+              "captureSha256": "1ee6c4ebce8585ed72d45f18a4bb13e95dee05ed5923797b3c044a3bdbddf762",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -381,13 +389,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "e894582fd431d00d0dd69e4b8ede64f08cd88f1177ae1d8f92d2b1c40498bcf9",
+              "captureSha256": "3e254dd19c0085bf0dc0b22a29513bf6a5d17695686e15148ffd27efaa191ddb",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Weekly Household Checklist for Family of Four” with 5 tasks, starting with Weekly Grocery Planning and Shopping, Weekly Deep Cleaning, Review and Manage Weekly Appointments and Complete Weekly Recurring Chores.",
+          "alt": "The plan Hey Genda suggested, before saving: “Weekly Household Checklist for a Family of Four” with 6 tasks, starting with Prepare grocery shopping list, Weekly grocery shopping, General cleaning of the house and Recurring household chores.",
           "themes": {
             "light": {
               "files": {
@@ -399,7 +407,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "4d49bc4a431ba3c094a6702fc5f0b2ee01664474b1486b38dfeb2b146a634cfb",
+              "captureSha256": "32e6d86b54c9729cca22636c29fcad55ef51d76eb262dc09c2558fdad71c5302",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -412,13 +420,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "5bbeb6bb1ba085d6efa699c1169ffacecdfd11031763b2428c2b7a266a3d729b",
+              "captureSha256": "4a96515a9477dbe1e1d6c1e6961c51d8caa66f0ed65406867f88b3c3ddb081c1",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Weekly Household Checklist for Family of Four” in the Hey Genda Web app, with 5 tasks.",
+          "alt": "The saved list “Weekly Household Checklist for a Family of Four” in the Hey Genda Web app, with 6 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -430,7 +438,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "8b4c688c2b5d885bd6cdf225f57efd2efb3778968ed1fd8f27cb59f52ac87815",
+              "captureSha256": "9a231e40f88c3f7434fc433e63f6772db2c51b6a36dda362e3cab8dc04b583e0",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -443,7 +451,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "c28edacd35d249a42958e64a946c2c6e026fc773c1eebfb52ef4b57a72ff7716",
+              "captureSha256": "335fcf7e5a4a69929e9aeec75041f55f9feed58bed7267b6742aabdee91fa3ca",
               "wallpaper": "mountains"
             }
           }
@@ -451,8 +459,8 @@
       }
     },
     "exam-revision-four-weeks": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
@@ -460,11 +468,16 @@
       "prompt": "Create a four-week revision checklist for mathematics and history exams, with practice sessions, review days and rest breaks.",
       "title": "Four-week revision checklist for mathematics and history exams",
       "tasks": [
-        "Plan the four-week revision timetable",
-        "Week 1: Mathematics revision and practice",
-        "Week 1: History revision and practice",
-        "Weekly review and consolidation days",
-        "Plan regular breaks and rest days"
+        "Initial setup and planning for revision",
+        "Mathematics practice session 1",
+        "History study session 1",
+        "Rest and light review day",
+        "Mathematics practice session 2",
+        "History study session 2",
+        "Rest day",
+        "Integrated practice session",
+        "Mathematics review and practice tests",
+        "History review and practice essays"
       ],
       "shots": {
         "prompt": {
@@ -480,7 +493,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "977c98010fe681d047720756c883220f739df3f244968a9692a2586230658a06",
+              "captureSha256": "d679c5593219f79bb3344e011f5450f1ca0fb25a500ab077cf55a8f539f5adac",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -493,13 +506,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "ba27298f47f4677f191870ccafa15b40c15f955d959c79000c2f2807e2961eb3",
+              "captureSha256": "f41077fd04eee89540366756f37ab1e5e8c59066812d4f8160b26d1d6e3237f4",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Four-week revision checklist for mathematics and history exams” with 5 tasks, starting with Plan the four-week revision timetable, Week 1: Mathematics revision and practice, Week 1: History revision and practice and Weekly review and consolidation days.",
+          "alt": "The plan Hey Genda suggested, before saving: “Four-week revision checklist for mathematics and history exams” with 10 tasks, starting with Initial setup and planning for revision, Mathematics practice session 1, History study session 1 and Rest and light review day.",
           "themes": {
             "light": {
               "files": {
@@ -511,7 +524,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "6659dee90f8f42b0d506abd54f5e899240a76387e145bc4bcb5507191a43ca29",
+              "captureSha256": "3fa2db8e03a730c67f1fff13caf668988ef9be887d91909400d0665ddbfdf330",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -524,13 +537,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "13916b13e497c74f39a9fcbdbf59a3a612233d69ab41470c4a21acf901df6abe",
+              "captureSha256": "782c3975379a4cd2d23517dddce3a31e37425568b5f94485a509e02fbc2e9533",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Four-week revision checklist for mathematics and history exams” in the Hey Genda Web app, with 5 tasks.",
+          "alt": "The saved list “Four-week revision checklist for mathematics and history exams” in the Hey Genda Web app, with 10 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -542,7 +555,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "2cef750414dbe319c54e4c113bab62ccb70f90cbb1eccf3515ec5aff497d8533",
+              "captureSha256": "d0081ce4becede4c2158faec8a5086a5f957bc50429661b5a414992f36c5b5ac",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -555,7 +568,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "8129c22b7fe3edb74daabc5c2903f68784ede7b3ea071965c93cab1e58756e51",
+              "captureSha256": "49d321261550b3abf5c3b66c9bc8f815b998a44670dd2f9ff9165717fa3a8f9f",
               "wallpaper": "mountains"
             }
           }
@@ -563,8 +576,8 @@
       }
     },
     "moving-eight-weeks": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
@@ -572,14 +585,12 @@
       "prompt": "Create an eight-week checklist for moving to a new apartment, including packing, utilities, address changes, cleaning and moving day.",
       "title": "Eight-week moving checklist",
       "tasks": [
-        "Initial moving planning and preparation",
-        "Early packing and utility arrangements",
-        "Address change notifications and continued packing",
-        "Cleaning preparation and essentials packing",
-        "Final cleaning and inspection",
-        "Moving day and initial setup",
-        "Unpacking and utility activation",
-        "Final address updating and notifications"
+        "Week 1: Initial preparation and sorting",
+        "Week 2: Notifications and utility arrangements",
+        "Week 3-4: Early packing and labeling",
+        "Week 5-6: Packing remaining items and cleaning",
+        "Week 7: Moving day preparation",
+        "Week 8: Moving day and initial settling in"
       ],
       "shots": {
         "prompt": {
@@ -595,7 +606,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "4bb4310dc689edbfef04329e4f50c125043f5729ca4a7d0dc8ab36231eb10157",
+              "captureSha256": "a4c9e79f6fe99a06c0f100c1a0262e57bbc022cb7553c9d5c4ec820606c6f88a",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -608,13 +619,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "f79e62496679a20e04460361095342066e5daa0b29dd4c55ad98703cc6552099",
+              "captureSha256": "b28880db6cb28f74ef6ab584ea0963bb5f5d8539120755303c3d40a0efb18fed",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Eight-week moving checklist” with 8 tasks, starting with Initial moving planning and preparation, Early packing and utility arrangements, Address change notifications and continued packing and Cleaning preparation and essentials packing.",
+          "alt": "The plan Hey Genda suggested, before saving: “Eight-week moving checklist” with 6 tasks, starting with Week 1: Initial preparation and sorting, Week 2: Notifications and utility arrangements, Week 3-4: Early packing and labeling and Week 5-6: Packing remaining items and cleaning.",
           "themes": {
             "light": {
               "files": {
@@ -626,7 +637,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "9abf534cc996986dfdac2d88b51a41220a408d61cc25514f561b112a1387d46e",
+              "captureSha256": "ff393d0f104571f977532be62802a0f19febbf1d84a905c91db9784a29279c76",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -639,13 +650,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "a8a6d57f812de0947677da1f0d8aa2c12e1eedaedfae5e84546457347d11c3a0",
+              "captureSha256": "fe6a1d0ab3be48b8589ceb6fd96498479379522b1bb8ae88c7d5bbdda1467626",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Eight-week moving checklist” in the Hey Genda Web app, with 8 tasks.",
+          "alt": "The saved list “Eight-week moving checklist” in the Hey Genda Web app, with 6 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -657,7 +668,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "c62736a643f2017cd77cfea2eb7a35fb77bdf16e692c04daa0b9c2ebfb90e452",
+              "captureSha256": "c472722360f14f0bbd181b44b412c3a57aa913820db593dc161be91a86e9333a",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -670,7 +681,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "9cefaa79f54dfffe36f4f0c4943554dea9710c1fa7cd7f2f3faba0a5e2d3feb5",
+              "captureSha256": "dcba46b202b78c8dc0f6a6d99897bcfb883dd68fb3b05171c761eb8ee3353215",
               "wallpaper": "mountains"
             }
           }
@@ -678,20 +689,20 @@
       }
     },
     "realistic-day": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
       "generateCalls": 1,
       "prompt": "Help me list what I need to do today around work, grocery shopping, exercise and family time. Keep the list realistic and include breaks.",
-      "title": "Daily plan for work, shopping, exercise, and family time on 2026-12-07",
+      "title": "Balanced daily agenda for work, shopping, exercise, and family time",
       "tasks": [
-        "Work tasks",
-        "Grocery shopping",
-        "Exercise",
+        "Work on key tasks and communications",
+        "Go grocery shopping",
+        "Exercise session",
         "Family time",
-        "Breaks"
+        "Scheduled breaks"
       ],
       "shots": {
         "prompt": {
@@ -707,7 +718,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "5161972995066912bba10e595bcef1b95bcff71612228280f26de285094568c3",
+              "captureSha256": "0efb86dbc9fa06ad2d03d80d9757301e9200e7a5a6902d23e2fa061a008a11ee",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -720,13 +731,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "93467f757d5bb84f892e82a317a61039bbd4115b2dad0aeb76133626e5324043",
+              "captureSha256": "d908727f85546701ac76fb995b9131f9f9d7924876d721b14af1974247feb86d",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Daily plan for work, shopping, exercise, and family time on 2026-12-07” with 5 tasks, starting with Work tasks, Grocery shopping, Exercise and Family time.",
+          "alt": "The plan Hey Genda suggested, before saving: “Balanced daily agenda for work, shopping, exercise, and family time” with 5 tasks, starting with Work on key tasks and communications, Go grocery shopping, Exercise session and Family time.",
           "themes": {
             "light": {
               "files": {
@@ -738,7 +749,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "0fdf68c1be92d3d9f06e8065fb6543517d62f5d28bb327540b2f59e6dc398cc5",
+              "captureSha256": "9afd06ed20ee886ad5c9ba0106c1b30828f4f60618e4a5d6c12a2e73ca208072",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -751,13 +762,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "c6e63d13ba9094bb9b0350fbc15e8f7534add420427b370a300b4035474607a6",
+              "captureSha256": "c7253bd30b76fa28e7e0762586bafa17501368bffc24ccf43acec86b2f26a5ba",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Daily plan for work, shopping, exercise, and family time on 2026-12-07” in the Hey Genda Web app, with 5 tasks.",
+          "alt": "The saved list “Balanced daily agenda for work, shopping, exercise, and family time” in the Hey Genda Web app, with 5 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -769,7 +780,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "81a15f594b06fad0784c257bb2019bcd2a683981a8ba39d5ece0b481f364126d",
+              "captureSha256": "8aced75c0598bddb6f7800c6881b72c9e0ea9c68ab5f9b521b78a68a5c63acb8",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -782,7 +793,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "541714abf41a3ae4ac14895f64a4358053e9d11f55f30ee853bd9682d1926226",
+              "captureSha256": "5c6c41b7e24cfec8c42795da17ed8f5f228becff9f11fe23ac327b8086e518d1",
               "wallpaper": "mountains"
             }
           }
@@ -790,35 +801,20 @@
       }
     },
     "beginner-workout-four-weeks": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
       "generateCalls": 1,
       "prompt": "Create a four-week beginner workout checklist with three sessions per week, rest days and a weekly progress review. Keep exercises editable so I can tailor them to my client.",
-      "title": "Four-Week Beginner Workout Checklist with Editable Exercises and Weekly Reviews",
+      "title": "Four-Week Beginner Workout Plan with Editable Sessions, Rest Days, and Progress Reviews",
       "tasks": [
-        "Week 1 Workout Session 1",
-        "Week 1 Workout Session 2",
-        "Week 1 Workout Session 3",
-        "Rest Day Week 1",
-        "Week 1 Progress Review",
-        "Week 2 Workout Session 1",
-        "Week 2 Workout Session 2",
-        "Week 2 Workout Session 3",
-        "Rest Day Week 2",
-        "Week 2 Progress Review",
-        "Week 3 Workout Session 1",
-        "Week 3 Workout Session 2",
-        "Week 3 Workout Session 3",
-        "Rest Day Week 3",
-        "Week 3 Progress Review",
-        "Week 4 Workout Session 1",
-        "Week 4 Workout Session 2",
-        "Week 4 Workout Session 3",
-        "Rest Day Week 4",
-        "Week 4 Progress Review"
+        "Create editable workout sessions for all four weeks",
+        "Plan workout and rest days weekly schedule",
+        "Set up weekly progress review sessions",
+        "Develop editable exercise checklist templates for each session",
+        "Assemble comprehensive four-week workout checklist and schedule"
       ],
       "shots": {
         "prompt": {
@@ -834,7 +830,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "460703e29a85bd9b17a5b9110069c56a39502895a25decc88c2e592b5450a0d1",
+              "captureSha256": "2e78758bd5e4bea126a79bc08d2f97e085ee6cd65f0453b35f5cd2a8659af4b6",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -847,13 +843,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "cd90a61948156b5c776ed57a027c872989ee135e66e42fd410f5036966c2e122",
+              "captureSha256": "2ae3635a6e78d0327d4c94c09d5cf78a46d0f61036dc0b3f0f31039a6e2ee87d",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Four-Week Beginner Workout Checklist with Editable Exercises and Weekly Reviews” with 20 tasks, starting with Week 1 Workout Session 1, Week 1 Workout Session 2, Week 1 Workout Session 3 and Rest Day Week 1.",
+          "alt": "The plan Hey Genda suggested, before saving: “Four-Week Beginner Workout Plan with Editable Sessions, Rest Days, and Progress Reviews” with 5 tasks, starting with Create editable workout sessions for all four weeks, Plan workout and rest days weekly schedule, Set up weekly progress review sessions and Develop editable exercise checklist templates for each session.",
           "themes": {
             "light": {
               "files": {
@@ -865,7 +861,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "94740ee1b12a590f2773e24fe935ae20d627d1a7af815ae19231a90b832a6f51",
+              "captureSha256": "5b83f7e774c3ef1e4a637bd70706f3a503a12ca7525003385c1eb4c3c1defa50",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -878,13 +874,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "b37258dc87b625bb2c11884cbcf8095c00e7ff2368ed2983439790537d49f7a4",
+              "captureSha256": "704ff73a3ba039040fdd120cd9e37ae261f966cee56782bd54f04a7fdd6c9498",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Four-Week Beginner Workout Checklist with Editable Exercises and Weekly Reviews” in the Hey Genda Web app, with 20 tasks.",
+          "alt": "The saved list “Four-Week Beginner Workout Plan with Editable Sessions, Rest Days, and Progress Reviews” in the Hey Genda Web app, with 5 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -896,7 +892,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "1f81063ee6c900545838fec570a0b27b29a6dcd175bdf3e860873c1c5d0ecba0",
+              "captureSha256": "30e8aec64a8ea7ac5730afaa5a6e097adf3d1736d9a8fd655fe41b56b0becdd8",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -909,7 +905,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "cb0014d4cf167aef91b430efbc22532c5c06e416e4215600dd2ad9be6ebef57f",
+              "captureSha256": "4a4814d9f0d0cb16cda94f9dd6916670891c4f530402bf78cc56af73fa8633ff",
               "wallpaper": "mountains"
             }
           }
@@ -917,20 +913,20 @@
       }
     },
     "algebra-homework-week": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
       "generateCalls": 1,
       "prompt": "Create a Monday-to-Friday homework checklist for a beginner algebra class, with practice, revision and a Friday review.",
-      "title": "Beginner Algebra Homework Checklist for Monday to Friday",
+      "title": "Beginner Algebra Weekly Homework Checklist (Monday to Friday)",
       "tasks": [
-        "Monday: Practice basic algebra fundamentals",
-        "Tuesday: Practice equations with addition and subtraction",
-        "Wednesday: Multiplication and division in algebra",
-        "Thursday: Revision and error correction",
-        "Friday: Review and assessment"
+        "Monday: Learn and practice new algebra concepts",
+        "Tuesday: Practice solving linear equations",
+        "Wednesday: Practice inequalities",
+        "Thursday: Revision and reinforcement",
+        "Friday: Weekly review and self-assessment"
       ],
       "shots": {
         "prompt": {
@@ -946,7 +942,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "f450d6edcef94f6eaa0bb3765bacb28ea641970d21d29b11c6e2cfb3b38bfc83",
+              "captureSha256": "0ea53c38d4c835357f99e82eaf8365985c7d7d674cf4fc58e837885aae1831b0",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -959,13 +955,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "fc8e65f1d700bf8cb4b02d57bef84d353ee00062d01ce36b30bde2d3dcc47574",
+              "captureSha256": "3c6e858bd82418fdfa7d81f0861675d2ba3c630fa67a959da4f42b35e7b30db7",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Beginner Algebra Homework Checklist for Monday to Friday” with 5 tasks, starting with Monday: Practice basic algebra fundamentals, Tuesday: Practice equations with addition and subtraction, Wednesday: Multiplication and division in algebra and Thursday: Revision and error correction.",
+          "alt": "The plan Hey Genda suggested, before saving: “Beginner Algebra Weekly Homework Checklist (Monday to Friday)” with 5 tasks, starting with Monday: Learn and practice new algebra concepts, Tuesday: Practice solving linear equations, Wednesday: Practice inequalities and Thursday: Revision and reinforcement.",
           "themes": {
             "light": {
               "files": {
@@ -977,7 +973,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "4d44530ed6ed85d0174709e49eb235c22cab795065ad8929c8ef92fa5af44e96",
+              "captureSha256": "5788b1ce31c207a392848fcd99f241b621799ba5c76dff88f9e873f44672d8d6",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -990,13 +986,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "605d13757dc0713d72bc4fe5d62b442bba3dbf7dd5cbdd613f1b95ebef5e82bd",
+              "captureSha256": "ebc6fd76b0022ee871761ba544d6a632734727e968bbac939263141a973df5e6",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Beginner Algebra Homework Checklist for Monday to Friday” in the Hey Genda Web app, with 5 tasks.",
+          "alt": "The saved list “Beginner Algebra Weekly Homework Checklist (Monday to Friday)” in the Hey Genda Web app, with 5 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -1008,7 +1004,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "8bbd911afd22082c573122ea9071da990c0d082aa2ecc41e19801856b9831865",
+              "captureSha256": "7d0ddf15aee7e78eed23147684c871694fe3933406d04d2ada66c339083fb9dc",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -1021,7 +1017,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "28957e436834c87f662b152d8a3546e9fa5339766fd23d4f8192c8243256ee0b",
+              "captureSha256": "385c3d32d34296eac020dacb338f7ed9784366f47ecaaec78453b300f8bb4fda",
               "wallpaper": "mountains"
             }
           }
@@ -1029,20 +1025,20 @@
       }
     },
     "freelance-client-onboarding": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "provider": "Azure OpenAI gpt-4.1-mini 2025-04-14 (Dev, Standard, swedencentral)",
       "generateCalls": 1,
       "prompt": "Create a checklist for onboarding a new freelance design client, including preparation, kickoff, deliverables and follow-up.",
-      "title": "Onboarding checklist for new freelance design client",
+      "title": "Freelance Design Client Onboarding Checklist",
       "tasks": [
-        "Preparation before client kickoff meeting",
-        "Client kickoff meeting",
-        "Define and organize deliverables",
-        "Deliverables submission and feedback process",
-        "Project follow-up and closure"
+        "Preparation Phase",
+        "Kickoff Meeting",
+        "Design Deliverables",
+        "Communication and Feedback Process",
+        "Project Completion and Follow-Up"
       ],
       "shots": {
         "prompt": {
@@ -1058,7 +1054,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "e7b74f4aeaa30968baf1bcc00957c165dc1d9b97e18542866122cb1996c0086c",
+              "captureSha256": "1ee9590ac010ccdd176d3c90dba5d691d4c850b5dcef2d5a406889565c2c3bbc",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -1071,13 +1067,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "67caa1e2f90c7aafa01fad5a9901bd4fbd1cc81789064161eb9a14e4f6e30f36",
+              "captureSha256": "fc207965c4fb17c3564b906ae49c7e129a417ef2e5ccf5909a9de49c8cdc0d81",
               "wallpaper": "mountains"
             }
           }
         },
         "result": {
-          "alt": "The plan Hey Genda suggested, before saving: “Onboarding checklist for new freelance design client” with 5 tasks, starting with Preparation before client kickoff meeting, Client kickoff meeting, Define and organize deliverables and Deliverables submission and feedback process.",
+          "alt": "The plan Hey Genda suggested, before saving: “Freelance Design Client Onboarding Checklist” with 5 tasks, starting with Preparation Phase, Kickoff Meeting, Design Deliverables and Communication and Feedback Process.",
           "themes": {
             "light": {
               "files": {
@@ -1089,7 +1085,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "c6026a220eb12cbfb8f0253a593c64d5e138f07b4f126f5acc1ed23eab0e10cc",
+              "captureSha256": "e6b1b274ed583e79e3592de1b10aa4895a751d020beaeef0d3aa187047b7b713",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -1102,13 +1098,13 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "d91d1a7531dc6c36152c4e2cec5f22645b5bf0065ce735500028778219018fca",
+              "captureSha256": "e15f383a1bca9ce41ea5ed85327596fafaca3ce91830174eacbf1d91e71fd9c9",
               "wallpaper": "mountains"
             }
           }
         },
         "list": {
-          "alt": "The saved list “Onboarding checklist for new freelance design client” in the Hey Genda Web app, with 5 tasks.",
+          "alt": "The saved list “Freelance Design Client Onboarding Checklist” in the Hey Genda Web app, with 5 tasks.",
           "themes": {
             "light": {
               "files": {
@@ -1120,7 +1116,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "ded169e5a8dea6e4bddceb250c6b8c2dece4fd5ff9735300ac9e15fd5c461518",
+              "captureSha256": "9b1ea29f335ee045f6af187e7189f6497547f5a0cff319763866ae9b602fdd96",
               "wallpaper": "mountains"
             },
             "dark": {
@@ -1133,7 +1129,7 @@
               },
               "width": 1440,
               "height": 1080,
-              "captureSha256": "24043068e59fe5cdcb0bb94fc50345d9f2a111f1d6ec9700b155f3d07c0c4fa6",
+              "captureSha256": "7957d274221b6c100537faf015865beb36549bdc353df0a8176097b04b3180f6",
               "wallpaper": "mountains"
             }
           }
@@ -1143,8 +1139,8 @@
   },
   "templates": {
     "birthday-party": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "themes": {
@@ -1158,7 +1154,7 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "01e0cbf75037e2b44caa69a7773cf8ad067f745938dadc81322e5a0eb74dc939",
+          "captureSha256": "93ce647fff966ea1371b6b5cdc98ed5dd7dbaaea6b69d95ddbd7f42b0ffdb3e5",
           "wallpaper": "mountains"
         },
         "dark": {
@@ -1171,14 +1167,14 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "9ccea2de6054fc049387dc01bfe13b46bc0b9e874b14df3d9d378c5f1de0258f",
+          "captureSha256": "3bedd0406e793d0aa430a2ee8ec58bc456a2ccb888a264fba4a87bd847b877a4",
           "wallpaper": "mountains"
         }
       }
     },
     "summer-vacation": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "themes": {
@@ -1192,7 +1188,7 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "c05496003f0e0de289017a1c82891f5a2b1511d664aa3cbcf49f7a8c71612258",
+          "captureSha256": "74cbb8ea6c223b333cb2e4806e961a39769be4f43cdeb321f3865a15ef6df9bd",
           "wallpaper": "mountains"
         },
         "dark": {
@@ -1205,14 +1201,14 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "7f0dd5ed1225849525c3358fdebeac17b7ebe3198514050c8f6fa6e14ec55905",
+          "captureSha256": "2f2e3ed486c8cbfa0b766887d40a6a7de7735c56a0e611881023e4ccc1d1ccc1",
           "wallpaper": "mountains"
         }
       }
     },
     "learn-a-language": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "themes": {
@@ -1226,7 +1222,7 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "14b13e061cee1ec03847720a601f6ceeb21dc454b68801140839815adb58f44b",
+          "captureSha256": "e733b4d918ee1fcd0ebe1bf28a7c522591013565557349f80534129b8ba96481",
           "wallpaper": "mountains"
         },
         "dark": {
@@ -1239,14 +1235,14 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "d6737bf5473bd641876c8f9848b4d8bb4ed9bbb4ccccd1046994a461e000d8a4",
+          "captureSha256": "3da0d4484e40ecee3ba19015d7a5312eddd3dcc0477b8345d1b90ba025619e80",
           "wallpaper": "mountains"
         }
       }
     },
     "household-chores": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "themes": {
@@ -1260,7 +1256,7 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "37a78101589f91865620dc532013d786779f3932ad41d0dca3b4b49cf3ba8a3b",
+          "captureSha256": "7738eb6cbd6d89f32da2c073895f6fcd123e3f6042781d198f805a2379b2dcb7",
           "wallpaper": "mountains"
         },
         "dark": {
@@ -1273,14 +1269,14 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "14f45104bf43bdf1d6801790aa23365a16ba8b9447c31cc59cfdbc3618b6f768",
+          "captureSha256": "75fe554f79a413352afa64406562f4476398bdc4f9a08fcb72728cad7c2dbde4",
           "wallpaper": "mountains"
         }
       }
     },
     "exam-preparation": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "themes": {
@@ -1294,7 +1290,7 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "0faeabcb3ff026b629ea9c9df4649a2df49647feea0096b460e2d1a91549274d",
+          "captureSha256": "b46a6f6cddb9d001b12528db1a1a9efd102f4afeeba9fba4e55db11b1be2fd34",
           "wallpaper": "mountains"
         },
         "dark": {
@@ -1307,14 +1303,14 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "7715af1a14acfc4d9118c67c7709f36c27926064fa4e9778fb337794f223005f",
+          "captureSha256": "da88b8014272efd87c15cbf81d09ab22e4ffd28299fd16304d01e17ec3916563",
           "wallpaper": "mountains"
         }
       }
     },
     "moving-checklist": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "themes": {
@@ -1328,7 +1324,7 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "c5037c35a2f1dc76c568a5fb9415ee6ea75a72c5e8e28954ea206842bc245738",
+          "captureSha256": "c7f9d9422e95607572815a693f6df928f8b3a6dcd9223133e6eaf3ac3fbe4999",
           "wallpaper": "mountains"
         },
         "dark": {
@@ -1341,14 +1337,14 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "410794a385d53d46c16fd94ac3bfd8d8f7e4a5094d42d984707d6ab9158d6965",
+          "captureSha256": "823ff939c4a609d1d2cbeb73a23fb3128c9b7fa3eebaae6f908f8637e99faada",
           "wallpaper": "mountains"
         }
       }
     },
     "todays-priorities": {
-      "captured": "2026-12-07",
-      "source": "heygenda-web@0e0d4be on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
       "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
       "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
       "themes": {
@@ -1362,7 +1358,7 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "6b7750ad4e103278e6395585f1a879f478080534d2202c21c48b47be2a6ed811",
+          "captureSha256": "e324bd022da06c30cd1f80ae4fb9597b71b76fb788599f3f6176704856b0526b",
           "wallpaper": "mountains"
         },
         "dark": {
@@ -1375,7 +1371,41 @@
           },
           "width": 1440,
           "height": 1080,
-          "captureSha256": "87183dcf78a6a6dd1e6f93a377cf6aba62bc3d205bbd0ad93a2c00b3a9abe1b3",
+          "captureSha256": "dda3b7ebd33f6ef1b73da3a12911a7f292e81ba6bbc3ba2a8d843cbb3c50e653",
+          "wallpaper": "mountains"
+        }
+      }
+    },
+    "client-onboarding": {
+      "captured": "2026-12-09",
+      "source": "heygenda-web@d61a328 on app.heygenda.dev, Dev API and AI (runtime config environment prod for the capture browser: no DEV badge)",
+      "viewport": "1024×768 CSS px, device scale 2, en-US, Europe/Berlin",
+      "command": "node tools/capture/plan.cjs <dir> <promptId>[:<templateId>]",
+      "themes": {
+        "light": {
+          "files": {
+            "720": "articles/template-client-onboarding-light-720.png"
+          },
+          "webp": {
+            "720": "articles/template-client-onboarding-light-720.webp",
+            "1440": "articles/template-client-onboarding-light-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "3264c93f382bd7393ee76871dc89d8c0e912078070956cfaf6155899921cbecf",
+          "wallpaper": "mountains"
+        },
+        "dark": {
+          "files": {
+            "720": "articles/template-client-onboarding-dark-720.png"
+          },
+          "webp": {
+            "720": "articles/template-client-onboarding-dark-720.webp",
+            "1440": "articles/template-client-onboarding-dark-1440.webp"
+          },
+          "width": 1440,
+          "height": 1080,
+          "captureSha256": "17b7fc8c6100bf388cd16e8ba735e1b90b815f0b4fa0025ce0cac563031c97dd",
           "wallpaper": "mountains"
         }
       }

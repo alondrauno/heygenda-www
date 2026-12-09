@@ -1,7 +1,7 @@
 {
   "$comment": "The website's first-party analytics events (src/main.js track()), the one list tools/gtm_container.py turns into the Google Tag Manager import (analytics/gtm-container.json). Parameters are ids and categories only, never text, addresses or list contents. Test AnalyticsEvents keeps this list, main.js and the export in step. Decisions: D-022 (Google Analytics through GTM-PWVSNPPG, production only, after consent); AL1-SPEC-0021 §11, AL1-SPEC-0011 §4 (acquisition: page views and campaign tags come from the Google tag itself; download and sign-up clicks are the events below).",
   "containerId": "GTM-PWVSNPPG",
-  "measurementId": "[GA4 MEASUREMENT ID]",
+  "measurementId": "G-QG9TP5LFYK",
   "events": {
     "article_view": {"params": ["article_slug"], "purpose": "An article page was opened"},
     "prompt_copy": {"params": ["prompt_id", "article_id"], "purpose": "A Plan for me prompt was copied"},

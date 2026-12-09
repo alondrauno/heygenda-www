@@ -1330,6 +1330,67 @@ class AnalyticsProductionOnly(unittest.TestCase):
             self.assertIn(fact, text)
 
 
+class AnalyticsEvents(unittest.TestCase):
+    """config/analytics-events.json lists every event src/main.js sends, and analytics/gtm-container.json (the GTM
+    import, tools/gtm_container.py) has one trigger and one consent-gated GA4 tag per event (D-022, AL1-SPEC-0021 §11,
+    AL1-SPEC-0011 §4). No advertising tags, Google signals off."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("gtm_container", build.ROOT / "tools" / "gtm_container.py")
+        cls.gtm = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.gtm)
+        cls.spec = json.loads((build.ROOT / "config" / "analytics-events.json").read_text(encoding="utf-8"))
+        cls.export = json.loads((build.ROOT / "analytics" / "gtm-container.json").read_text(encoding="utf-8"))["containerVersion"]
+
+    def sent_by_main_js(self) -> set[str]:
+        main_js = (build.ROOT / "src" / "main.js").read_text(encoding="utf-8")
+        names = set()
+        for first_arg in re.findall(r"\btrack\(([^,]+),", main_js):
+            names |= {n for n in re.findall(r'"([a-z]+(?:_[a-z]+)+)"', first_arg)}
+        return names
+
+    def test_every_sent_event_is_listed_and_no_other(self):
+        self.assertEqual(self.sent_by_main_js(), set(self.spec["events"]))
+
+    def test_parameters_are_ids_sent_by_main_js(self):
+        main_js = (build.ROOT / "src" / "main.js").read_text(encoding="utf-8")
+        for event, info in self.spec["events"].items():
+            for param in info["params"]:
+                self.assertRegex(param, r"^[a-z]+(_[a-z]+)*$", event)
+                self.assertIsNotNone(re.search(rf"\b{param}\s*:|\.{param}\s*=", main_js), f"{event}.{param} is not sent")
+
+    def test_export_is_current(self):
+        self.assertEqual((build.ROOT / "analytics" / "gtm-container.json").read_text(encoding="utf-8"), self.gtm.render(self.spec))
+
+    def test_one_trigger_and_tag_per_event(self):
+        triggers = {t["triggerId"]: t for t in self.export["trigger"]}
+        tagged = {}
+        for tag in self.export["tag"]:
+            if tag["type"] != "gaawe":
+                continue
+            name = next(p["value"] for p in tag["parameter"] if p["key"] == "eventName")
+            (trigger_id,) = tag["firingTriggerId"]
+            arg1 = next(p["value"] for p in triggers[trigger_id]["customEventFilter"][0]["parameter"] if p["key"] == "arg1")
+            self.assertEqual(arg1, name)
+            tagged[name] = sorted(next(m["value"] for m in row["map"] if m["key"] == "parameter")
+                                  for row in next(p for p in tag["parameter"] if p["key"] == "eventSettingsTable")["list"])
+        self.assertEqual(tagged, {e: sorted(i["params"]) for e, i in self.spec["events"].items()})
+
+    def test_every_tag_needs_analytics_consent_and_none_advertises(self):
+        self.assertEqual(self.export["container"]["publicId"], "GTM-PWVSNPPG")
+        for tag in self.export["tag"]:
+            self.assertIn(tag["type"], ("googtag", "gaawe"), tag["name"])
+            consent = tag["consentSettings"]
+            self.assertEqual(consent["consentStatus"], "needed", tag["name"])
+            self.assertEqual([c["value"] for c in consent["consentType"]["list"]], ["analytics_storage"], tag["name"])
+        google_tag = next(t for t in self.export["tag"] if t["type"] == "googtag")
+        settings = {m["map"][0]["value"]: m["map"][1]["value"]
+                    for p in google_tag["parameter"] if p["key"] == "configSettingsTable" for m in p["list"]}
+        self.assertEqual(settings, {"allow_google_signals": "false", "allow_ad_personalization_signals": "false"})
+
+
 class ServingConfig(unittest.TestCase):
     """nginx serves the variant named by HEYGENDA_ENVIRONMENT; dev adds X-Robots-Tag in every location."""
 

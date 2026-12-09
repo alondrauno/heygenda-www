@@ -1,0 +1,24 @@
+{
+  "$comment": "The website's first-party analytics events (src/main.js track()), the one list tools/gtm_container.py turns into the Google Tag Manager import (analytics/gtm-container.json). Parameters are ids and categories only, never text, addresses or list contents. Test AnalyticsEvents keeps this list, main.js and the export in step. Decisions: D-022 (Google Analytics through GTM-PWVSNPPG, production only, after consent); AL1-SPEC-0021 §11, AL1-SPEC-0011 §4 (acquisition: page views and campaign tags come from the Google tag itself; download and sign-up clicks are the events below).",
+  "containerId": "GTM-PWVSNPPG",
+  "measurementId": "[GA4 MEASUREMENT ID]",
+  "events": {
+    "article_view": {"params": ["article_slug"], "purpose": "An article page was opened"},
+    "prompt_copy": {"params": ["prompt_id", "article_id"], "purpose": "A Plan for me prompt was copied"},
+    "magic_list_cta_click": {"params": ["prompt_id", "article_id"], "purpose": "Open in Plan for me was clicked (internal name kept, D-022)"},
+    "template_preview": {"params": ["template_id"], "purpose": "A template preview was opened"},
+    "template_copied": {"params": ["template_id"], "purpose": "A template's tasks were copied"},
+    "template_use": {"params": ["template_id"], "purpose": "Use template (demo) was clicked"},
+    "template_import_click": {"params": ["template_id", "article_id"], "purpose": "Add to Hey Genda was clicked for a template"},
+    "use_case_section_view": {"params": ["page", "viewport_category"], "purpose": "The use-case section came into view"},
+    "use_case_task_toggled": {"params": ["scenario_id", "completed_count"], "purpose": "A sample task in a use case was ticked"},
+    "use_case_demo_clicked": {"params": ["scenario_id"], "purpose": "A use case's demo link was clicked"},
+    "downloads_page_view": {"params": ["entry_source", "viewport_category"], "purpose": "The Downloads page was opened (site, external or direct)"},
+    "download_acquisition_clicked": {"params": ["platform_id", "release_channel", "action_type"], "purpose": "A download or open-app button was clicked (not a completed install)", "keyEvent": true},
+    "platform_cta_clicked": {"params": ["platform_id"], "purpose": "A platform card's button was clicked"},
+    "auth_started": {"params": ["entry_point"], "purpose": "Sign in was clicked", "keyEvent": true},
+    "landing_cta_clicked": {"params": ["cta_id", "section_id"], "purpose": "Another call to action was clicked"},
+    "resource_cta_clicked": {"params": ["cta_id", "page_id", "section_id"], "purpose": "A call to action on a comparison or guide page was clicked"},
+    "comparison_outbound_click": {"params": ["tool_id", "page_id", "section_id"], "purpose": "A link to another product was clicked (tool id only, never the address)"}
+  }
+}

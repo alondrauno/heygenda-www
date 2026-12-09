@@ -90,6 +90,7 @@ Tests are in `tests/` (`python -m unittest discover -s tests -t .`), run by CI a
 | GTM-CONS-03 | Accept grants `analytics_storage` only, then loads GTM | Done | |
 | GTM-CONS-04 | Footer **Cookie settings**; declining later deletes GA cookies and reloads | Done | |
 | GTM-CSP-01 | CSP per variant: prod allows only Google's GTM and GA4 hosts; dev allows none | Done | `env-prod.inc`, `env-dev.inc`. |
+| GTM-TAGS-01 | Container tags as an import file: Google tag plus one Custom Event trigger and GA4 event tag per website event, each requiring `analytics_storage`; no advertising tags, Google signals off (D-022, AL1-SPEC-0021 §11, AL1-SPEC-0011 §4) | Waiting | `analytics/gtm-container.json` from `config/analytics-events.json` (`tools/gtm_container.py`); `AnalyticsEvents`. Imported in GTM by the owner (README); prod analytics stays off while `config/legal.json` has placeholders. |
 
 ## 6. Look and accessibility (`LOOK`)
 

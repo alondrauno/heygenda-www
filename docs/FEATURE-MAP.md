@@ -1,6 +1,6 @@
 # Feature map: heygenda.com public website
 
-Every capability and atomic feature of the public website (home page, product pages, resources and company pages; readiness spec AL1-SPEC-0013), with the file that implements it and the test that enforces it. Use it to plan a change without reading the source. Product features of the apps are mapped in their own repositories ([Windows](https://github.com/alondrauno/heygenda-windows/blob/main/docs/FEATURE-MAP.md), [Android](https://github.com/alondrauno/heygenda-android/blob/main/docs/FEATURE-MAP.md), [backend and parity table](https://github.com/alondrauno/heygenda-backend/blob/main/docs/FEATURE-MAP.md)).
+Every capability and atomic feature of the public website (home page, product pages, resources and company pages; readiness spec AL1-SPEC-0013), with the file that implements it and the test that enforces it. Use it to plan a change without reading the source. Product features of the apps are mapped in their own repositories ([Windows](https://github.com/heygenda/heygenda-windows/blob/main/docs/FEATURE-MAP.md), [Android](https://github.com/heygenda/heygenda-android/blob/main/docs/FEATURE-MAP.md), [backend and parity table](https://github.com/heygenda/heygenda-backend/blob/main/docs/FEATURE-MAP.md)).
 
 **Status:** **Done**: implemented and tested. **Waiting**: built, but hidden or disabled until the owner sets a value ([LAUNCH.md](LAUNCH.md)). **Gap**: not built.
 

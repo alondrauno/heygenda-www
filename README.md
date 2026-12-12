@@ -2,9 +2,9 @@
 
 # Hey Genda landing page
 
-[![ci](https://github.com/alondrauno/heygenda-www/actions/workflows/ci.yml/badge.svg)](https://github.com/alondrauno/heygenda-www/actions/workflows/ci.yml)
+[![ci](https://github.com/heygenda/heygenda-www/actions/workflows/ci.yml/badge.svg)](https://github.com/heygenda/heygenda-www/actions/workflows/ci.yml)
 
-The public website for **heygenda.com**: a personal to-do app first; Mail, Calendar, Notes and Contacts are secondary extras of the Windows app; paid plans add sync, files on tasks and Plan for me. Light, dark and system themes; colors come only from the pinned Hey Genda design system (`design/`). It is a static site built by a small standard-library Python script and served by unprivileged nginx in its own container. One image contains a `dev` and a `prod` variant; [heygenda-infra](https://github.com/alondrauno/heygenda-infra) deploys it on its own landing server per environment (alondra1.dev, heygenda.com) behind Cloudflare.
+The public website for **heygenda.com**: a personal to-do app first; Mail, Calendar, Notes and Contacts are secondary extras of the Windows app; paid plans add sync, files on tasks and Plan for me. Light, dark and system themes; colors come only from the pinned Hey Genda design system (`design/`). It is a static site built by a small standard-library Python script and served by unprivileged nginx in its own container. One image contains a `dev` and a `prod` variant; [heygenda-infra](https://github.com/heygenda/heygenda-infra) deploys it on its own landing server per environment (alondra1.dev, heygenda.com) behind Cloudflare.
 
 | Mobile (375 px) | Desktop (1440 px) |
 | --- | --- |
@@ -169,7 +169,7 @@ All third-party actions are pinned to commit SHAs. Repository settings: the `dev
 
 ## Related repositories
 
-[heygenda-infra](https://github.com/alondrauno/heygenda-infra) (hosting and releases) · [heygenda-windows](https://github.com/alondrauno/heygenda-windows) · [heygenda-backend](https://github.com/alondrauno/heygenda-backend) · [heygenda-android](https://github.com/alondrauno/heygenda-android) · [heygenda-ios](https://github.com/alondrauno/heygenda-ios) · [heygenda-macos](https://github.com/alondrauno/heygenda-macos)
+[heygenda-infra](https://github.com/heygenda/heygenda-infra) (hosting and releases) · [heygenda-windows](https://github.com/heygenda/heygenda-windows) · [heygenda-backend](https://github.com/heygenda/heygenda-backend) · [heygenda-android](https://github.com/heygenda/heygenda-android) · [heygenda-ios](https://github.com/heygenda/heygenda-ios) · [heygenda-macos](https://github.com/heygenda/heygenda-macos)
 
 ## License
 
